@@ -1,1 +1,27 @@
-# capital-unknown
+# Capital Unknown
+
+*Know where your money goes.*
+
+Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
+
+**Estado inicial · Día 01** — El repositorio contiene documentación y convenciones de colaboración. Aún no hay aplicación ejecutable, requisitos de instalación ni versiones publicadas.
+
+## Primer recorrido previsto
+
+Una persona abre una cuenta con 100 000 COP, registra un gasto de 20 000 COP y transfiere 30 000 COP a una segunda cuenta que estaba en cero. Al final tiene 50 000 y 30 000 COP respectivamente. Su gasto sigue siendo 20 000 COP. Este ejemplo sintético resume el comportamiento que deberá demostrar el MVP.
+
+## Guía del repositorio
+
+| Para… | Consultar |
+| --- | --- |
+| Entender el problema y el primer lanzamiento | [Visión](docs/product/vision.md) · [Alcance](docs/product/scope.md) |
+| Revisar criterios de diseño e ingeniería | [Directrices originales](docs/product/brief.md) |
+| Planificar una sesión | [Plan de 30 días](docs/development/roadmap.md) · [Backlog](docs/development/backlog.md) |
+| Continuar el trabajo | [Progreso](docs/development/progress.md) · [Instrucciones](AGENTS.md) |
+| Colaborar y revisar cambios | [Contribución](CONTRIBUTING.md) · [Historial](CHANGELOG.md) |
+
+## Dirección técnica
+
+Se prevé un monorepo con un monolito modular reactivo en Java, una interfaz Angular y PostgreSQL. La selección de versiones y los comandos reproducibles se documentarán al inicializar cada componente. Accesibilidad, privacidad y precisión monetaria forman parte del diseño desde el inicio.
+
+Proyecto independiente inspirado en [Scaffold Clean Architecture](https://github.com/bancolombia/scaffold-clean-architecture). Sin afiliación oficial con Bancolombia. Usa exclusivamente datos sintéticos al colaborar.
