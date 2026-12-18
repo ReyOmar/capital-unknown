@@ -1,0 +1,45 @@
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+application-local.*
+# Datos privados y copias
+private/
+backups/
+exports/
+imports/
+pgdata/
+*.csv
+*.ofx
+*.qfx
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.db
+# Java y Gradle
+.gradle/
+build/
+out/
+*.class
+# Angular y pruebas
+node_modules/
+.angular/
+dist/
+coverage/
+playwright-report/
+test-results/
+# Equipo local
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
