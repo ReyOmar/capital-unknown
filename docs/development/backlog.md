@@ -1,11 +1,11 @@
-# Backlog inicial
+# Backlog
 
-Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varias historias. Los identificadores permanecen estables al trasladarlas a GitHub. El Día 02 se desglosarán las historias y se validarán las prioridades con la plantilla HU. No hay issues publicados por esta sesión.
+Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varias historias. Los identificadores permanecen estables al trasladarlas a GitHub. El [catálogo](../requirements/functional.md) enlaza las historias y su prioridad para v0.1.0. Todas están pendientes de implementación.
 
 | ID | Resultado buscado | Dependencias | Días | Estado |
 | --- | --- | --- | --- | --- |
 | CU-01 | Preparar el repositorio y la continuidad entre sesiones | Ninguna | 01 | Completado |
-| CU-02 | Acordar historias, reglas y diseño del MVP | CU-01 | 02–03 | Pendiente |
+| CU-02 | Acordar historias, reglas y diseño del MVP | CU-01 | 02–03 | Análisis completo · diseño pendiente |
 | CU-03 | Poder compilar, ejecutar y validar localmente ambos componentes | CU-02 | 04–07 | Pendiente |
 | CU-04 | Acceder al perfil y aislar los datos de cada propietario | CU-03 | 08 | Pendiente |
 | CU-05 | Gestionar cuentas, activos y obligaciones | CU-04 | 09–11 | Pendiente |
@@ -17,5 +17,20 @@ Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varia
 | CU-11 | Personalizar la experiencia y auditar flujos críticos | CU-10 | 23–25 | Pendiente |
 | CU-12 | Comprobar seguridad, rendimiento y recuperación | CU-11 | 26–28 | Pendiente |
 | CU-13 | Reproducir la instalación y decidir sobre v1.0.0 | CU-12 | 29–30 | Pendiente |
+
+## Distribución de historias
+
+| Iniciativa | Historias previstas |
+| --- | --- |
+| CU-04 | HU-001 y HU-002 |
+| CU-05 | HU-003 y opcionalmente HU-019 |
+| CU-06 | HU-004 a HU-009 y HU-012, transversal desde la primera interfaz |
+| CU-07 | HU-010 y HU-011 |
+| CU-08 | HU-013 |
+| CU-09 | HU-014 a HU-016 |
+| CU-10 | HU-017 |
+| CU-11 | HU-018 y auditoría de las anteriores |
+
+HU-020 queda fuera del MVP y sin sesión asignada. CU-03, CU-12 y CU-13 incluyen trabajo técnico evaluado con los [requisitos de calidad](../requirements/non-functional.md).
 
 Accesibilidad, seguridad y pruebas acompañan cada iniciativa. Las auditorías finales consolidan las evidencias. Consultar el [roadmap](roadmap.md) para los criterios por sesión.
