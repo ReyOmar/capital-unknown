@@ -4,7 +4,7 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 02 · Requisitos definidos** — El repositorio contiene la especificación del producto y las convenciones de colaboración. Aún no hay aplicación ejecutable, requisitos de instalación ni versiones publicadas.
+**Día 03 · Arquitectura definida** — El repositorio contiene requisitos, decisiones de diseño y el contrato inicial de la API. Aún no hay aplicación ejecutable, requisitos de instalación ni versiones publicadas.
 
 ## Primer recorrido previsto
 
@@ -17,6 +17,7 @@ Una persona abre una cuenta con 100 000 COP, registra un gasto de 20 000 COP y t
 | Entender el problema y el primer lanzamiento | [Visión](docs/product/vision.md) · [Alcance](docs/product/scope.md) |
 | Revisar criterios de diseño e ingeniería | [Directrices originales](docs/product/brief.md) |
 | Revisar el comportamiento esperado | [Catálogo y prioridades](docs/requirements/functional.md) · [Historias](docs/requirements/user-stories.md) · [Reglas financieras](docs/requirements/business-rules.md) |
+| Estudiar el diseño | [Arquitectura](docs/architecture/overview.md) · [Decisiones](docs/adr/README.md) · [API](docs/api/README.md) |
 | Planificar una sesión | [Plan de 30 días](docs/development/roadmap.md) · [Backlog](docs/development/backlog.md) |
 | Continuar el trabajo | [Progreso](docs/development/progress.md) · [Instrucciones](AGENTS.md) |
 | Colaborar y revisar cambios | [Contribución](CONTRIBUTING.md) · [Historial](CHANGELOG.md) |
