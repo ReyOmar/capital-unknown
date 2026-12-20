@@ -1,0 +1,1397 @@
+openapi: 3.1.0
+info:
+  title: Capital Unknown · MVP
+  version: 0.1.0-draft
+  description: Diseño del Día 03. Importes decimales en texto. Cada titular se determina en el servidor.
+servers:
+- url: /api/v1
+security:
+- Session: []
+paths:
+  /auth/csrf:
+    get:
+      operationId: getCsrf
+      summary: Obtener token inicial o renovado
+      security: []
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /auth/login:
+    post:
+      operationId: login
+      summary: Autenticar y renovar la sesión
+      security:
+      - Csrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '204':
+          description: Sin contenido
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Invalidar la sesión actual
+      security:
+      - Session: []
+        Csrf: []
+      responses:
+        '204':
+          description: Sin contenido
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /users/me:
+    get:
+      operationId: getProfile
+      summary: Consultar perfil propio
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /accounts:
+    get:
+      operationId: listAccountItems
+      summary: Listar por estado de archivo · cuenta
+      parameters:
+      - name: archived
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '503':
+          $ref: '#/components/responses/Error503'
+    post:
+      operationId: createAccount
+      summary: Crear cuenta
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewAccount'
+      responses:
+        '201':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /accounts/{id}:
+    patch:
+      operationId: updateAccount
+      summary: Editar o archivar cuenta
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditAccount'
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+    get:
+      operationId: getAccount
+      summary: Consultar saldo y apertura
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /categories:
+    get:
+      operationId: listCategoryItems
+      summary: Listar por estado de archivo · categoría
+      parameters:
+      - name: archived
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '503':
+          $ref: '#/components/responses/Error503'
+    post:
+      operationId: createCategory
+      summary: Crear categoría
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewCategory'
+      responses:
+        '201':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /categories/{id}:
+    patch:
+      operationId: updateCategory
+      summary: Editar o archivar categoría
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditCategory'
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /tags:
+    get:
+      operationId: listTagItems
+      summary: Listar por estado de archivo · etiqueta
+      parameters:
+      - name: archived
+        in: query
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '503':
+          $ref: '#/components/responses/Error503'
+    post:
+      operationId: createTag
+      summary: Crear etiqueta
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewTag'
+      responses:
+        '201':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /tags/{id}:
+    patch:
+      operationId: updateTag
+      summary: Editar o archivar etiqueta
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditTag'
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /transactions:
+    get:
+      operationId: listTransactions
+      summary: Consultar historial paginado con transferencias
+      parameters:
+      - name: accountId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: categoryId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: tagId
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            format: uuid
+      - name: q
+        in: query
+        schema:
+          type: string
+          pattern: \S
+          maxLength: 150
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: minAmount
+        in: query
+        schema:
+          $ref: '#/components/schemas/Magnitude'
+      - name: maxAmount
+        in: query
+        schema:
+          $ref: '#/components/schemas/Magnitude'
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - effectiveDate,desc
+          - effectiveDate,asc
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - POSTED
+          - VOIDED
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '503':
+          $ref: '#/components/responses/Error503'
+    post:
+      operationId: recordTransaction
+      summary: Registrar ingreso o gasto
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewTransaction'
+      responses:
+        '201':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movement'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      summary: Consultar movimiento propio de cualquier tipo
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movement'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '503':
+          $ref: '#/components/responses/Error503'
+    patch:
+      operationId: correctTransaction
+      summary: Reemplazar campos editables de un ingreso o gasto
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Correction'
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movement'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /transactions/{id}/history:
+    get:
+      operationId: listRevisions
+      summary: Consultar revisiones de menor a mayor versión
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Movement'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /transactions/{id}/void:
+    post:
+      operationId: voidTransaction
+      summary: Anular ambos efectos si es transferencia
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Void'
+      responses:
+        '200':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movement'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /transfers:
+    post:
+      operationId: transfer
+      summary: Transferir entre cuentas o pagar tarjeta
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+      responses:
+        '201':
+          description: Resultado confirmado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movement'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+components:
+  securitySchemes:
+    Session:
+      type: apiKey
+      in: cookie
+      name: __Host-CUSESSION
+    Csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+  parameters:
+    Intent:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Clave única por intención del titular. Repetirla solo con los mismos datos y versión.
+  schemas:
+    Magnitude:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,16})(\.[0-9]{1,2})?$
+    Amount:
+      type: string
+      pattern: ^(?!0(\.0{1,2})?$)(0|[1-9][0-9]{0,16})(\.[0-9]{1,2})?$
+    Balance:
+      type: string
+      pattern: ^-?(0|[1-9][0-9]{0,16})\.[0-9]{2}$
+    Profile:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - email
+      - currency
+      - timeZone
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        currency:
+          type: string
+          enum:
+          - COP
+        timeZone:
+          type: string
+          pattern: \S
+          maxLength: 150
+    Login:
+      type: object
+      additionalProperties: false
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+    Token:
+      type: object
+      additionalProperties: false
+      required:
+      - token
+      properties:
+        token:
+          type: string
+          minLength: 1
+    NewAccount:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - kind
+      - currency
+      - opening
+      properties:
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        kind:
+          type: string
+          enum:
+          - CASH
+          - SAVINGS
+          - CHECKING
+          - WALLET
+          - CREDIT_CARD
+          - OTHER
+        currency:
+          type: string
+          enum:
+          - COP
+        opening:
+          $ref: '#/components/schemas/Magnitude'
+    Account:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - kind
+      - currency
+      - archived
+      - version
+      - signedOpening
+      - balance
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        kind:
+          type: string
+          enum:
+          - CASH
+          - SAVINGS
+          - CHECKING
+          - WALLET
+          - CREDIT_CARD
+          - OTHER
+        currency:
+          type: string
+          enum:
+          - COP
+        archived:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+        signedOpening:
+          $ref: '#/components/schemas/Balance'
+        balance:
+          $ref: '#/components/schemas/Balance'
+        createdAt:
+          type: string
+          format: date-time
+    EditAccount:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - archived
+      - version
+      properties:
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        archived:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+    NewCategory:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - color
+      - icon
+      - kind
+      properties:
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        icon:
+          type: string
+          pattern: \S
+          maxLength: 150
+        kind:
+          type: string
+          enum:
+          - INCOME
+          - EXPENSE
+    EditCategory:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - color
+      - icon
+      - archived
+      - version
+      properties:
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        icon:
+          type: string
+          pattern: \S
+          maxLength: 150
+        archived:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+    Category:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - color
+      - icon
+      - kind
+      - archived
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        icon:
+          type: string
+          pattern: \S
+          maxLength: 150
+        kind:
+          type: string
+          enum:
+          - INCOME
+          - EXPENSE
+        archived:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+    NewTag:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - color
+      - icon
+      properties:
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        icon:
+          type: string
+          pattern: \S
+          maxLength: 150
+    EditTag:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - color
+      - icon
+      - archived
+      - version
+      properties:
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        icon:
+          type: string
+          pattern: \S
+          maxLength: 150
+        archived:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+    Tag:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - color
+      - icon
+      - archived
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          pattern: \S
+          maxLength: 150
+        color:
+          type: string
+          pattern: ^#[0-9a-fA-F]{6}$
+        icon:
+          type: string
+          pattern: \S
+          maxLength: 150
+        archived:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+    NewTransaction:
+      type: object
+      additionalProperties: false
+      required:
+      - accountId
+      - kind
+      - amount
+      - currency
+      - effectiveDate
+      - description
+      - categoryId
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - INCOME
+          - EXPENSE
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          type: string
+          enum:
+          - COP
+        effectiveDate:
+          type: string
+          format: date
+        description:
+          type: string
+          pattern: \S
+          maxLength: 150
+        categoryId:
+          type: string
+          format: uuid
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        notes:
+          type: string
+          maxLength: 1000
+      examples:
+      - accountId: 00000000-0000-4000-8000-000000000001
+        categoryId: 00000000-0000-4000-8000-000000000004
+        amount: '20000.00'
+        currency: COP
+        effectiveDate: '2026-01-10'
+        kind: EXPENSE
+        description: Almuerzo
+    Correction:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      - amount
+      - currency
+      - effectiveDate
+      - description
+      - categoryId
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          type: string
+          enum:
+          - COP
+        effectiveDate:
+          type: string
+          format: date
+        description:
+          type: string
+          pattern: \S
+          maxLength: 150
+        categoryId:
+          type: string
+          format: uuid
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        notes:
+          type: string
+          maxLength: 1000
+    Transfer:
+      type: object
+      additionalProperties: false
+      required:
+      - amount
+      - currency
+      - effectiveDate
+      - description
+      - accountId
+      - destinationId
+      properties:
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          type: string
+          enum:
+          - COP
+        effectiveDate:
+          type: string
+          format: date
+        description:
+          type: string
+          pattern: \S
+          maxLength: 150
+        accountId:
+          type: string
+          format: uuid
+        destinationId:
+          type: string
+          format: uuid
+        notes:
+          type: string
+          maxLength: 1000
+      examples:
+      - accountId: 00000000-0000-4000-8000-000000000001
+        destinationId: 00000000-0000-4000-8000-000000000002
+        amount: '30000.00'
+        currency: COP
+        effectiveDate: '2026-01-10'
+        description: Traslado a ahorro
+    Void:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      properties:
+        version:
+          type: integer
+          minimum: 1
+    Movement:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - version
+      - amount
+      - currency
+      - effectiveDate
+      - description
+      - kind
+      - accountId
+      - status
+      - createdAt
+      - updatedAt
+      - tagIds
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+        amount:
+          type: string
+          pattern: ^(?!0\.00$)(0|[1-9][0-9]{0,16})\.[0-9]{2}$
+        currency:
+          type: string
+          enum:
+          - COP
+        effectiveDate:
+          type: string
+          format: date
+        description:
+          type: string
+          pattern: \S
+          maxLength: 150
+        kind:
+          type: string
+          enum:
+          - INCOME
+          - EXPENSE
+          - TRANSFER
+        accountId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - POSTED
+          - VOIDED
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        tagIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        destinationId:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+        notes:
+          type: string
+          maxLength: 1000
+      oneOf:
+      - properties:
+          kind:
+            type: string
+            enum:
+            - TRANSFER
+          tagIds:
+            maxItems: 0
+        required:
+        - destinationId
+        not:
+          required:
+          - categoryId
+      - properties:
+          kind:
+            type: string
+            enum:
+            - INCOME
+            - EXPENSE
+        required:
+        - categoryId
+        not:
+          required:
+          - destinationId
+      examples:
+      - accountId: 00000000-0000-4000-8000-000000000001
+        destinationId: 00000000-0000-4000-8000-000000000002
+        amount: '30000.00'
+        currency: COP
+        effectiveDate: '2026-01-10'
+        description: Traslado a ahorro
+        id: 00000000-0000-4000-8000-000000000003
+        kind: TRANSFER
+        version: 1
+        tagIds: []
+        status: POSTED
+        createdAt: '2026-01-10T17:00:00Z'
+        updatedAt: '2026-01-10T17:00:00Z'
+    Page:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movement'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - title
+      - status
+      - code
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - field
+            - message
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+      examples:
+      - type: /problems/same-account
+        title: Selecciona otra cuenta
+        status: 422
+        code: SAME_ACCOUNT
+        errors:
+        - field: destinationId
+          message: Elige otra cuenta.
+  responses:
+    Error400:
+      description: Solicitud mal formada, clave ausente o filtro inválido
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error401:
+      description: Autenticación requerida o credenciales inválidas
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error403:
+      description: Protección CSRF rechazada
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error404:
+      description: Recurso no encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error409:
+      description: Versión obsoleta o clave reutilizada con contenido diferente
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error422:
+      description: Incumplimiento de una regla de negocio
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error503:
+      description: Servicio temporalmente no disponible
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
