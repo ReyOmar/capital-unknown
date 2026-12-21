@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Backend reactivo generado con Scaffold Clean Architecture 5.5.1, Gradle Wrapper, validación de arquitectura, pruebas de origen y diagnóstico local.
+
 - Diseño del MVP con vistas C4, dominio, modelo relacional, secuencias, tres ADR y contrato OpenAPI inicial.
 
 - Especificación del Día 02 con historias, prioridades MoSCoW, requisitos de calidad, reglas financieras y casos de aceptación sintéticos.

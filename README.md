@@ -4,7 +4,7 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 03 · Arquitectura definida** — El repositorio contiene requisitos, decisiones de diseño y el contrato inicial de la API. Aún no hay aplicación ejecutable, requisitos de instalación ni versiones publicadas.
+**Día 04 · Backend ejecutable** — El servicio reactivo ofrece diagnóstico de salud local. La interfaz, persistencia y operaciones financieras siguen pendientes. Consulta la [guía de ejecución](backend/README.md) para configurar Java 21, verificar la arquitectura y arrancar con Gradle Wrapper.
 
 ## Primer recorrido previsto
 
@@ -24,6 +24,6 @@ Una persona abre una cuenta con 100 000 COP, registra un gasto de 20 000 COP y t
 
 ## Dirección técnica
 
-Se prevé un monorepo con un monolito modular reactivo en Java, una interfaz Angular y PostgreSQL. La selección de versiones y los comandos reproducibles se documentarán al inicializar cada componente. Accesibilidad, privacidad y precisión monetaria forman parte del diseño desde el inicio.
+El monorepo incluye la base del monolito modular con Java 21, Spring Boot 4.2.0 y WebFlux. Angular y PostgreSQL se integrarán en sesiones posteriores. Accesibilidad, privacidad y precisión monetaria forman parte del diseño desde el inicio.
 
 Proyecto independiente inspirado en [Scaffold Clean Architecture](https://github.com/bancolombia/scaffold-clean-architecture). Sin afiliación oficial con Bancolombia. Usa exclusivamente datos sintéticos al colaborar.

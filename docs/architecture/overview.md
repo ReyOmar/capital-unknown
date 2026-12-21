@@ -1,6 +1,6 @@
 # Arquitectura del MVP
 
-Diseño del Día 03 para v0.1.0. No hay servicios ejecutables ni decisiones sobre versiones del generador. Los límites son lógicos. La estructura física se ajustará al scaffold oficial cuando se verifique y ejecute en el Día 04.
+Diseño del Día 03 para v0.1.0. Los límites son lógicos. En el Día 04 se generó la [base ejecutable del backend](../../backend/README.md). Los flujos financieros descritos siguen pendientes.
 
 ## Cómo leer el diseño
 
