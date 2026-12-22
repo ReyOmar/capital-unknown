@@ -1,0 +1,77 @@
+aside {
+  display: none;
+}
+header {
+  padding: 0 1rem;
+  min-height: 4.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  gap: 0.75rem;
+}
+main {
+  max-width: 76rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3.4rem);
+  padding-top: clamp(1.5rem, 3vw, 2.6rem);
+}
+main:focus-visible {
+  outline-offset: -4px;
+}
+.mobile {
+  display: flex;
+  justify-content: center;
+}
+.mobile.brand {
+  font-size: 1rem;
+}
+@media (max-width: 21rem) {
+  .mobile.brand img {
+    display: none;
+  }
+}
+.desktop {
+  display: none;
+}
+.indicator {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--primary);
+  border-radius: 100%;
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  left: 1rem;
+  top: -20rem;
+  background: var(--surface);
+  padding: 1rem;
+}
+.skip:focus {
+  top: 0.75rem;
+}
+@media (min-width: 60rem) {
+  aside {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 16rem;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    overflow: auto;
+  }
+  .workspace {
+    margin-left: 16rem;
+  }
+  .mobile {
+    display: none;
+  }
+  .desktop {
+    display: flex;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 550;
+  }
+  header {
+    padding-inline: clamp(1rem, 4vw, 3.4rem);
+  }
+}

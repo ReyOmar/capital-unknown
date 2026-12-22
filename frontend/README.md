@@ -1,0 +1,36 @@
+# Capital Unknown · Interfaz web
+
+Aplicación Angular independiente del backend durante esta sesión. Ofrece ocho rutas, una guía de tres pasos, preguntas frecuentes y opciones de apariencia. Los ejemplos son educativos. El registro rápido se incorporará con el flujo de movimientos del Día 14. No introducir datos personales.
+
+## Inicio local
+
+Usar Node 24.24.0 con npm 11.21.3 para reproducir el entorno probado. En el equipo de desarrollo se verificó el ZIP oficial de Node con SHASUMS256.txt y se extrajo fuera del repositorio. Desde la raíz en PowerShell:
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\CapitalUnknown\tools\node-v24.24.0-win-x64;$env:Path"
+Set-Location frontend
+npm.cmd ci
+npm.cmd start
+```
+
+Si Node ya está disponible en PATH, omitir la primera línea. Abrir [la aplicación local](http://localhost:4200). Detener con Ctrl+C. En Linux o macOS usar npm en lugar de npm.cmd y ejecutar desde frontend.
+
+## Verificación
+
+```powershell
+npm.cmd run build
+npm.cmd test -- --watch=false
+.\node_modules\.bin\prettier.cmd --check src
+```
+
+Servir la compilación de dist/capital-unknown/browser con redirección de rutas a index.html al recargar. No abrir directamente el HTML con file://.
+
+## Decisiones
+
+- [Matriz de Angular](https://angular.dev/reference/versions). Angular 22 admite Node 24 desde 24.15 y TypeScript desde 6.0 hasta antes de 6.1. Se fijaron las resoluciones mediante package-lock.json. Angular y CDK 22.3.4, CLI 22.3.2, TypeScript 6.0.3 y RxJS 7.8.2.
+- Se generó con Angular CLI en modo standalone con routing, CSS y sin SSR. tsconfig.json explicita strict y strictTemplates. La interfaz personal no requiere indexación pública.
+- [Tailwind en Angular](https://angular.dev/guide/tailwind) mediante PostCSS y Tailwind 4.3.5. src/styles.css combina utilidades con variables semánticas, color esmeralda y temas. La familia Inter se sirve localmente. El símbolo, paisaje e iconos son SVG propios.
+- src/app/sections.ts mantiene nombres, rutas y ejemplos en un único catálogo. app.routes.ts genera rutas con títulos. page.ts presenta el contenido de cada destino. Las capacidades de negocio tendrán componentes propios cuando se implementen.
+- El CDK gestiona diálogos y foco en la guía y el menú móvil. A partir de 60 rem se muestra la barra lateral. theme.ts usa señales para seguir la preferencia del dispositivo o la elección manual. Solo se guarda la clave cu-theme en este navegador. Si se bloquea el almacenamiento la elección dura la sesión.
+
+Las pruebas de componentes usan Vitest. La suite E2E de CI pertenece al Día 25. Ver la [visión](../docs/product/vision.md) y el [contrato futuro](../docs/api/README.md).

@@ -1,0 +1,29 @@
+<a class="skip" href="#contenido">Saltar al contenido principal</a>
+<aside><cu-navigation /></aside>
+<div class="workspace">
+  <header class="flex items-center">
+    <button
+      class="square mobile"
+      (click)="openMenu()"
+      aria-label="Abrir menú"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="menuOpen()"
+    >
+      <cu-icon name="menu" />
+    </button>
+    <div class="mobile brand items-center gap-2">
+      <img src="mark.svg" alt="" width="30" height="30" />Capital Unknown
+    </div>
+    <div class="desktop flex items-center gap-2">
+      <span class="indicator"></span>Espacio personal
+    </div>
+    <button
+      class="square ml-auto"
+      [attr.aria-label]="theme.dark() ? 'Activar tema claro' : 'Activar tema oscuro'"
+      (click)="theme.select(theme.dark() ? 'light' : 'dark')"
+    >
+      <cu-icon [name]="theme.dark() ? 'sun' : 'moon'" />
+    </button>
+  </header>
+  <main id="contenido" tabindex="-1"><router-outlet /></main>
+</div>

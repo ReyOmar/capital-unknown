@@ -1,0 +1,85 @@
+<div class="heading flex flex-wrap items-center justify-between gap-2">
+  <h1>{{ section().title }}</h1>
+  @if (section().path === 'inicio') {
+    <span class="date inline-flex items-center gap-2"><cu-icon name="calendar" />{{ date }}</span>
+  }
+</div>
+@if (section().path === 'inicio') {
+  <section class="hero" aria-labelledby="welcome">
+    <div>
+      <h2 id="welcome">Tu dinero, más claro.</h2>
+      <p>
+        Conoce las herramientas para organizar tus cuentas, entender tus gastos y planear tu mes.
+      </p>
+      <button class="primary" (click)="openGuide()" aria-haspopup="dialog">
+        <cu-icon name="book" />Ver guía rápida
+      </button>
+    </div>
+  </section>
+  <section aria-labelledby="steps" class="block-section">
+    <h2 id="steps">Primeros pasos</h2>
+    <div class="cards grid gap-4">
+      @for (item of steps; track item.path) {
+        <a class="card" [routerLink]="['/', item.path]">
+          <span class="flex items-center justify-between"
+            ><span class="badge"><cu-icon [name]="item.icon" /></span><cu-icon name="arrow"
+          /></span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.intro }}</p>
+        </a>
+      }
+    </div>
+  </section>
+  <section aria-labelledby="faq" class="block-section">
+    <h2 id="faq">Preguntas frecuentes</h2>
+    <div class="questions">
+      <details>
+        <summary>¿Ya puedo registrar movimientos?<cu-icon name="next" /></summary>
+        <p>
+          Por ahora puedes recorrer las secciones y consultar ejemplos. El registro de datos
+          financieros estará disponible más adelante.
+        </p>
+      </details>
+      <details>
+        <summary>¿Cómo se calcula mi patrimonio?<cu-icon name="next" /></summary>
+        <p>
+          Suma el dinero de tus cuentas y resta las deudas pendientes. Mover dinero entre tus
+          cuentas no cambia el total.
+        </p>
+      </details>
+      <details>
+        <summary>¿Dónde puedo cambiar el tema?<cu-icon name="next" /></summary>
+        <p>
+          Usa el botón de la barra superior o elige el tema de tu dispositivo en
+          <a routerLink="/configuracion">Configuración</a>.
+        </p>
+      </details>
+    </div>
+  </section>
+} @else if (section().path === 'configuracion') {
+  <section class="panel">
+    <h2>Apariencia</h2>
+    <p>Elige el tema para este navegador.</p>
+    <fieldset class="mt-6">
+      <legend class="font-semibold">Tema</legend>
+      @for (mode of modes; track mode[0]) {
+        <label class="flex items-center gap-3"
+          ><input
+            type="radio"
+            name="theme"
+            [checked]="theme.choice() === mode[0]"
+            (change)="theme.select(mode[0])"
+          />{{ mode[1] }}</label
+        >
+      }
+    </fieldset>
+  </section>
+} @else {
+  <section class="panel">
+    <span class="badge"><cu-icon [name]="section().icon" /></span>
+    <p class="eyebrow">En desarrollo</p>
+    <h2>{{ section().intro }}</h2>
+    <p>{{ section().example }}</p>
+    <a class="secondary mt-6" routerLink="/inicio">Volver al inicio</a>
+  </section>
+}
