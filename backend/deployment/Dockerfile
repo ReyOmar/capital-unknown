@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk-alpine
+FROM eclipse-temurin:25-jdk-alpine
 # NOTE: If the Java base image already provides the user and its permissions, remove this line
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 WORKDIR /app
