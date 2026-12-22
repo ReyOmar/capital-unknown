@@ -1,6 +1,6 @@
 # Capital Unknown · Backend
 
-Base reactiva generada el Día 04. Solo está expuesto el diagnóstico de salud. No hay todavía autenticación, base de datos, interfaz ni operaciones financieras. El [contrato OpenAPI](../docs/api/README.md) expresa el diseño futuro. Usar solo en local con datos sintéticos.
+Base reactiva generada el Día 04. Solo está expuesto el diagnóstico de salud. Desde el Día 06 requiere [PostgreSQL local](../infrastructure/README.md). La interfaz es independiente. No hay autenticación ni operaciones financieras. El [contrato OpenAPI](../docs/api/README.md) expresa el diseño futuro. Usar solo en local con datos sintéticos.
 
 ## Ejecutar desde un clon
 
@@ -10,15 +10,16 @@ Requisitos para reproducir el entorno probado: JDK 21, JAVA_HOME apuntando al JD
 $env:JAVA_HOME = Join-Path $env:LOCALAPPDATA 'CapitalUnknown\tools\jdk-21.0.13.1+2'
 Set-Location backend
 .\gradlew.bat clean validateStructure build
-.\gradlew.bat :app-service:bootRun
+Set-Location ..
+.\scripts\database.ps1 Run
 ```
 
 Con otro JDK 21 poner su ruta en JAVA_HOME. En Linux o macOS sustituir el ejecutable por `./gradlew`. El Wrapper descarga Gradle y verifica la suma SHA-256 de su distribución. No hace falta instalar Gradle globalmente.
 
-En otra terminal, ejecutar `Invoke-RestMethod http://127.0.0.1:8080/actuator/health`. Se espera status UP. También están disponibles los sufijos /liveness y /readiness. Detener el proceso con Ctrl+C. Para arrancar el artefacto compilado desde backend:
+En otra terminal, ejecutar `Invoke-RestMethod http://127.0.0.1:8080/actuator/health`. Se espera status UP. También están disponibles los sufijos /liveness y /readiness. Detener el proceso con Ctrl+C. Para comprobar el artefacto con PostgreSQL y reiniciar la base desde la raíz:
 
 ```powershell
-& "$env:JAVA_HOME\bin\java.exe" -jar applications/app-service/build/libs/CapitalUnknown.jar
+.\scripts\database.ps1 Verify
 ```
 
 El puerto se configura con SERVER_PORT y la interfaz con SERVER_ADDRESS. Conservar el valor predeterminado 127.0.0.1 hasta contar con controles de acceso. La exposición web de Actuator está limitada a health. El cliente futuro usará el mismo origen. El Dockerfile es una plantilla generada pendiente de validación en la sesión de despliegue.

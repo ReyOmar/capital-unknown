@@ -4,7 +4,7 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 05 · Interfaz navegable** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) ofrece diagnóstico local. Se ejecutan de forma independiente. Las operaciones financieras y la persistencia siguen pendientes.
+**Día 06 · Infraestructura local** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) ofrece diagnóstico local. Se ejecutan de forma independiente. La persistencia de las migraciones está verificada. Las operaciones financieras siguen pendientes.
 
 ## Primer recorrido previsto
 
@@ -24,6 +24,6 @@ Una persona abre una cuenta con 100 000 COP, registra un gasto de 20 000 COP y t
 
 ## Dirección técnica
 
-El monorepo incluye la base del monolito modular con Java 21, Spring Boot 4.2.0 y WebFlux. El cliente utiliza Angular 22, CDK y Tailwind CSS. PostgreSQL queda pendiente. Accesibilidad, privacidad y precisión monetaria forman parte del diseño desde el inicio.
+El monorepo incluye la base del monolito modular con Java 21, Spring Boot 4.2.0 y WebFlux. El cliente utiliza Angular 22, CDK y Tailwind CSS. El backend requiere [PostgreSQL local](infrastructure/README.md). Accesibilidad, privacidad y precisión monetaria forman parte del diseño desde el inicio.
 
 Proyecto independiente inspirado en [Scaffold Clean Architecture](https://github.com/bancolombia/scaffold-clean-architecture). Sin afiliación oficial con Bancolombia. Usa exclusivamente datos sintéticos al colaborar.
