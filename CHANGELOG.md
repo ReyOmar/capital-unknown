@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Flujo de integración continua para Java y Angular, Checkstyle, ESLint, revisión de formato, informes JaCoCo y configuración de Dependabot.
+
 - PostgreSQL local con Docker Compose, roles separados, migración Flyway, readiness R2DBC y prueba de persistencia.
 
 - Interfaz Angular con ocho destinos, guía por pasos, temas y navegación por teclado. Se registraron pruebas iniciales de accesibilidad.

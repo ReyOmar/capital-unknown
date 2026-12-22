@@ -24,3 +24,15 @@ subprojects {
     ext['jackson-2-bom.version'] = "2.23.0"
     ext['jackson-bom.version'] = "3.3.0"
 }
+
+subprojects {
+    apply plugin: 'checkstyle'
+    checkstyle {
+        toolVersion = '14.5.0'
+        maxWarnings = 0
+    }
+    tasks.withType(Checkstyle).configureEach {
+        // The scaffold writes these two test sources during validation.
+        exclude 'com/capitalunknown/ArchitectureTest.java', 'com/capitalunknown/Utils.java'
+    }
+}

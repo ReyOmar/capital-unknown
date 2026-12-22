@@ -4,7 +4,7 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 06 · Infraestructura local** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) ofrece diagnóstico local. Se ejecutan de forma independiente. La persistencia de las migraciones está verificada. Las operaciones financieras siguen pendientes.
+**Día 07 · Integración continua configurada** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) ofrece diagnóstico local. Se ejecutan de forma independiente. La persistencia de las migraciones está verificada. Las operaciones financieras siguen pendientes.
 
 ## Primer recorrido previsto
 
@@ -18,6 +18,7 @@ Una persona abre una cuenta con 100 000 COP, registra un gasto de 20 000 COP y t
 | Revisar criterios de diseño e ingeniería | [Directrices originales](docs/product/brief.md) |
 | Revisar el comportamiento esperado | [Catálogo y prioridades](docs/requirements/functional.md) · [Historias](docs/requirements/user-stories.md) · [Reglas financieras](docs/requirements/business-rules.md) |
 | Estudiar el diseño | [Arquitectura](docs/architecture/overview.md) · [Decisiones](docs/adr/README.md) · [API](docs/api/README.md) |
+| Verificar los dos proyectos | [Guía de calidad](docs/testing/quality.md) · [Infraestructura local](infrastructure/README.md) |
 | Planificar una sesión | [Plan de 30 días](docs/development/roadmap.md) · [Backlog](docs/development/backlog.md) |
 | Continuar el trabajo | [Progreso](docs/development/progress.md) · [Instrucciones](AGENTS.md) |
 | Colaborar y revisar cambios | [Contribución](CONTRIBUTING.md) · [Historial](CHANGELOG.md) |

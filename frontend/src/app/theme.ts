@@ -31,7 +31,9 @@ export class Appearance {
     try {
       const mode = localStorage.getItem('cu-theme');
       if (mode === 'dark' || mode === 'light') return mode;
-    } catch {}
+    } catch {
+      // Storage can be unavailable when browser privacy settings restrict access.
+    }
     return 'system';
   }
 }
