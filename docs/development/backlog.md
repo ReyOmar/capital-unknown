@@ -6,7 +6,7 @@ Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varia
 | --- | --- | --- | --- | --- |
 | CU-01 | Preparar el repositorio y la continuidad entre sesiones | Ninguna | 01 | Completado |
 | CU-02 | Acordar historias, reglas y diseño del MVP | CU-01 | 02–03 | Completado · [diseño del MVP](../architecture/overview.md) |
-| CU-03 | Poder compilar, ejecutar y validar localmente ambos componentes | CU-02 | 04–07 | En curso · backend inicial validado |
+| CU-03 | Poder compilar, ejecutar y validar localmente ambos componentes | CU-02 | 04–07 | En curso · backend e interfaz inicial validados |
 | CU-04 | Acceder al perfil y aislar los datos de cada propietario | CU-03 | 08 | Pendiente |
 | CU-05 | Gestionar cuentas, activos y obligaciones | CU-04 | 09–11 | Pendiente |
 | CU-06 | Clasificar, buscar y corregir ingresos y gastos | CU-05 | 12–14 | Pendiente |

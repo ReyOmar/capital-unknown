@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Interfaz Angular con ocho destinos, guía por pasos, temas y navegación por teclado. Se registraron pruebas iniciales de accesibilidad.
+
 - Backend reactivo generado con Scaffold Clean Architecture 5.5.1, Gradle Wrapper, validación de arquitectura, pruebas de origen y diagnóstico local.
 
 - Diseño del MVP con vistas C4, dominio, modelo relacional, secuencias, tres ADR y contrato OpenAPI inicial.

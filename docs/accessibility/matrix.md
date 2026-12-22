@@ -1,0 +1,19 @@
+# Accesibilidad · Evidencia inicial
+
+Objetivo WCAG 2.2 AA. Muestra parcial de la interfaz del Día 05 en Chrome para Windows. No implica conformidad. Las comprobaciones de navegador se ejecutaron localmente con Playwright y axe-core externos al proyecto. Los [tests de componentes](../../frontend/src/app/app.spec.ts) quedan versionados.
+
+| Criterio | Evidencia del Día 05 | Pendiente |
+| --- | --- | --- |
+| 1.4.3 Contraste | Razones calculadas para texto sobre fondos planos. Activo 4,85 a 1 y texto secundario 5,87 a 1 en claro. Botón principal 6,88 a 1. En oscuro, activo 8,02 a 1 y secundario 9,34 a 1. | Revisar estados interactivos y todos los puntos del paisaje con ampliación. |
+| 1.4.4 y 1.4.10 Ampliación y reflujo | Inicio sin desplazamiento horizontal a 320, 375, 768, 960, 1024 y 1280 px. También a 320 px con raíz tipográfica al 200 %. | Probar zoom nativo, otros navegadores y dispositivos físicos. |
+| 2.1.1 y 2.1.2 Teclado | Tab y Enter activan salto, guía y enlaces. Escape cierra el menú y devuelve el foco. Shift+Tab desde cerrar guía retorna al último control habilitado. | Evaluar con lector de pantalla. |
+| 2.4.1, 2.4.2 y 2.4.3 Navegación | Salto al contenido, un h1 y un título por destino. El foco llega a main tras navegar. | Revisar anuncio de página y orden con NVDA. |
+| 2.4.7 Foco visible | Revisados contornos de guía y menú. | Verificar en colores forzados y en estados de error futuros. |
+| 4.1.2 Nombre, función y valor | Enlace activo con aria-current, botones con nombre y controles de opción nativos. | Revisar anuncios de pasos y cambios de tema con tecnología de asistencia. |
+
+## Cómo repetir el recorrido
+
+1. Arrancar la [interfaz](../../frontend/README.md). Pulsar Tab y Enter para saltar al contenido. Con Tab abrir la guía. Retroceder con Shift+Tab y avanzar hasta Finalizar. Comprobar que el foco vuelve al botón de apertura.
+2. Reducir a 375 px. Abrir el menú y cerrarlo con Escape. Abrirlo otra vez, ir a Movimientos y comprobar el foco en el contenido. En escritorio abrir el resto de enlaces con Enter.
+3. Cambiar el tema, recargar y comprobar la persistencia. Volver a la opción del sistema y alternar la preferencia del dispositivo.
+4. Con axe se analizaron Inicio claro y oscuro, guía, menú, Movimientos, Configuración e Inicio a 320 y 768 px. No se observaron infracciones de las reglas seleccionadas (wcag2a, wcag2aa, wcag21aa, wcag22aa). Registrar por separado las revisiones manuales de los días 23 a 25.
