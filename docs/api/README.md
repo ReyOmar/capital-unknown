@@ -1,6 +1,6 @@
 # Contrato inicial del MVP
 
-[OpenAPI 3.1](openapi.yaml) define el borrador para /api/v1. Se implementaron las rutas de sesión y perfil. El resto es diseño previsto. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
+[OpenAPI 3.1](openapi.yaml) define el borrador para /api/v1. Se implementaron las rutas de sesión, perfil y cuentas. El resto es diseño previsto. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
 
 ## Sesión e intenciones
 
@@ -10,7 +10,7 @@
 
 ## Recorridos
 
-- **Cuenta y catálogo.** La apertura se introduce como magnitud, incluso si es deuda. signedOpening y balance incluyen signo. Los PATCH reemplazan los campos editables e incluyen version. Archivar con archived=true. No reactivar en el MVP. La versión de la cuenta protege metadatos. El saldo se deriva del historial.
+- **Cuenta y catálogo.** La apertura se introduce como magnitud, incluso si es deuda. signedOpening y balance incluyen signo. Los PATCH reemplazan los campos editables e incluyen version. Archivar con archived=true. No reactivar en el MVP. La versión de la cuenta protege metadatos. Hasta incorporar movimientos, el saldo es la apertura firmada. GET /accounts lista activas y ?archived=true lista archivadas. Cada consulta usa el titular de la sesión.
 - **Ingresos y gastos.** POST /transactions crea una operación ordinaria. PATCH /transactions/{id} reemplaza campos editables. Omitir notas o etiquetas los elimina. Tipo y cuenta son inmutables. Consultar versiones en GET /transactions/{id}/history.
 - **Transferencia y tarjeta.** POST /transfers acepta cuenta de origen en accountId y destino en destinationId. La respuesta 201 identifica un solo movimiento. Consultarlo mediante GET /transactions/{id}. Para anular, POST /transactions/{id}/void con version revierte los dos efectos. Una transferencia se corrige anulándola y creando otra.
 - **Listado.** Combinar filtros con AND. Repetir tagId para aceptar cualquiera de las etiquetas. accountId abarca ambos lados. Buscar q en descripción sin distinguir mayúsculas. Fechas y montos inclusivos. Rechazar rangos invertidos. Por defecto ordenar por fecha efectiva descendente y desempatar por id en la misma dirección. Sin filtro de estado incluir anulados identificados. Primera página 0.
@@ -26,7 +26,7 @@ Usar application/problem+json según [RFC 9457](https://www.rfc-editor.org/rfc/r
 | 403 | CSRF rechazado. Renovar token y verificar sesión. |
 | 404 | RESOURCE_NOT_FOUND para recurso ajeno o ausente. |
 | 409 | STALE_VERSION exige recargar. IDEMPOTENCY_CONFLICT impide cambiar datos bajo la misma clave. |
-| 422 | Regla de negocio incumplida. Asociar errors a los campos y enfocar el primero. |
+| 422 | Regla de negocio incumplida. En cuentas se devuelve un código como INVALID_OPENING. El arreglo errors es opcional. |
 | 503 | Indisponibilidad temporal. Conservar la clave para el reintento. |
 
 El esquema valida la forma. Propiedad, fecha local, igualdad de cuentas, tipo de categoría y sobrepago requieren las [reglas transaccionales](../architecture/consistency.md).

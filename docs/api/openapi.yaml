@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Capital Unknown · MVP
   version: 0.1.0-draft
-  description: Diseño del Día 03. Importes decimales en texto. Cada titular se determina en el servidor.
+  description: Sesión, perfil y cuentas disponibles desde el Día 10. Las demás operaciones están planificadas. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:
@@ -110,6 +110,7 @@ paths:
     post:
       operationId: createAccount
       summary: Crear cuenta
+      description: Introducir la apertura como magnitud en texto. Repetir la misma intención recupera la respuesta original.
       security:
       - Session: []
         Csrf: []
@@ -146,6 +147,7 @@ paths:
     patch:
       operationId: updateAccount
       summary: Editar o archivar cuenta
+      description: El archivo es definitivo. Una versión antigua, una cuenta archivada o datos distintos bajo la misma clave producen 409.
       security:
       - Session: []
         Csrf: []
@@ -187,6 +189,7 @@ paths:
     get:
       operationId: getAccount
       summary: Consultar saldo y apertura
+      description: Una cuenta ajena o inexistente produce 404 con código RESOURCE_NOT_FOUND.
       parameters:
       - name: id
         in: path
@@ -201,6 +204,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Error400'
         '401':
           $ref: '#/components/responses/Error401'
         '404':
@@ -777,6 +782,7 @@ components:
         password:
           type: string
           minLength: 1
+          description: Hasta 72 bytes UTF-8.
           writeOnly: true
     Token:
       type: object
@@ -789,6 +795,11 @@ components:
           minLength: 1
     NewAccount:
       type: object
+      examples:
+      - name: Tarjeta de ejemplo
+        kind: CREDIT_CARD
+        currency: COP
+        opening: "40.00"
       additionalProperties: false
       required:
       - name

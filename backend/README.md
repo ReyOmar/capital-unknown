@@ -1,6 +1,6 @@
 # Capital Unknown · Backend
 
-Base reactiva generada el Día 04. El diagnóstico de salud es público. Desde el Día 06 requiere [PostgreSQL local](../infrastructure/README.md). Se ofrece autenticación por sesión y perfil propio. Las pruebas de integración requieren Docker activo. El [contrato OpenAPI](../docs/api/README.md) expresa el diseño futuro. Usar solo en local con datos sintéticos.
+Base reactiva generada el Día 04. El diagnóstico de salud es público. Desde el Día 06 requiere [PostgreSQL local](../infrastructure/README.md). Se ofrece autenticación por sesión y perfil propio. Las pruebas de integración requieren Docker activo. El [contrato OpenAPI](../docs/api/README.md) identifica las rutas disponibles y las futuras. Usar solo en local con datos sintéticos.
 
 ## Ejecutar desde un clon
 
@@ -55,7 +55,9 @@ El plugin informa que sus analíticas están activadas por defecto y ofrece `gra
 
 ## Módulos y pruebas
 
-- domain/model y domain/usecase reservan el dominio y los casos de uso. Aún no tienen lógica de negocio.
+- domain/model y domain/usecase aplican las reglas de las cuentas sin Spring.
+- infrastructure/driven-adapters/postgres implementa perfiles y cuentas en R2DBC. La operación write bloquea la fila del titular, recupera el resultado previo o confirma la cuenta y su comprobante en una misma transacción. El permiso de bloqueo se limita a una columna de valor fijo.
+- SessionIntegrationTest crea PostgreSQL 17 desechable mediante Testcontainers, aplica Flyway y verifica el contrato HTTP con WebTestClient.
 - infrastructure/entry-points/reactive-web aporta WebFlux, los filtros de origen y cabeceras. Las rutas de muestra del generador se conservan en src/test para evitar respuestas de éxito ficticias en producción.
 - applications/app-service ensambla el servicio. La prueba de descubrimiento usa una clase de prueba sin anotaciones. El scaffold inyecta las pruebas de arquitectura al validar.
 - Consultar los resultados JUnit en build/test-results/test de cada módulo y los informes correspondientes en build/reports. El build también ejecuta PIT para reactive-web. Las cifras actuales no representan cobertura de reglas financieras.

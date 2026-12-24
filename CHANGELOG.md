@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- API de cuentas con PostgreSQL, idempotencia, aislamiento por titular y control de concurrencia.
+
 - Modelo de cuentas en COP con apertura fija, deuda firmada, renombrado, archivo y control de versión.
 
 - Acceso con sesión de servidor, perfil propio, rutas privadas y cierre de sesión.

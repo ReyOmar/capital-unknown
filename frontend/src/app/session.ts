@@ -26,15 +26,13 @@ export class Session {
   private send(action: string, body: unknown) {
     this.error.set('');
     this.busy.set(true);
-    return this.http
-      .get<{ token: string }>('/api/v1/auth/csrf')
-      .pipe(
-        switchMap(({ token }) =>
-          this.http.post<void>('/api/v1/auth/' + action, body, {
-            headers: { 'X-CSRF-TOKEN': token },
-          }),
-        ),
-      );
+    return this.http.get<{ token: string }>('/api/v1/auth/csrf').pipe(
+      switchMap(({ token }) =>
+        this.http.post<void>('/api/v1/auth/' + action, body, {
+          headers: { 'X-CSRF-TOKEN': token },
+        }),
+      ),
+    );
   }
 
   login(email: string, password: string) {

@@ -6,9 +6,9 @@ Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varia
 | --- | --- | --- | --- | --- |
 | CU-01 | Preparar el repositorio y la continuidad entre sesiones | Ninguna | 01 | Completado |
 | CU-02 | Acordar historias, reglas y diseño del MVP | CU-01 | 02–03 | Completado · [diseño del MVP](../architecture/overview.md) |
-| CU-03 | Poder compilar, ejecutar y validar localmente ambos componentes | CU-02 | 04–07 | Completado localmente · ejecución remota pendiente |
+| CU-03 | Poder compilar, ejecutar y validar localmente ambos componentes | CU-02 | 04–07 | Completado · CI base en ada0e60 |
 | CU-04 | Acceder al perfil y aislar los datos de cada propietario | CU-03 | 08 | Completado localmente · [pruebas de acceso](daily/day-08.md) |
-| CU-05 | Gestionar cuentas, activos y obligaciones | CU-04 | 09–11 | Dominio probado · faltan persistencia, API e interfaz |
+| CU-05 | Gestionar cuentas, activos y obligaciones | CU-04 | 09–11 | Dominio y API probados · pendiente interfaz del Día 11 |
 | CU-06 | Clasificar, buscar y corregir ingresos y gastos | CU-05 | 12–14 | Pendiente |
 | CU-07 | Transferir sin duplicar gastos y verificar el MVP | CU-06 | 15 | Pendiente |
 | CU-08 | Entender el balance y las tendencias | CU-07 | 16–17 | Pendiente |
