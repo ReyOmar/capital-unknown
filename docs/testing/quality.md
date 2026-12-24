@@ -4,6 +4,8 @@ El [flujo CI](../../.github/workflows/ci.yml) define dos trabajos independientes
 
 ## Backend
 
+En Linux con Temurin 21, ejecutar primero `export JAVA_TOOL_OPTIONS="-Djava.security.egd=file:/dev/./urandom"` en una terminal dedicada. El trabajo de backend replica la configuración de entropía del [Dockerfile](../../backend/deployment/Dockerfile) en las JVM de pruebas, PIT y verificación del JAR. La ruta con punto permite usar DRBG con la fuente del sistema y evita lecturas repetidas de NativePRNG en hilos reactivos al generar tokens CSRF. Mantener BlockHound activo. En Windows se usa la configuración predeterminada del JDK.
+
 Desde la raíz con JDK 21, Docker y PowerShell 7.2+:
 
 ```powershell
