@@ -1,13 +1,13 @@
 # Backlog
 
-Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varias historias. Los identificadores permanecen estables al trasladarlas a GitHub. El [catálogo](../requirements/functional.md) enlaza las historias y su prioridad para v0.1.0. Todas están pendientes de implementación.
+Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varias historias. Los identificadores permanecen estables al trasladarlas a GitHub. El [catálogo](../requirements/functional.md) enlaza las historias y su prioridad para v0.1.0. Consultar el estado por iniciativa.
 
 | ID | Resultado buscado | Dependencias | Días | Estado |
 | --- | --- | --- | --- | --- |
 | CU-01 | Preparar el repositorio y la continuidad entre sesiones | Ninguna | 01 | Completado |
 | CU-02 | Acordar historias, reglas y diseño del MVP | CU-01 | 02–03 | Completado · [diseño del MVP](../architecture/overview.md) |
 | CU-03 | Poder compilar, ejecutar y validar localmente ambos componentes | CU-02 | 04–07 | Completado localmente · ejecución remota pendiente |
-| CU-04 | Acceder al perfil y aislar los datos de cada propietario | CU-03 | 08 | Pendiente |
+| CU-04 | Acceder al perfil y aislar los datos de cada propietario | CU-03 | 08 | Completado localmente · [pruebas de acceso](daily/day-08.md) |
 | CU-05 | Gestionar cuentas, activos y obligaciones | CU-04 | 09–11 | Pendiente |
 | CU-06 | Clasificar, buscar y corregir ingresos y gastos | CU-05 | 12–14 | Pendiente |
 | CU-07 | Transferir sin duplicar gastos y verificar el MVP | CU-06 | 15 | Pendiente |

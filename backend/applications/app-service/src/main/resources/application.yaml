@@ -1,7 +1,20 @@
 server:
+  forward-headers-strategy: framework
+  reactive:
+    session:
+      timeout: 30m
+      cookie:
+        name: __Host-CUSESSION
+        path: /
+        http-only: true
+        secure: true
+        same-site: lax
   address: "${SERVER_ADDRESS:127.0.0.1}"
   port: "${SERVER_PORT:8080}"
 spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   application:
     name: CapitalUnknown
   main:

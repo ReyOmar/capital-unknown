@@ -1,0 +1,4 @@
+dependencies {
+    implementation 'org.springframework:spring-r2dbc'
+    implementation 'org.springframework:spring-context'
+}

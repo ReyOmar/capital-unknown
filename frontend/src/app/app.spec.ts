@@ -1,3 +1,5 @@
+import { Session } from './session';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -9,7 +11,16 @@ describe('Application shell', () => {
   beforeEach(() => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     localStorage.removeItem('cu-theme');
-    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter(routes),
+        {
+          provide: Session,
+          useValue: { load: () => of({}), profile: () => ({}), busy: () => false, error: () => '' },
+        },
+      ],
+    });
   });
   afterEach(() => {
     localStorage.removeItem('cu-theme');

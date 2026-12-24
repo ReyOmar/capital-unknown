@@ -1,3 +1,4 @@
+import { Session } from './session';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,6 +14,7 @@ import { Appearance } from './theme';
   styleUrl: './app.css',
 })
 export class App {
+  readonly session = inject(Session);
   readonly theme = inject(Appearance);
   readonly menuOpen = signal(false);
   private readonly dialog = inject(Dialog);

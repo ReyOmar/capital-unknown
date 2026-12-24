@@ -58,6 +58,11 @@
   </section>
 } @else if (section().path === 'configuracion') {
   <section class="panel">
+    @if (session.profile(); as p) {
+      <h2>Mi perfil</h2>
+      <p class="break-words">{{ p.name }} · {{ p.email }}</p>
+      <p class="mb-6">{{ p.currency }} · {{ p.timeZone }}</p>
+    }
     <h2>Apariencia</h2>
     <p>Elige el tema para este navegador.</p>
     <fieldset class="mt-6">

@@ -1,6 +1,6 @@
 # Contrato inicial del MVP
 
-[OpenAPI 3.1](openapi.yaml) define el borrador para /api/v1. No hay servidor todavía. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
+[OpenAPI 3.1](openapi.yaml) define el borrador para /api/v1. Se implementaron las rutas de sesión y perfil. El resto es diseño previsto. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
 
 ## Sesión e intenciones
 

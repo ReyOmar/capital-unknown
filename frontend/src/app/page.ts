@@ -1,3 +1,4 @@
+import { Session } from './session';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -18,6 +19,7 @@ export class Page {
     { requireSync: true },
   );
   readonly steps = steps;
+  readonly session = inject(Session);
   readonly theme = inject(Appearance);
   readonly modes = [
     ['system', 'Usar tema del sistema'],

@@ -1,5 +1,5 @@
 #requires -Version 7.2
-param([ValidateSet('Up','Down','Run','Verify')][string]$Action = 'Up')
+param([ValidateSet('Up','Down','Run','Verify','CreateUser')][string]$Action = 'Up')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -84,6 +84,11 @@ try {
     $jar = Join-Path $root 'backend/applications/app-service/build/libs/CapitalUnknown.jar'
     if (!(Test-Path $jar)) { throw 'Build the backend JAR first' }
     Remove-Item Env:POSTGRES_PASSWORD
+    if ($Action -eq 'CreateUser') {
+        & $java '-Dloader.main=com.capitalunknown.tools.CreateOwner' -cp $jar org.springframework.boot.loader.launch.PropertiesLauncher
+        if ($LASTEXITCODE) { throw 'Profile creation failed' }
+        return
+    }
     if ($Action -eq 'Run') {
         & $java -jar $jar
         if ($LASTEXITCODE) { throw 'Backend failed' }

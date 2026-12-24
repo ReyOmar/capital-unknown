@@ -1,6 +1,6 @@
 # Capital Unknown · Backend
 
-Base reactiva generada el Día 04. Solo está expuesto el diagnóstico de salud. Desde el Día 06 requiere [PostgreSQL local](../infrastructure/README.md). La interfaz es independiente. No hay autenticación ni operaciones financieras. El [contrato OpenAPI](../docs/api/README.md) expresa el diseño futuro. Usar solo en local con datos sintéticos.
+Base reactiva generada el Día 04. El diagnóstico de salud es público. Desde el Día 06 requiere [PostgreSQL local](../infrastructure/README.md). Se ofrece autenticación por sesión y perfil propio. Las pruebas de integración requieren Docker activo. El [contrato OpenAPI](../docs/api/README.md) expresa el diseño futuro. Usar solo en local con datos sintéticos.
 
 ## Ejecutar desde un clon
 
@@ -22,7 +22,7 @@ En otra terminal, ejecutar `Invoke-RestMethod http://127.0.0.1:8080/actuator/hea
 .\scripts\database.ps1 Verify
 ```
 
-El puerto se configura con SERVER_PORT y la interfaz con SERVER_ADDRESS. Conservar el valor predeterminado 127.0.0.1 hasta contar con controles de acceso. La exposición web de Actuator está limitada a health. El cliente futuro usará el mismo origen. El Dockerfile es una plantilla generada pendiente de validación en la sesión de despliegue.
+El puerto se configura con SERVER_PORT y la interfaz con SERVER_ADDRESS. Conservar el valor predeterminado 127.0.0.1 hasta contar con controles de acceso. La exposición web de Actuator está limitada a health. El cliente usa el mismo origen. El Dockerfile es una plantilla generada pendiente de validación en la sesión de despliegue.
 
 ## Matriz y procedencia
 

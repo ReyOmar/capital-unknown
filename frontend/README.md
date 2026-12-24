@@ -1,8 +1,20 @@
 # Capital Unknown · Interfaz web
 
-Aplicación Angular independiente del backend durante esta sesión. Ofrece ocho rutas, una guía de tres pasos, preguntas frecuentes y opciones de apariencia. Los ejemplos son educativos. El registro rápido se incorporará con el flujo de movimientos del Día 14. No introducir datos personales.
+Aplicación Angular con sesión de servidor y perfil en Configuración. Ofrece ocho rutas, una guía de tres pasos, preguntas frecuentes y opciones de apariencia. Los ejemplos son educativos. El registro rápido se incorporará con el flujo de movimientos del Día 14. No introducir datos personales.
 
-## Inicio local
+## Acceso local
+
+Con Docker y JDK 21 disponibles, construir el JAR según la [guía del backend](../backend/README.md). Desde la raíz ejecutar en PowerShell:
+
+```powershell
+.\scripts\database.ps1 Verify
+.\scripts\database.ps1 CreateUser
+.\scripts\database.ps1 Run
+```
+
+Verify aplica las migraciones. CreateUser se usa una vez por perfil sintético desde una consola interactiva. Elegir una clave exclusiva de prueba de 15 caracteres como mínimo y hasta 72 bytes UTF-8. No usar credenciales reales. El servidor escucha en el puerto 8080 de loopback. Confiar en las cabeceras de reenvío solo detrás de un proxy controlado. El servidor de desarrollo usa HTTPS local con certificado autofirmado y proxy para localhost:4200. La cookie caduca tras 30 minutos de inactividad. Para salir usar el botón Salir.
+
+## Inicio local en otra terminal
 
 Usar Node 24.24.0 con npm 11.21.3 para reproducir el entorno probado. En el equipo de desarrollo se verificó el ZIP oficial de Node con SHASUMS256.txt y se extrajo fuera del repositorio. Desde la raíz en PowerShell:
 
@@ -13,7 +25,7 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Si Node ya está disponible en PATH, omitir la primera línea. Abrir [la aplicación local](http://localhost:4200). Detener con Ctrl+C. En Linux o macOS usar npm en lugar de npm.cmd y ejecutar desde frontend.
+Si Node ya está disponible en PATH, omitir la primera línea. Abrir [la aplicación local](https://localhost:4200). Detener con Ctrl+C. En Linux o macOS usar npm en lugar de npm.cmd y ejecutar desde frontend.
 
 ## Verificación
 

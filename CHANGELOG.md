@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Acceso con sesión de servidor, perfil propio, rutas privadas y cierre de sesión.
+
 - Flujo de integración continua para Java y Angular, Checkstyle, ESLint, revisión de formato, informes JaCoCo y configuración de Dependabot.
 
 - PostgreSQL local con Docker Compose, roles separados, migración Flyway, readiness R2DBC y prueba de persistencia.
