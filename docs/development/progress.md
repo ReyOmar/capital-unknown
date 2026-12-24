@@ -1,6 +1,6 @@
 # Progreso
 
-**Día actual y último completado** — 08. **Próximo pendiente** — 09, únicamente por solicitud expresa.
+**Día actual y último completado** — 09. **Próximo pendiente** — 10, únicamente por solicitud expresa.
 
 | Sesión | Estado | Evidencia |
 | --- | --- | --- |
@@ -12,11 +12,13 @@
 | 06 | Completada | [Registro técnico](daily/day-06.md) |
 | 07 | Completada localmente | [Registro técnico](daily/day-07.md) |
 | 08 | Completada localmente | [Registro técnico](daily/day-08.md) |
-| 09–30 | Todas pendientes | [Plan por día](roadmap.md) |
+| 09 | Completada localmente | [Registro técnico](daily/day-09.md) |
+| 10–30 | Todas pendientes | [Plan por día](roadmap.md) |
 
 ## Resultado acumulado
 
 - Día 08 — Acceso con sesión de servidor, perfil propio, rutas privadas y cierre de sesión.
+- Día 09 — Modelo de cuentas en COP con apertura fija, deuda firmada, renombrado, archivo y control de versión.
 - Implementado — [interfaz Angular](../../frontend/README.md) con navegación y temas, [backend reactivo](../../backend/README.md) con filtros HTTP, [PostgreSQL y migraciones](../../infrastructure/README.md).  Se han definido [requisitos](../requirements/functional.md), [arquitectura](../architecture/overview.md) y [contratos](../api/README.md).
 - Decisiones — MVP manual en COP hasta transferencias, instrucciones persistentes y planificación local. Ver [alcance](../product/scope.md).
 - Validaciones — [CI y controles de calidad](../testing/quality.md) verificados localmente.  Se comprobó persistencia tras recrear el contenedor, readiness R2DBC, permisos y migración V1. También compilación Angular, cuatro pruebas de interfaz y [matriz de accesibilidad](../accessibility/matrix.md). También compilación del Wrapper, arquitectura, 13 pruebas, PIT y arranque del JAR desde copia limpia. OpenAPI, ejemplos JSON, sintaxis Mermaid, correspondencia de 20 historias con requisitos y 40 escenarios previstos, recálculo de seis estados financieros, enlaces relativos, estructura de las 30 sesiones, exclusiones de Git y revisión del diff.
@@ -25,4 +27,4 @@
 
 ## Siguiente paso
 
-Día 09 pendiente de solicitud. El objetivo será modelar las cuentas.
+Día 10 pendiente de solicitud. El objetivo será persistir cuentas y ofrecer su API.

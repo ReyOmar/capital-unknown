@@ -4,7 +4,7 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 08 · Acceso y perfil** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) ofrece diagnóstico local. El acceso requiere iniciar ambos servicios según la guía de la interfaz. La persistencia de las migraciones está verificada. Las operaciones financieras siguen pendientes.
+**Día 09 · Dominio de cuentas** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) ofrece diagnóstico local. El acceso requiere iniciar ambos servicios según la guía de la interfaz. La persistencia de las migraciones está verificada. Las reglas de cuentas tienen pruebas unitarias. Faltan persistencia e interfaz de cuentas.
 
 ## Primer recorrido previsto
 

@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Modelo de cuentas en COP con apertura fija, deuda firmada, renombrado, archivo y control de versión.
+
 - Acceso con sesión de servidor, perfil propio, rutas privadas y cierre de sesión.
 
 - Flujo de integración continua para Java y Angular, Checkstyle, ESLint, revisión de formato, informes JaCoCo y configuración de Dependabot.
