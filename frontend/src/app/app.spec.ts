@@ -1,3 +1,4 @@
+import { AccountApi } from './accounts/account-api';
 import { Session } from './session';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -15,6 +16,7 @@ describe('Application shell', () => {
       imports: [App],
       providers: [
         provideRouter(routes),
+        { provide: AccountApi, useValue: { list: () => of([]) } },
         {
           provide: Session,
           useValue: { load: () => of({}), profile: () => ({}), busy: () => false, error: () => '' },

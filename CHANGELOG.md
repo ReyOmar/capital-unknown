@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Interfaz de cuentas en COP con validación de importes, cambio de nombre, archivo confirmado y consulta de cuentas archivadas.
+
 - API de cuentas con PostgreSQL, idempotencia, aislamiento por titular y control de concurrencia.
 
 - Modelo de cuentas en COP con apertura fija, deuda firmada, renombrado, archivo y control de versión.

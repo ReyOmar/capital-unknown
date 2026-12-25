@@ -37,12 +37,16 @@ npm.cmd test -- --watch=false
 
 Servir la compilación de dist/capital-unknown/browser con redirección de rutas a index.html al recargar. No abrir directamente el HTML con file://.
 
+## Cuentas
+
+Entra con un perfil sintético y abre Cuentas. Elige Nueva cuenta, escribe el nombre, selecciona el tipo e indica el saldo inicial en COP sin separadores de miles. Para tarjetas introduce la deuda sin signo. Por ejemplo, 40,25 se mostrará como −$40,25 COP. Una vez creada, solo podrás cambiar el nombre o archivarla de forma definitiva. Usa Archivadas para consultar su saldo. Si no recibes confirmación, reintenta sin cerrar el formulario ni cambiar sus datos.
+
 ## Decisiones
 
 - [Matriz de Angular](https://angular.dev/reference/versions). Angular 22 admite Node 24 desde 24.15 y TypeScript desde 6.0 hasta antes de 6.1. Se fijaron las resoluciones mediante package-lock.json. Angular y CDK 22.3.4, CLI 22.3.2, TypeScript 6.0.3 y RxJS 7.8.2.
 - Se generó con Angular CLI en modo standalone con routing, CSS y sin SSR. tsconfig.json explicita strict y strictTemplates. La interfaz personal no requiere indexación pública.
 - [Tailwind en Angular](https://angular.dev/guide/tailwind) mediante PostCSS y Tailwind 4.3.5. src/styles.css combina utilidades con variables semánticas, color esmeralda y temas. La familia Inter se sirve localmente. El símbolo, paisaje e iconos son SVG propios.
-- src/app/sections.ts mantiene nombres, rutas y ejemplos en un único catálogo. app.routes.ts genera rutas con títulos. page.ts presenta el contenido de cada destino. Las capacidades de negocio tendrán componentes propios cuando se implementen.
+- src/app/sections.ts mantiene nombres, rutas y ejemplos en un único catálogo. app.routes.ts genera rutas con títulos. page.ts presenta el contenido de cada destino. La ruta de cuentas carga su componente desde src/app/accounts.
 - El CDK gestiona diálogos y foco en la guía y el menú móvil. A partir de 60 rem se muestra la barra lateral. theme.ts usa señales para seguir la preferencia del dispositivo o la elección manual. Solo se guarda la clave cu-theme en este navegador. Si se bloquea el almacenamiento la elección dura la sesión.
 
-Las pruebas de componentes usan Vitest. La suite E2E de CI pertenece al Día 25. Ver la [visión](../docs/product/vision.md) y el [contrato futuro](../docs/api/README.md).
+Las pruebas de componentes usan Vitest. La suite E2E de CI pertenece al Día 25. Ver la [visión](../docs/product/vision.md) y el [contrato de la API](../docs/api/README.md).

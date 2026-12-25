@@ -1,0 +1,154 @@
+<div class="heading flex items-center justify-between flex-wrap gap-4">
+  <div>
+    <h1 #heading tabindex="-1">Cuentas</h1>
+    <p class="muted mt-2">Consulta tus saldos y organiza tu dinero en pesos colombianos.</p>
+  </div>
+  <button class="primary" (click)="open('create')" [disabled]="loading()">
+    <span aria-hidden="true" class="text-xl">+</span>Nueva cuenta
+  </button>
+</div>
+<div role="group" aria-label="Estado de las cuentas" class="filters">
+  <button [attr.aria-pressed]="!archived()" (click)="load(false)" [attr.aria-disabled]="loading()">
+    Activas
+  </button>
+  <button [attr.aria-pressed]="archived()" (click)="load(true)" [attr.aria-disabled]="loading()">
+    Archivadas
+  </button>
+</div>
+<p role="status" class="notice">{{ loading() ? 'Cargando cuentas…' : message() }}</p>
+@if (failed()) {
+  <div class="card">
+    <p role="alert">No pudimos consultar las cuentas.</p>
+    <button class="secondary mt-4" (click)="load()">Reintentar</button>
+  </div>
+} @else if (!loading()) {
+  @if (accounts().length) {
+    <ul class="accounts" [attr.aria-label]="archived() ? 'Cuentas archivadas' : 'Cuentas activas'">
+      @for (item of accounts(); track item.id) {
+        <li class="card">
+          <div class="flex gap-3 items-center">
+            <span class="badge"><cu-icon name="wallet" /></span>
+            <div>
+              <h2>{{ item.name }}</h2>
+              <p class="muted">
+                {{ kinds[item.kind] }} · {{ item.archived ? 'Archivada' : 'Activa' }}
+              </p>
+            </div>
+          </div>
+          <dl>
+            <div class="current">
+              <dt>Saldo actual</dt>
+              <dd class="balance">{{ cop(item.balance) }}</dd>
+            </div>
+            <div>
+              <dt>Saldo inicial</dt>
+              <dd>{{ cop(item.signedOpening) }}</dd>
+            </div>
+            <div>
+              <dt>Creación</dt>
+              <dd>{{ created(item.createdAt) }}</dd>
+            </div>
+          </dl>
+          @if (!item.archived) {
+            <div class="actions">
+              <button class="secondary" (click)="open('edit', item)">
+                Editar<span class="sr-only"> {{ item.name }}</span>
+              </button>
+              <button class="plain" (click)="open('archive', item)">
+                Archivar<span class="sr-only"> {{ item.name }}</span>
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <section class="card empty">
+      <span class="badge"><cu-icon name="wallet" /></span>
+      @if (archived()) {
+        <h2>No tienes cuentas archivadas</h2>
+        <p>Aquí podrás consultar sus saldos cuando las archives.</p>
+      } @else {
+        <h2>Agrega tu primera cuenta</h2>
+        <p>Empieza por tu efectivo, una cuenta de ahorros o una tarjeta de crédito.</p>
+        <button class="secondary mt-5" (click)="open('create')">Crear mi primera cuenta</button>
+      }
+    </section>
+  }
+}
+<dialog #editor aria-labelledby="editor-title" (cancel)="onCancel($event)">
+  <form novalidate (submit)="$event.preventDefault(); submit()">
+    <h2 id="editor-title">{{ titles[mode()] }}</h2>
+    @if (mode() === 'archive') {
+      <p class="mt-4">
+        ¿Archivar <strong>{{ current()?.name }}</strong>? El saldo y el historial se conservarán. No
+        podrás reactivarla ni registrar nuevas operaciones.
+      </p>
+    } @else {
+      <label for="account-name">Nombre de la cuenta</label>
+      <input
+        #name
+        id="account-name"
+        required
+        autocomplete="off"
+        [disabled]="busy() || conflict()"
+        [attr.aria-invalid]="!!nameError()"
+        aria-describedby="name-error"
+        (input)="nameError.set('')"
+      />
+      <p class="issue" aria-live="polite" id="name-error">{{ nameError() }}</p>
+      @if (mode() === 'create') {
+        <label for="account-kind">Tipo de cuenta</label>
+        <select
+          #type
+          id="account-kind"
+          [disabled]="busy()"
+          [value]="kind()"
+          (change)="kind.set(choices[type.selectedIndex])"
+        >
+          @for (key of choices; track key) {
+            <option [value]="key">{{ kinds[key] }}</option>
+          }
+        </select>
+        <label for="opening"
+          >{{ kind() === 'CREDIT_CARD' ? 'Deuda inicial' : 'Saldo inicial' }} (COP)</label
+        >
+        <p class="muted" id="amount-help">
+          {{
+            kind() === 'CREDIT_CARD'
+              ? 'Ingresa la deuda sin signo. Se mostrará como saldo negativo.'
+              : 'Si empiezas sin saldo, escribe 0.'
+          }}
+          Ejemplo: 15000,50
+        </p>
+        <input
+          #amount
+          id="opening"
+          required
+          inputmode="decimal"
+          autocomplete="off"
+          [disabled]="busy()"
+          aria-describedby="amount-help amount-error"
+          [attr.aria-invalid]="!!amountError()"
+          (input)="amountError.set('')"
+        />
+        <p class="issue" aria-live="polite" id="amount-error">{{ amountError() }}</p>
+      } @else {
+        <p class="muted mt-3">El tipo y el saldo inicial se conservan.</p>
+      }
+    }
+    <p class="issue" role="alert">{{ error() }}</p>
+    <div class="actions">
+      <button type="button" class="plain" [disabled]="busy()" (click)="editor.close()">
+        Cancelar
+      </button>
+      @if (conflict()) {
+        <button type="button" class="primary" (click)="refresh()">Recargar cuentas</button>
+      } @else {
+        <button class="primary" type="submit" [disabled]="busy()">
+          {{ busy() ? 'Guardando…' : actions[mode()] }}
+        </button>
+      }
+    </div>
+  </form>
+</dialog>

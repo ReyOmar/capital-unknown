@@ -10,7 +10,9 @@ export const routes: Routes = [
   ...sections.map((section) => ({
     path: section.path,
     title: section.title + ' · Capital Unknown',
-    component: Page,
+    ...(section.path === 'cuentas'
+      ? { loadComponent: () => import('./accounts/accounts').then((m) => m.Accounts) }
+      : { component: Page }),
     canActivate: [requireSession],
     data: { section },
   })),

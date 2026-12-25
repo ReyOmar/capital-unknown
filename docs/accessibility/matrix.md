@@ -11,6 +11,12 @@ Objetivo WCAG 2.2 AA. Muestra parcial de la interfaz del Día 05 en Chrome para 
 | 2.4.7 Foco visible | Revisados contornos de guía y menú. | Verificar en colores forzados y en estados de error futuros. |
 | 4.1.2 Nombre, función y valor | Enlace activo con aria-current, botones con nombre y controles de opción nativos. | Revisar anuncios de pasos y cambios de tema con tecnología de asistencia. |
 
+## Cuentas · Día 11
+
+En Chrome con Playwright, abrir /cuentas con un perfil de prueba vacío. Llegar a Nueva cuenta con Tab y pulsar Enter. Enviar sin nombre y verificar que recibe el foco. Escribir un nombre, elegir tarjeta y probar −40 con el signo menos del teclado. Corregir a 40,25 y enviar. Verificar el saldo −$40,25 COP. Editar con teclado, abrir Archivar, cancelar con Escape, volver a abrir y confirmar. Comprobar que la tarjeta conserva su saldo en Archivadas.
+
+El recorrido pasó. Axe no detectó infracciones en lista vacía ni en errores a 360 px, cuenta activa en tema oscuro a 320 y 1280 px, confirmación y lista archivada a 1280 px. No se observó desplazamiento horizontal de la página. Falta comprobar anuncios con lector de pantalla y zoom real.
+
 ## Cómo repetir el recorrido
 
 1. Arrancar la [interfaz](../../frontend/README.md). Pulsar Tab y Enter para saltar al contenido. Con Tab abrir la guía. Retroceder con Shift+Tab y avanzar hasta Finalizar. Comprobar que el foco vuelve al botón de apertura.
