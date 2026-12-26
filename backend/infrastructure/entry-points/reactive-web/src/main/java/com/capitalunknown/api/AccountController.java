@@ -40,10 +40,9 @@ public class AccountController {
     public record View(UUID id, String name, Account.Kind kind, String currency, boolean archived, long version,
                        String signedOpening, String balance, Instant createdAt) {
         static View from(Account account) {
-            // Until movements are introduced the only balance effect is the opening.
             String opening = account.signedOpening().toPlainString();
             return new View(account.id(), account.name(), account.kind(), account.currency(), account.archived(),
-                    account.version(), opening, opening, account.createdAt());
+                    account.version(), opening, account.balance().toPlainString(), account.createdAt());
         }
     }
 

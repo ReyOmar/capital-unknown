@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Registro, corrección, historial y anulación de ingresos y gastos por API, con búsqueda paginada y saldos calculados sobre la versión vigente.
+
 - Catálogo personal de 18 categorías iniciales y etiquetas personalizadas con icono, color, archivo y asociaciones múltiples por revisión.
 
 - Interfaz de cuentas en COP con validación de importes, cambio de nombre, archivo confirmado y consulta de cuentas archivadas.

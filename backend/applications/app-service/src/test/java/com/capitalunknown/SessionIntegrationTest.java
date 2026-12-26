@@ -172,9 +172,15 @@ class SessionIntegrationTest {
         revise(b, "/tags", tag, false).expectStatus().isNotFound();
         revise(a, "/categories", tag, true).expectStatus().isNotFound();
         assertTrue(labels(b, "/tags").isEmpty());
-        var movement = UUID.randomUUID();
+        var cash = account(a, "CASH", "100");
+        var tagged = entry(cash, "EXPENSE", category.id(), "80");
+        tagged.put("tagIds", List.of(tag.id(), other.id()));
+        var movement = post(a, key, tagged).expectStatus().isCreated().expectBody(Posting.class)
+                .returnResult().getResponseBody().id();
         var selection = new Classification(movement, 1, Item.Kind.EXPENSE, category.id(), List.of(tag.id(), other.id()));
-        StepVerifier.create(catalog.classify(owner, selection)).expectNext(selection).verifyComplete();
+        query(a, "?tagId=" + tag.id() + "&tagId=" + other.id()).expectStatus().isOk().expectBody()
+                .jsonPath("$.total").isEqualTo(1).jsonPath("$.items[0].amount").isEqualTo("80.00");
+        balance(a, cash, "20.00");
         StepVerifier.create(catalog.classify(getProfile(b).id(), selection)).expectError(CatalogFailure.class).verify();
         var changed = revise(a, "/tags", tag, false).expectStatus().isOk().expectBody(Label.class)
                 .returnResult().getResponseBody();
@@ -190,8 +196,10 @@ class SessionIntegrationTest {
         var wrongKind = new Classification(UUID.randomUUID(), 1, Item.Kind.INCOME, category.id(), List.of());
         StepVerifier.create(catalog.classify(owner, wrongKind)).expectError(CatalogFailure.class).verify();
         revise(a, "/categories", category, true).expectStatus().isOk();
-        var retained = new Classification(movement, 2, Item.Kind.EXPENSE, category.id(), selection.tags());
-        StepVerifier.create(catalog.classify(owner, retained)).expectNext(retained).verifyComplete();
+        tagged.remove("accountId");
+        tagged.remove("kind");
+        tagged.put("version", 1);
+        correct(a, movement, key, tagged).expectStatus().isOk();
         StepVerifier.create(catalog.history(owner, movement, 2).map(i -> i.style().name()))
                 .expectNext("Viajes", "Hotel", "Trabajo").verifyComplete();
         StepVerifier.create(catalog.history(owner, movement, 1).map(i -> i.style().name()))
@@ -208,6 +216,187 @@ class SessionIntegrationTest {
         return http.get().uri(API + "/users/me").cookie(COOKIE, user.cookie()).exchange().expectStatus().isOk()
                 .expectBody(Profile.class).returnResult().getResponseBody();
     }
+
+    private static final String TX = API + "/transactions";
+
+    record Posting(UUID id, UUID accountId, String kind, String amount, String currency, String effectiveDate,
+                   String description, String notes, UUID categoryId, List<UUID> tagIds, long version, String status,
+                   String createdAt, String updatedAt) {}
+
+    private UUID account(Session user, String kind, String opening) {
+        return create(user, UUID.randomUUID(), kind, opening).expectStatus().isCreated()
+                .expectBody(View.class).returnResult().getResponseBody().id();
+    }
+
+    private UUID category(Session user, String kind) {
+        return labels(user, "/categories").stream().filter(c -> c.kind().equals(kind)).findFirst().orElseThrow().id();
+    }
+
+    private Map<String, Object> entry(UUID account, String kind, UUID category, String amount) {
+        return new java.util.HashMap<>(Map.of("accountId", account, "kind", kind, "amount", amount,
+                "currency", "COP", "effectiveDate", "2025-01-12", "description", "Prueba", "categoryId", category));
+    }
+
+    private WebTestClient.ResponseSpec post(Session user, UUID key, Map<String, Object> body) {
+        return http.post().uri(TX).cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(body).exchange();
+    }
+
+    private WebTestClient.ResponseSpec correct(Session user, UUID id, UUID key, Map<String, Object> body) {
+        return http.patch().uri(TX + "/" + id).cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(body).exchange();
+    }
+
+    private WebTestClient.ResponseSpec cancel(Session user, UUID id, UUID key, long version) {
+        return http.post().uri(TX + "/" + id + "/void").cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(Map.of("version", version)).exchange();
+    }
+
+    private WebTestClient.ResponseSpec query(Session user, String suffix) {
+        return http.get().uri(TX + suffix).cookie(COOKIE, user.cookie()).exchange();
+    }
+
+    private void balance(Session user, UUID id, String expected) {
+        get(user, "/" + id).expectStatus().isOk().expectBody().jsonPath("$.balance").isEqualTo(expected);
+    }
+
+    @Test
+    void replaysIncomeAndRejectsInvalidOrForeignWrites() throws Exception {
+        var user = login();
+        var other = login();
+        var cash = account(user, "CASH", "100");
+        var category = category(user, "INCOME");
+        var body = entry(cash, "INCOME", category, "25.1");
+        var key = UUID.randomUUID();
+        var first = post(user, key, body).expectStatus().isCreated().expectBody(Posting.class)
+                .returnResult().getResponseBody();
+        assertEquals("25.10", first.amount());
+        body.put("amount", "25.10");
+        post(user, key, body).expectStatus().isCreated().expectBody(Posting.class).isEqualTo(first);
+        post(other, key, body).expectStatus().isNotFound();
+        query(other, "/" + first.id()).expectStatus().isNotFound();
+        query(other, "/" + first.id() + "/history").expectStatus().isNotFound();
+        query(other, "?accountId=" + cash).expectStatus().isNotFound();
+        cancel(other, first.id(), key, 1).expectStatus().isNotFound();
+        body.put("amount", "50");
+        post(user, key, body).expectStatus().isEqualTo(409);
+        for (Object invalid : List.of("-1", "1.001", "1e3", 10)) {
+            body.put("amount", invalid);
+            post(user, UUID.randomUUID(), body).expectStatus().isBadRequest();
+        }
+        body.put("amount", "0");
+        post(user, UUID.randomUUID(), body).expectStatus().isEqualTo(422);
+        body.put("amount", "1");
+        body.put("effectiveDate", "9999-12-31");
+        post(user, UUID.randomUUID(), body).expectStatus().isEqualTo(422);
+        balance(user, cash, "125.10");
+        get(user, "").expectBody().jsonPath("$[0].balance").isEqualTo("125.10");
+        query(user, "?minAmount=2&maxAmount=1").expectStatus().isBadRequest();
+        query(user, "?page=3").expectStatus().isOk().expectBody().jsonPath("$.total").isEqualTo(1)
+                .jsonPath("$.items").isEmpty();
+    }
+
+    @Test
+    void correctsAcrossPeriodsAndVoidsExactlyOnce() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "100");
+        var category = category(user, "EXPENSE");
+        var body = entry(cash, "EXPENSE", category, "20");
+        body.put("notes", "Original");
+        var original = post(user, UUID.randomUUID(), body).expectStatus().isCreated()
+                .expectBody(Posting.class).returnResult().getResponseBody();
+        var id = original.id();
+        balance(user, cash, "80.00");
+        var key = UUID.randomUUID();
+        Map<String, Object> change = Map.of("version", 1, "amount", "15", "currency", "COP", "description", "Cambio",
+                "effectiveDate", "2025-02-01", "categoryId", category);
+        correct(user, id, key, change).expectStatus().isOk().expectBody().jsonPath("$.version").isEqualTo(2)
+                .jsonPath("$.notes").doesNotExist();
+        balance(user, cash, "85.00");
+        query(user, "?to=2025-01-31").expectStatus().isOk().expectBody().jsonPath("$.total").isEqualTo(0);
+        query(user, "?from=2025-02-01&to=2025-02-01&q=CAM&minAmount=15&maxAmount=15&status=POSTED")
+                .expectStatus().isOk().expectBody().jsonPath("$.items[0].amount").isEqualTo("15.00");
+        patch(user, cash, key, "Archived", true, 1).expectStatus().isOk()
+                .expectBody().jsonPath("$.balance").isEqualTo("85.00");
+        post(user, UUID.randomUUID(), body).expectStatus().isEqualTo(422);
+        cancel(user, id, key, 2).expectStatus().isOk().expectBody().jsonPath("$.status").isEqualTo("VOIDED");
+        cancel(user, id, key, 2).expectStatus().isOk();
+        cancel(user, id, UUID.randomUUID(), 3).expectStatus().isEqualTo(409);
+        correct(user, id, key, change).expectStatus().isOk().expectBody().jsonPath("$.version").isEqualTo(2);
+        var rejected = new java.util.HashMap<>(change);
+        rejected.put("version", 3);
+        correct(user, id, UUID.randomUUID(), rejected).expectStatus().isEqualTo(409);
+        query(user, "/" + id + "/history").expectStatus().isOk().expectBodyList(Posting.class).hasSize(3)
+                .contains(original);
+        query(user, "?status=POSTED").expectStatus().isOk().expectBody().jsonPath("$.total").isEqualTo(0);
+        balance(user, cash, "100.00");
+        patch(user, cash, key, "Archived", true, 1).expectStatus().isOk()
+                .expectBody().jsonPath("$.balance").isEqualTo("85.00");
+    }
+
+    @Test
+    void serializesIndependentExpensesAndCompetingCorrections() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "100");
+        var category = category(user, "EXPENSE");
+        var requests = List.of("10", "15").stream().map(value -> CompletableFuture.supplyAsync(() ->
+                post(user, UUID.randomUUID(), entry(cash, "EXPENSE", category, value)).expectStatus().isCreated()
+                        .expectBody(Posting.class).returnResult().getResponseBody())).toList();
+        var rows = requests.stream().map(CompletableFuture::join).toList();
+        balance(user, cash, "75.00");
+        var edits = List.of("A", "B").stream().map(name -> CompletableFuture.supplyAsync(() ->
+                correct(user, rows.getFirst().id(), UUID.randomUUID(), Map.of("version", 1, "amount", "15",
+                        "currency", "COP", "description", name, "effectiveDate", "2025-01-12", "categoryId", category))
+                        .expectBody().returnResult().getStatus().value())).toList();
+        assertEquals(List.of(200, 409), edits.stream().map(CompletableFuture::join).sorted().toList());
+        balance(user, cash, "70.00");
+        var card = account(user, "CREDIT_CARD", "0");
+        post(user, UUID.randomUUID(), entry(card, "EXPENSE", category, "20")).expectStatus().isCreated();
+        post(user, UUID.randomUUID(), entry(card, "INCOME", category(user, "INCOME"), "1")).expectStatus().isEqualTo(422);
+        balance(user, card, "-20.00");
+    }
+
+    @Test
+    void rollsBackInvalidLinksAndKeepsEqualExpensesDistinct() throws Exception {
+        var user = login();
+        var other = login();
+        var cash = account(user, "CASH", "100");
+        var category = category(user, "EXPENSE");
+        var key = UUID.randomUUID();
+        var body = entry(cash, "EXPENSE", category, "10");
+        var foreign = add(other, "/tags", key, Map.of("name", "Tag", "icon", "T", "color", "#123456"))
+                .expectStatus().isCreated().expectBody(Label.class).returnResult().getResponseBody();
+        body.put("tagIds", List.of(foreign.id()));
+        post(user, key, body).expectStatus().isNotFound();
+        query(user, "?tagId=" + foreign.id()).expectStatus().isNotFound();
+        body.remove("tagIds");
+        body.put("categoryId", category(user, "INCOME"));
+        post(user, key, body).expectStatus().isNotFound();
+        body.put("categoryId", category);
+        query(user, "").expectStatus().isOk().expectBody().jsonPath("$.total").isEqualTo(0);
+        balance(user, cash, "100.00");
+        post(user, key, body).expectStatus().isCreated();
+        post(user, UUID.randomUUID(), body).expectStatus().isCreated();
+        post(user, UUID.randomUUID(), body).expectStatus().isCreated();
+        balance(user, cash, "70.00");
+        String filters = "?accountId=" + cash + "&categoryId=" + category + "&sort=effectiveDate,asc&size=2&page=";
+        var first = query(user, filters + "0").expectStatus().isOk().expectBody(Results.class)
+                .returnResult().getResponseBody();
+        var second = query(user, filters + "1").expectStatus().isOk().expectBody(Results.class)
+                .returnResult().getResponseBody();
+        assertEquals(3, first.total());
+        assertEquals(2, first.items().size());
+        assertEquals(1, second.items().size());
+        var ids = java.util.stream.Stream.concat(first.items().stream(), second.items().stream())
+                .map(row -> row.id().toString()).toList();
+        assertEquals(ids.stream().distinct().sorted().toList(), ids);
+        var full = account(user, "SAVINGS", "99999999999999999.99");
+        post(user, UUID.randomUUID(), entry(full, "INCOME", category(user, "INCOME"), "0.01"))
+                .expectStatus().isEqualTo(422).expectBody().jsonPath("$.code").isEqualTo("BALANCE_LIMIT");
+        balance(user, full, "99999999999999999.99");
+    }
+
+    record Results(List<Posting> items, long total, int page, int size) {}
 
     private static final String ACCOUNTS = API + "/accounts";
     private static final String KEY = "Idempotency-Key";

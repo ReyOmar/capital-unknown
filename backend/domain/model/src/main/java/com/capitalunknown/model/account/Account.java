@@ -10,7 +10,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 public record Account(UUID ownerId, UUID id, String name, Kind kind, String currency, BigDecimal signedOpening,
-                      boolean archived, long version, Instant createdAt) {
+                      boolean archived, long version, Instant createdAt, BigDecimal balance) {
     private static final Pattern MAGNITUDE = Pattern.compile("(0|[1-9][0-9]{0,16})(\\.[0-9]{1,2})?");
 
     public enum Kind {
@@ -34,6 +34,7 @@ public record Account(UUID ownerId, UUID id, String name, Kind kind, String curr
             throw new AccountFailure(Reason.INVALID_OPENING);
         }
         signedOpening = signedOpening.setScale(2);
+        balance = balance.setScale(2);
         validateVersion(version);
     }
 
@@ -44,7 +45,7 @@ public record Account(UUID ownerId, UUID id, String name, Kind kind, String curr
         var amount = new BigDecimal(opening);
         var signed = kind == Kind.CREDIT_CARD ? amount.negate() : amount;
         return new Account(owner, UUID.randomUUID(), name, kind, currency, signed, false, 1,
-                Instant.now().truncatedTo(ChronoUnit.MICROS));
+                Instant.now().truncatedTo(ChronoUnit.MICROS), signed);
     }
 
     private static String normalize(String name) {
@@ -75,6 +76,6 @@ public record Account(UUID ownerId, UUID id, String name, Kind kind, String curr
             throw new AccountFailure(Reason.ARCHIVED);
         }
         return new Account(ownerId, id, change.name(), kind, currency, signedOpening,
-                change.archived(), version + 1, createdAt);
+                change.archived(), version + 1, createdAt, balance);
     }
 }

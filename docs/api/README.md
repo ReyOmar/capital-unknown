@@ -1,6 +1,6 @@
 # Contrato inicial del MVP
 
-[OpenAPI 3.1](openapi.yaml) define el borrador para /api/v1. Se implementaron las rutas de sesión, perfil, cuentas, categorías y etiquetas. El resto es diseño previsto. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
+[OpenAPI 3.1](openapi.yaml) define el borrador para /api/v1. Se implementaron las rutas de sesión, perfil, cuentas, categorías, etiquetas e ingresos y gastos. El resto es diseño previsto. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
 
 ## Sesión e intenciones
 
@@ -12,14 +12,15 @@
 
 GET /categories y GET /tags listan elementos activos. Añadir ?archived=true para ver archivados. Cada POST recibe name, color hexadecimal #RRGGBB e icon como texto. Solo las categorías incluyen kind, con valor EXPENSE o INCOME. PATCH sobre el identificador recibe name, color, icon, archived y version. El tipo se mantiene. Los archivos son definitivos y los reintentos respetan la clave original.
 
-La clasificación de una revisión se implementa internamente. El registro de operaciones financieras llegará con los movimientos.
+Cada revisión de un ingreso o gasto guarda una categoría compatible y un conjunto de etiquetas sin duplicados. Una referencia archivada puede mantenerse al corregir la revisión inmediatamente anterior. No se permiten asignaciones nuevas de esa referencia.
 
 ## Recorridos
 
-- **Cuenta y catálogo.** La apertura se introduce como magnitud, incluso si es deuda. signedOpening y balance incluyen signo. Los PATCH reemplazan los campos editables e incluyen version. Archivar con archived=true. No reactivar en el MVP. La versión de la cuenta protege metadatos. Hasta incorporar movimientos, el saldo es la apertura firmada. GET /accounts lista activas y ?archived=true lista archivadas. Cada consulta usa el titular de la sesión.
+- **Cuenta y catálogo.** La apertura se introduce como magnitud, incluso si es deuda. signedOpening y balance incluyen signo. Los PATCH reemplazan los campos editables e incluyen version. Archivar con archived=true. No reactivar en el MVP. La versión de la cuenta protege metadatos. El saldo suma la apertura firmada y los efectos vigentes. GET /accounts lista activas y ?archived=true lista archivadas. Cada consulta usa el titular de la sesión.
 - **Ingresos y gastos.** POST /transactions crea una operación ordinaria. PATCH /transactions/{id} reemplaza campos editables. Omitir notas o etiquetas los elimina. Tipo y cuenta son inmutables. Consultar versiones en GET /transactions/{id}/history.
-- **Transferencia y tarjeta.** POST /transfers acepta cuenta de origen en accountId y destino en destinationId. La respuesta 201 identifica un solo movimiento. Consultarlo mediante GET /transactions/{id}. Para anular, POST /transactions/{id}/void con version revierte los dos efectos. Una transferencia se corrige anulándola y creando otra.
-- **Listado.** Combinar filtros con AND. Repetir tagId para aceptar cualquiera de las etiquetas. accountId abarca ambos lados. Buscar q en descripción sin distinguir mayúsculas. Fechas y montos inclusivos. Rechazar rangos invertidos. Por defecto ordenar por fecha efectiva descendente y desempatar por id en la misma dirección. Sin filtro de estado incluir anulados identificados. Primera página 0.
+- **Anulaciones.** POST /transactions/{id}/void recibe version. Solo se anula una vez. Se permite anular tras archivar la cuenta. GET /transactions/{id} devuelve la última revisión incluso si se anuló. Para mostrar el saldo actualizado, consultar GET /accounts/{id} tras la confirmación.
+- **Transferencia y tarjeta (previsto, Día 15).** POST /transfers acepta cuenta de origen en accountId y destino en destinationId. La respuesta 201 identifica un solo movimiento. Consultarlo mediante GET /transactions/{id}. Para anular, POST /transactions/{id}/void con version revierte los dos efectos. Una transferencia se corrige anulándola y creando otra.
+- **Listado.** Combinar filtros con AND. Repetir tagId para aceptar cualquiera de las etiquetas. accountId filtra por la cuenta propia. Buscar q en descripción sin distinguir mayúsculas. Fechas y montos inclusivos. Rechazar rangos invertidos. Por defecto ordenar por fecha efectiva descendente y desempatar por id en la misma dirección. Sin filtro de estado incluir anulados identificados. Primera página 0.
 
 ## Errores y acciones de la interfaz
 

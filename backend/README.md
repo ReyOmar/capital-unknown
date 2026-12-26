@@ -57,6 +57,7 @@ El plugin informa que sus analíticas están activadas por defecto y ofrece `gra
 
 - domain/model y domain/usecase aplican las reglas de las cuentas sin Spring.
 - infrastructure/driven-adapters/postgres implementa perfiles y cuentas en R2DBC. La operación write bloquea la fila del titular, recupera el resultado previo o confirma la cuenta y su comprobante en una misma transacción. El permiso de bloqueo se limita a una columna de valor fijo.
+- MovementUseCases coordina las escrituras de ingresos y gastos. PostgresMovements conserva las revisiones, mientras que la vista finance.account_balance calcula el saldo de cada cuenta. Ver el [protocolo de escritura](../docs/architecture/consistency.md).
 - SessionIntegrationTest crea PostgreSQL 17 desechable mediante Testcontainers, aplica Flyway y verifica el contrato HTTP con WebTestClient.
 - infrastructure/entry-points/reactive-web aporta WebFlux, los filtros de origen y cabeceras. Las rutas de muestra del generador se conservan en src/test para evitar respuestas de éxito ficticias en producción.
 - applications/app-service ensambla el servicio. La prueba de descubrimiento usa una clase de prueba sin anotaciones. El scaffold inyecta las pruebas de arquitectura al validar.

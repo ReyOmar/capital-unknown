@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Capital Unknown · MVP
   version: 0.1.0-draft
-  description: Sesión, perfil, cuentas, categorías y etiquetas disponibles al Día 12. Las demás operaciones están planificadas. Importes decimales en texto. Cada titular se determina en el servidor.
+  description: Sesión, perfil, cuentas, catálogo e ingresos y gastos disponibles al Día 13. Las transferencias están planificadas. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:
@@ -425,7 +425,8 @@ paths:
   /transactions:
     get:
       operationId: listTransactions
-      summary: Consultar historial paginado con transferencias
+      summary: Consultar movimientos paginados
+      description: Las fechas e importes son inclusivos. Repetir tagId acepta cualquiera de las etiquetas. Sin status incluye anulados. Orden descendente por fecha e identificador salvo petición de orden ascendente.
       parameters:
       - name: accountId
         in: query
@@ -513,6 +514,7 @@ paths:
     post:
       operationId: recordTransaction
       summary: Registrar ingreso o gasto
+      description: Cuenta activa propia en COP y categoría compatible. La fecha no puede superar el día local del perfil. Solo se permite registrar ingresos en activos.
       security:
       - Session: []
         Csrf: []
@@ -639,7 +641,8 @@ paths:
   /transactions/{id}/void:
     post:
       operationId: voidTransaction
-      summary: Anular ambos efectos si es transferencia
+      summary: Anular un movimiento conservando sus revisiones
+      description: Exige la versión vigente. Repetir con la misma clave y versión recupera la respuesta original.
       security:
       - Session: []
         Csrf: []

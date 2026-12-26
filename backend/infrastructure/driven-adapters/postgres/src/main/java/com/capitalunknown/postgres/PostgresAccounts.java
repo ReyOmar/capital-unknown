@@ -30,13 +30,13 @@ public class PostgresAccounts implements AccountGateway {
     @Override
     public Flux<Account> list(UUID owner, boolean archived) {
         return db.sql("""
-                SELECT * FROM finance.account WHERE owner_id=:owner AND archived=:archived ORDER BY created_at, id
+                SELECT * FROM finance.account_balance WHERE owner_id=:owner AND archived=:archived ORDER BY created_at, id
                 """).bind("owner", owner).bind("archived", archived).map(this::read).all();
     }
 
     @Override
     public Mono<Account> find(UUID owner, UUID id) {
-        return db.sql("SELECT * FROM finance.account WHERE owner_id=:owner AND id=:id")
+        return db.sql("SELECT * FROM finance.account_balance WHERE owner_id=:owner AND id=:id")
                 .bind("owner", owner).bind("id", id).map(this::read).one();
     }
 
@@ -44,7 +44,7 @@ public class PostgresAccounts implements AccountGateway {
     public Mono<Account> insert(Account account) {
         return db.sql("""
                 INSERT INTO finance.account(owner_id,id,name,kind,currency,signed_opening,created_at)
-                VALUES (:owner,:id,:name,:kind,:currency,:opening,:created) RETURNING *
+                VALUES (:owner,:id,:name,:kind,:currency,:opening,:created) RETURNING *, signed_opening AS balance
                 """).bind("owner", account.ownerId()).bind("id", account.id()).bind("name", account.name())
                 .bind("kind", account.kind().name()).bind("currency", account.currency())
                 .bind("opening", account.signedOpening()).bind("created", account.createdAt())
@@ -55,9 +55,10 @@ public class PostgresAccounts implements AccountGateway {
     public Mono<Account> update(Account account) {
         return db.sql("""
                 UPDATE finance.account SET name=:name, archived=:archived, version=version+1
-                WHERE owner_id=:owner AND id=:id AND version=:previous AND NOT archived RETURNING *
+                WHERE owner_id=:owner AND id=:id AND version=:previous AND NOT archived RETURNING *, :balance AS balance
                 """).bind("owner", account.ownerId()).bind("id", account.id()).bind("name", account.name())
                 .bind("archived", account.archived()).bind("previous", account.version() - 1)
+                .bind("balance", account.balance())
                 .map(this::read).one().switchIfEmpty(Mono.error(new AccountFailure(Reason.STALE_VERSION)));
     }
 
@@ -76,7 +77,7 @@ public class PostgresAccounts implements AccountGateway {
         // Opening, kind, currency and creation time are immutable. Replay the original editable fields.
         return db.sql("""
                 SELECT a.owner_id,a.id,a.kind,a.currency,a.signed_opening,a.created_at,
-                       r.name,r.archived,r.version,r.payload
+                       r.name,r.archived,r.version,r.payload,r.balance
                 FROM finance.account_receipt r JOIN finance.account a
                   ON a.owner_id=r.owner_id AND a.id=r.account_id
                 WHERE r.owner_id=:owner AND r.operation=:operation AND r.request_key=:key
@@ -91,11 +92,12 @@ public class PostgresAccounts implements AccountGateway {
 
     private Mono<Account> remember(Intent intent, Account account) {
         return db.sql("""
-                INSERT INTO finance.account_receipt(owner_id,operation,request_key,payload,account_id,name,archived,version)
-                VALUES (:owner,:operation,:key,:payload,:id,:name,:archived,:version)
+                INSERT INTO finance.account_receipt(owner_id,operation,request_key,payload,account_id,name,archived,version,balance)
+                VALUES (:owner,:operation,:key,:payload,:id,:name,:archived,:version,:balance)
                 """).bind("owner", intent.owner()).bind("operation", intent.operation()).bind("key", intent.key())
                 .bind("payload", intent.payload()).bind("id", account.id()).bind("name", account.name())
-                .bind("archived", account.archived()).bind("version", account.version()).fetch().rowsUpdated()
+                .bind("archived", account.archived()).bind("version", account.version())
+                .bind("balance", account.balance()).fetch().rowsUpdated()
                 .thenReturn(account);
     }
 
@@ -103,6 +105,6 @@ public class PostgresAccounts implements AccountGateway {
         return new Account(row.get("owner_id", UUID.class), row.get("id", UUID.class), row.get("name", String.class),
                 Account.Kind.valueOf(row.get("kind", String.class)), row.get("currency", String.class),
                 row.get("signed_opening", BigDecimal.class), row.get("archived", Boolean.class),
-                row.get("version", Long.class), row.get("created_at", Instant.class));
+                row.get("version", Long.class), row.get("created_at", Instant.class), row.get("balance", BigDecimal.class));
     }
 }

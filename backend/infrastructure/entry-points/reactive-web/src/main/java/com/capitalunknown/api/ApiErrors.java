@@ -2,6 +2,7 @@ package com.capitalunknown.api;
 
 import com.capitalunknown.model.account.AccountFailure;
 import com.capitalunknown.model.catalog.CatalogFailure;
+import com.capitalunknown.model.movement.MovementFailure;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,6 +20,17 @@ public class ApiErrors {
     ResponseEntity<Map<String, Object>> http(ResponseStatusException exception) {
         var status = HttpStatus.valueOf(exception.getStatusCode().value());
         return problem(status, status.name());
+    }
+
+    @ExceptionHandler(MovementFailure.class)
+    ResponseEntity<Map<String, Object>> movement(MovementFailure failure) {
+        var status = switch (failure.reason()) {
+            case RESOURCE_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case STALE_VERSION, ALREADY_VOIDED, IDEMPOTENCY_CONFLICT -> HttpStatus.CONFLICT;
+            case INVALID_FILTER -> HttpStatus.BAD_REQUEST;
+            default -> HttpStatus.UNPROCESSABLE_CONTENT;
+        };
+        return problem(status, failure.reason().name());
     }
 
     @ExceptionHandler(CatalogFailure.class)

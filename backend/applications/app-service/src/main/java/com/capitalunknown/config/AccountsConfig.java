@@ -1,6 +1,10 @@
 package com.capitalunknown.config;
 
 import com.capitalunknown.api.AccountController;
+import com.capitalunknown.api.MovementController;
+import com.capitalunknown.model.movement.gateways.MovementGateway;
+import com.capitalunknown.model.owner.gateways.OwnerDirectory;
+import com.capitalunknown.usecase.movement.MovementUseCases;
 import com.capitalunknown.api.CatalogController;
 import com.capitalunknown.model.catalog.gateways.CatalogGateway;
 import com.capitalunknown.usecase.catalog.CatalogUseCases;
@@ -12,6 +16,8 @@ import com.capitalunknown.usecase.account.AccountUseCases;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.Clock;
+
 @Configuration
 public class AccountsConfig {
     // Resolve codecs before concurrent first requests can contend on Jackson's cache on an event loop.
@@ -19,12 +25,21 @@ public class AccountsConfig {
     SmartInitializingSingleton prepareRequestReaders(JsonMapper mapper) {
         return () -> {
             mapper.readerFor(SessionController.Login.class);
+            mapper.readerFor(MovementController.Entry.class);
+            mapper.readerFor(MovementController.Correction.class);
+            mapper.readerFor(MovementController.Cancellation.class);
             mapper.readerFor(CatalogController.Category.class);
             mapper.readerFor(CatalogController.Tag.class);
             mapper.readerFor(CatalogController.Edit.class);
             mapper.readerFor(AccountController.NewAccount.class);
             mapper.readerFor(AccountController.EditAccount.class);
         };
+    }
+
+    @Bean
+    MovementUseCases movementUseCases(MovementGateway movements, AccountGateway accounts, CatalogGateway catalog,
+                                      OwnerDirectory owners) {
+        return new MovementUseCases(movements, accounts, catalog, owners, Clock.systemUTC());
     }
 
     @Bean
