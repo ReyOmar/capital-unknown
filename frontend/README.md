@@ -1,6 +1,6 @@
 # Capital Unknown · Interfaz web
 
-Aplicación Angular con sesión de servidor y perfil en Configuración. Ofrece ocho rutas, una guía de tres pasos, preguntas frecuentes y opciones de apariencia. Los ejemplos son educativos. El registro rápido se incorporará con el flujo de movimientos del Día 14. No introducir datos personales.
+Aplicación Angular con sesión de servidor y perfil en Configuración. Ofrece nueve secciones privadas, una guía de tres pasos, preguntas frecuentes y opciones de apariencia. Los ejemplos son educativos. El registro rápido se incorporará con el flujo de movimientos del Día 14. No introducir datos personales.
 
 ## Acceso local
 
@@ -40,6 +40,10 @@ Servir la compilación de dist/capital-unknown/browser con redirección de rutas
 ## Cuentas
 
 Entra con un perfil sintético y abre Cuentas. Elige Nueva cuenta, escribe el nombre, selecciona el tipo e indica el saldo inicial en COP sin separadores de miles. Para tarjetas introduce la deuda sin signo. Por ejemplo, 40,25 se mostrará como −$40,25 COP. Una vez creada, solo podrás cambiar el nombre o archivarla de forma definitiva. Usa Archivadas para consultar su saldo. Si no recibes confirmación, reintenta sin cerrar el formulario ni cambiar sus datos.
+
+## Categorías y etiquetas
+
+Abre /clasificaciones. Selecciona Gastos o Ingresos antes de crear una categoría. Para una etiqueta elige Etiquetas. Introduce el nombre, elige un icono o escribe el tuyo y selecciona un color. Editar permite cambiar esos tres campos. Archivar requiere confirmación y conserva las versiones anteriores. Marca Ver archivadas para consultarlas.
 
 ## Decisiones
 

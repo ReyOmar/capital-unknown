@@ -1,0 +1,186 @@
+<div class="heading flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 tabindex="-1" #heading>Categorías y etiquetas</h1>
+    <p class="mt-2">Una categoría por movimiento. Tantas etiquetas como necesites.</p>
+  </div>
+  <button class="primary" [disabled]="loading()" (click)="open()">
+    <span aria-hidden="true">＋</span>{{ group() === 'TAG' ? 'Nueva etiqueta' : 'Nueva categoría' }}
+  </button>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <div class="filters" role="group" aria-label="Clasificación">
+    @for (g of groups; track g) {
+      <button
+        [attr.aria-pressed]="group() === g"
+        [attr.aria-disabled]="loading()"
+        (click)="load(g, false)"
+      >
+        {{ titles[g] }}
+      </button>
+    }
+  </div>
+  <label class="switch"
+    ><input
+      type="checkbox"
+      [checked]="archived()"
+      [disabled]="loading()"
+      (change)="load(group(), !archived())"
+    />
+    Ver archivadas</label
+  >
+</div>
+<p role="status">{{ loading() ? 'Cargando…' : notice() }}</p>
+@if (failed()) {
+  <div class="card">
+    <p role="alert">No pudimos cargar el catálogo.</p>
+    <button class="secondary mt-3" (click)="load()">Reintentar</button>
+  </div>
+} @else if (!loading()) {
+  @if (items().length) {
+    <ul class="grid gap-3" [attr.aria-label]="titles[group()]">
+      @for (item of items(); track item.id) {
+        <li class="card flex flex-wrap items-center gap-3">
+          <span class="symbol" aria-hidden="true" [style.border-color]="item.color">{{
+            item.icon
+          }}</span>
+          <div class="grow">
+            <h2>{{ item.name }}</h2>
+            <p>
+              {{
+                item.archived
+                  ? 'Archivada'
+                  : group() === 'TAG'
+                    ? 'Etiqueta'
+                    : group() === 'EXPENSE'
+                      ? 'Gasto'
+                      : 'Ingreso'
+              }}
+            </p>
+          </div>
+          @if (!item.archived) {
+            <div class="flex flex-wrap gap-2">
+              <button class="secondary" (click)="open(item)">
+                Editar<span class="sr-only"> {{ item.name }}</span>
+              </button>
+              <button class="plain" (click)="open(item, true)">
+                Archivar<span class="sr-only"> {{ item.name }}</span>
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <section class="card empty">
+      <h2>
+        {{
+          archived()
+            ? 'No hay elementos archivados'
+            : group() === 'TAG'
+              ? 'Crea tu primera etiqueta'
+              : 'No hay categorías activas'
+        }}
+      </h2>
+      <p class="mt-2">
+        {{
+          archived()
+            ? 'Aquí podrás consultar lo que archives.'
+            : group() === 'TAG'
+              ? 'Por ejemplo, usa «viajes» y «trabajo» para identificar una misma compra.'
+              : 'Agrega una categoría para este tipo de movimiento.'
+        }}
+      </p>
+    </section>
+  }
+}
+<dialog #editor aria-labelledby="catalog-title" (cancel)="onCancel($event)">
+  <form novalidate (submit)="$event.preventDefault(); submit()">
+    <h2 id="catalog-title">
+      {{ archive() ? 'Archivar' : selected() ? 'Editar' : 'Nueva' }}
+      {{
+        group() === 'TAG'
+          ? 'etiqueta'
+          : group() === 'EXPENSE'
+            ? 'categoría de gasto'
+            : 'categoría de ingreso'
+      }}
+    </h2>
+    @if (archive()) {
+      <p class="mt-4">
+        ¿Archivar <strong>{{ name() }}</strong>? Se conservará en el historial. No podrás
+        reactivarla ni usarla en movimientos nuevos.
+      </p>
+    } @else {
+      <fieldset [disabled]="busy() || conflict()">
+        <label for="label-name">Nombre</label>
+        <input
+          id="label-name"
+          required
+          autocomplete="off"
+          #title
+          [value]="name()"
+          (input)="name.set(title.value)"
+          [attr.aria-invalid]="invalid() === 'label-name'"
+          [attr.aria-describedby]="invalid() === 'label-name' ? 'catalog-error' : null"
+        />
+        <label for="label-icon">Icono</label>
+        <input
+          id="label-icon"
+          required
+          #icon
+          [value]="symbol()"
+          (input)="symbol.set(icon.value)"
+          [attr.aria-invalid]="invalid() === 'label-icon'"
+          [attr.aria-describedby]="invalid() === 'label-icon' ? 'catalog-error' : null"
+        />
+        <div class="symbols" role="group" aria-label="Iconos sugeridos">
+          @for (s of symbols; track s) {
+            <button type="button" [attr.aria-pressed]="symbol() === s" (click)="symbol.set(s)">
+              {{ s }}
+            </button>
+          }
+        </div>
+        <label for="label-color">Color hexadecimal</label>
+        <div class="flex gap-3 items-center">
+          <input
+            type="color"
+            aria-label="Elegir color"
+            #picker
+            [value]="color()"
+            (input)="color.set(picker.value)"
+          />
+          <input
+            id="label-color"
+            required
+            #hex
+            [value]="color()"
+            (input)="color.set(hex.value)"
+            [attr.aria-invalid]="invalid() === 'label-color'"
+            [attr.aria-describedby]="invalid() === 'label-color' ? 'catalog-error' : null"
+          />
+        </div>
+      </fieldset>
+    }
+    <p role="alert" class="issue" id="catalog-error">{{ error() }}</p>
+    <div class="actions flex gap-2 flex-wrap">
+      <button class="plain" type="button" [disabled]="busy()" (click)="editor.close()">
+        Cancelar
+      </button>
+      @if (conflict()) {
+        <button class="primary" type="button" (click)="refresh()">Recargar lista</button>
+      } @else {
+        <button class="primary" [disabled]="busy()" type="submit">
+          {{
+            busy()
+              ? 'Guardando…'
+              : archive()
+                ? 'Confirmar archivo'
+                : selected()
+                  ? 'Guardar cambios'
+                  : 'Crear'
+          }}
+        </button>
+      }
+    </div>
+  </form>
+</dialog>

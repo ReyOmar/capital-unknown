@@ -22,6 +22,10 @@ import java.security.Principal;
 import java.time.Instant;
 import java.util.UUID;
 
+import static com.capitalunknown.api.RequestFields.owner;
+import static com.capitalunknown.api.RequestFields.text;
+import static com.capitalunknown.api.RequestFields.uuid;
+
 @RestController
 @RequestMapping("/api/v1/accounts")
 public class AccountController {
@@ -78,28 +82,5 @@ public class AccountController {
         }
         return accounts.edit(owner(user), uuid(id), uuid(key), text(body.name()), body.archived().booleanValue(),
                 body.version().longValue()).map(View::from);
-    }
-
-    private static String text(JsonNode value) {
-        if (value == null || !value.isString()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        }
-        return value.stringValue();
-    }
-
-    private static UUID uuid(String value) {
-        try {
-            UUID id = UUID.fromString(value);
-            if (id.toString().equalsIgnoreCase(value)) {
-                return id;
-            }
-        } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        }
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-    }
-
-    private static UUID owner(Principal user) {
-        return UUID.fromString(user.getName());
     }
 }

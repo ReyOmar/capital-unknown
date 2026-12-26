@@ -1,12 +1,18 @@
 # Contrato inicial del MVP
 
-[OpenAPI 3.1](openapi.yaml) define el borrador para /api/v1. Se implementaron las rutas de sesión, perfil y cuentas. El resto es diseño previsto. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
+[OpenAPI 3.1](openapi.yaml) define el borrador para /api/v1. Se implementaron las rutas de sesión, perfil, cuentas, categorías y etiquetas. El resto es diseño previsto. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
 
 ## Sesión e intenciones
 
 1. Obtener GET /auth/csrf con cookies activas. Enviar el token en X-CSRF-TOKEN al hacer POST /auth/login. Tras el 204 renovar token y consultar GET /users/me. Cerrar con POST /auth/logout y descartar datos privados. Usar Cache-Control: no-store para token y respuestas privadas.
 2. El servidor obtiene el titular de la sesión. Rechazar campos ajenos al contrato como ownerId. Cada escritura de negocio requiere sesión, CSRF y un UUID en Idempotency-Key. Reintentar con la misma clave, datos y versión recupera el resultado original. Para una intención distinta generar otra clave. Refrescar saldos después de una confirmación.
 3. Enviar importes como texto decimal con punto y hasta dos decimales. Recibir dos decimales. En pantalla aplicar es-CO. Nunca convertir el importe mediante coma flotante.
+
+## Catálogo
+
+GET /categories y GET /tags listan elementos activos. Añadir ?archived=true para ver archivados. Cada POST recibe name, color hexadecimal #RRGGBB e icon como texto. Solo las categorías incluyen kind, con valor EXPENSE o INCOME. PATCH sobre el identificador recibe name, color, icon, archived y version. El tipo se mantiene. Los archivos son definitivos y los reintentos respetan la clave original.
+
+La clasificación de una revisión se implementa internamente. El registro de operaciones financieras llegará con los movimientos.
 
 ## Recorridos
 

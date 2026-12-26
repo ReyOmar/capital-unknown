@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 const paths = {
+  tag: 'M3 3h9l9 9-9 9-9-9Z M8 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
   home: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
   moves: 'M3 7h17l-4-4m5 14H4l4 4',
   wallet: 'M20 8V6H5a2 2 0 0 1 0-4h12v4M3 4v15a2 2 0 0 0 2 2h15V8M21 11h-5a2 2 0 0 0 0 5h5Z',

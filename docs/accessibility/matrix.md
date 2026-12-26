@@ -17,6 +17,10 @@ En Chrome con Playwright, abrir /cuentas con un perfil de prueba vacío. Llegar 
 
 El recorrido pasó. Axe no detectó infracciones en lista vacía ni en errores a 360 px, cuenta activa en tema oscuro a 320 y 1280 px, confirmación y lista archivada a 1280 px. No se observó desplazamiento horizontal de la página. Falta comprobar anuncios con lector de pantalla y zoom real.
 
+## Categorías y etiquetas · Día 12
+
+Chrome con Playwright y PostgreSQL temporal. Recorrer Gastos, Ingresos y Etiquetas con Tab y Enter. Intentar crear sin nombre y comprobar el foco. Crear una categoría de ingreso y una etiqueta, cambiar el icono, renombrar la etiqueta, cancelar el archivo con Escape y confirmar al segundo intento. Activar Ver archivadas con espacio y comprobar que no hay botones de edición. El recorrido pasó. Axe no detectó infracciones en gastos y error de nombre a 360 px, etiquetas en tema oscuro a 320 y 1280 px, confirmación y consulta de archivadas a 1280 px. Faltan lector de pantalla y zoom real.
+
 ## Cómo repetir el recorrido
 
 1. Arrancar la [interfaz](../../frontend/README.md). Pulsar Tab y Enter para saltar al contenido. Con Tab abrir la guía. Retroceder con Shift+Tab y avanzar hasta Finalizar. Comprobar que el foco vuelve al botón de apertura.

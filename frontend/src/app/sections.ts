@@ -27,6 +27,13 @@ export const sections: Section[] = [
       'El efectivo y el saldo de una cuenta de ahorros son activos. La deuda de una tarjeta de crédito se resta al calcular tu patrimonio.',
   },
   {
+    path: 'clasificaciones',
+    title: 'Categorías y etiquetas',
+    icon: 'tag',
+    intro: 'Organiza tus ingresos y gastos.',
+    example: '',
+  },
+  {
     path: 'presupuestos',
     title: 'Presupuestos',
     icon: 'pie',
@@ -66,4 +73,4 @@ export const sections: Section[] = [
     example: '',
   },
 ];
-export const steps = [sections[2], sections[1], sections[3]];
+export const steps = [sections[2], sections[1], sections[4]];

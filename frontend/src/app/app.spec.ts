@@ -1,3 +1,4 @@
+import { CatalogApi } from './catalog/catalog-api';
 import { AccountApi } from './accounts/account-api';
 import { Session } from './session';
 import { of } from 'rxjs';
@@ -16,6 +17,7 @@ describe('Application shell', () => {
       imports: [App],
       providers: [
         provideRouter(routes),
+        { provide: CatalogApi, useValue: { list: () => of([]) } },
         { provide: AccountApi, useValue: { list: () => of([]) } },
         {
           provide: Session,

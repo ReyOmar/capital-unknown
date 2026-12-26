@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Capital Unknown · MVP
   version: 0.1.0-draft
-  description: Sesión, perfil y cuentas disponibles desde el Día 10. Las demás operaciones están planificadas. Importes decimales en texto. Cada titular se determina en el servidor.
+  description: Sesión, perfil, cuentas, categorías y etiquetas disponibles al Día 12. Las demás operaciones están planificadas. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:
@@ -216,6 +216,7 @@ paths:
     get:
       operationId: listCategoryItems
       summary: Listar por estado de archivo · categoría
+      description: Cada titular empieza con 12 categorías de gasto y 6 de ingreso. El tipo es inmutable.
       parameters:
       - name: archived
         in: query
@@ -382,6 +383,7 @@ paths:
     patch:
       operationId: updateTag
       summary: Editar o archivar etiqueta
+      description: Archivar impide asignaciones nuevas y conserva las referencias de revisiones anteriores.
       security:
       - Session: []
         Csrf: []

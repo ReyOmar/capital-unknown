@@ -12,7 +12,9 @@ export const routes: Routes = [
     title: section.title + ' · Capital Unknown',
     ...(section.path === 'cuentas'
       ? { loadComponent: () => import('./accounts/accounts').then((m) => m.Accounts) }
-      : { component: Page }),
+      : section.path === 'clasificaciones'
+        ? { loadComponent: () => import('./catalog/catalog').then((m) => m.Catalog) }
+        : { component: Page }),
     canActivate: [requireSession],
     data: { section },
   })),

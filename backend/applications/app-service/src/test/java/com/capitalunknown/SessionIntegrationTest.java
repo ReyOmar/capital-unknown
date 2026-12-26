@@ -1,5 +1,10 @@
 package com.capitalunknown;
 
+import com.capitalunknown.model.catalog.CatalogFailure;
+import com.capitalunknown.model.catalog.Classification;
+import com.capitalunknown.model.catalog.Item;
+import com.capitalunknown.usecase.catalog.CatalogUseCases;
+
 import com.capitalunknown.model.account.Account;
 import com.capitalunknown.model.account.gateways.AccountGateway;
 import org.junit.jupiter.api.BeforeEach;
@@ -124,6 +129,77 @@ class SessionIntegrationTest {
                 .expectErrorMessage("interrupted").verify();
         StepVerifier.create(gateway.list(profile.id(), false)).verifyComplete();
         StepVerifier.create(gateway.write(intent, () -> gateway.insert(account))).expectNext(account).verifyComplete();
+    }
+
+    record Label(UUID id, String name, String color, String icon, String kind, boolean archived, long version) {}
+
+    private List<Label> labels(Session user, String path) {
+        return http.get().uri(API + path).cookie(COOKIE, user.cookie()).exchange().expectStatus().isOk()
+                .expectBodyList(Label.class).returnResult().getResponseBody();
+    }
+
+    private WebTestClient.ResponseSpec add(Session user, String path, UUID key, Map<String, String> body) {
+        return http.post().uri(API + path).cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(body).exchange();
+    }
+
+    private WebTestClient.ResponseSpec revise(Session user, String path, Label label, boolean archive) {
+        return http.patch().uri(API + path + "/" + label.id()).cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, UUID.randomUUID().toString()).bodyValue(Map.of("name", "Nuevo", "color", "#445566",
+                        "icon", "X", "version", label.version(), "archived", archive)).exchange();
+    }
+
+    @Test
+    void seedsPrivateCatalogsAndPreservesHistoricalTags(@Autowired CatalogUseCases catalog) throws Exception {
+        var a = login();
+        var b = login();
+        var owner = getProfile(a).id();
+        var defaults = labels(a, "/categories");
+        assertEquals(12, defaults.stream().filter(c -> c.kind().equals("EXPENSE")).count());
+        assertEquals(6, defaults.stream().filter(c -> c.kind().equals("INCOME")).count());
+        assertEquals(18, labels(b, "/categories").size());
+        var key = UUID.randomUUID();
+        var category = add(a, "/categories", key, Map.of("kind", "EXPENSE", "name", "Viajes",
+                "icon", "V", "color", "#aabbcc")).expectStatus().isCreated().expectBody(Label.class)
+                .returnResult().getResponseBody();
+        assertEquals("#AABBCC", category.color());
+        revise(b, "/categories", category, false).expectStatus().isNotFound();
+        var body = Map.of("name", "Trabajo", "icon", "T", "color", "#123456");
+        var tag = add(a, "/tags", key, body).expectStatus().isCreated().expectBody(Label.class)
+                .returnResult().getResponseBody();
+        var other = add(a, "/tags", UUID.randomUUID(), Map.of("name", "Hotel", "icon", "H", "color", "#123456"))
+                .expectStatus().isCreated().expectBody(Label.class).returnResult().getResponseBody();
+        revise(b, "/tags", tag, false).expectStatus().isNotFound();
+        revise(a, "/categories", tag, true).expectStatus().isNotFound();
+        assertTrue(labels(b, "/tags").isEmpty());
+        var movement = UUID.randomUUID();
+        var selection = new Classification(movement, 1, Item.Kind.EXPENSE, category.id(), List.of(tag.id(), other.id()));
+        StepVerifier.create(catalog.classify(owner, selection)).expectNext(selection).verifyComplete();
+        StepVerifier.create(catalog.classify(getProfile(b).id(), selection)).expectError(CatalogFailure.class).verify();
+        var changed = revise(a, "/tags", tag, false).expectStatus().isOk().expectBody(Label.class)
+                .returnResult().getResponseBody();
+        revise(a, "/tags", tag, true).expectStatus().isEqualTo(409);
+        revise(a, "/tags", changed, true).expectStatus().isOk();
+        assertEquals(List.of(other), labels(a, "/tags"));
+        assertEquals("Nuevo", labels(a, "/tags?archived=true").getFirst().name());
+        add(a, "/tags", key, body).expectStatus().isCreated().expectBody(Label.class).isEqualTo(tag);
+        add(a, "/tags", key, Map.of("name", "ABC", "icon", "T", "color", "#123456")).expectStatus().isEqualTo(409);
+        var invalid = new Classification(UUID.randomUUID(), 1, Item.Kind.EXPENSE, category.id(), List.of(other.id(), tag.id()));
+        StepVerifier.create(catalog.classify(owner, invalid)).expectError(CatalogFailure.class).verify();
+        StepVerifier.create(catalog.history(owner, invalid.movement(), 1)).verifyComplete();
+        var wrongKind = new Classification(UUID.randomUUID(), 1, Item.Kind.INCOME, category.id(), List.of());
+        StepVerifier.create(catalog.classify(owner, wrongKind)).expectError(CatalogFailure.class).verify();
+        revise(a, "/categories", category, true).expectStatus().isOk();
+        var retained = new Classification(movement, 2, Item.Kind.EXPENSE, category.id(), selection.tags());
+        StepVerifier.create(catalog.classify(owner, retained)).expectNext(retained).verifyComplete();
+        StepVerifier.create(catalog.history(owner, movement, 2).map(i -> i.style().name()))
+                .expectNext("Viajes", "Hotel", "Trabajo").verifyComplete();
+        StepVerifier.create(catalog.history(owner, movement, 1).map(i -> i.style().name()))
+                .expectNext("Viajes", "Hotel", "Trabajo").verifyComplete();
+        StepVerifier.create(catalog.history(getProfile(b).id(), movement, 1)).verifyComplete();
+        add(a, "/tags", UUID.randomUUID(), Map.of("name", "ABC", "icon", "T", "color", "red"))
+                .expectStatus().isEqualTo(422);
+        add(a, "/tags", UUID.randomUUID(), Map.of("ownerId", owner.toString())).expectStatus().isBadRequest();
     }
 
     record Profile(UUID id, String name, String email, String currency, String timeZone) {}

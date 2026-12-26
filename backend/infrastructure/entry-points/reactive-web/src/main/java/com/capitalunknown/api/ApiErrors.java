@@ -1,6 +1,7 @@
 package com.capitalunknown.api;
 
 import com.capitalunknown.model.account.AccountFailure;
+import com.capitalunknown.model.catalog.CatalogFailure;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,6 +19,16 @@ public class ApiErrors {
     ResponseEntity<Map<String, Object>> http(ResponseStatusException exception) {
         var status = HttpStatus.valueOf(exception.getStatusCode().value());
         return problem(status, status.name());
+    }
+
+    @ExceptionHandler(CatalogFailure.class)
+    ResponseEntity<Map<String, Object>> catalog(CatalogFailure failure) {
+        var status = switch (failure.reason()) {
+            case RESOURCE_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case STALE_VERSION, ARCHIVED, IDEMPOTENCY_CONFLICT -> HttpStatus.CONFLICT;
+            default -> HttpStatus.UNPROCESSABLE_CONTENT;
+        };
+        return problem(status, failure.reason().name());
     }
 
     @ExceptionHandler(AccountFailure.class)

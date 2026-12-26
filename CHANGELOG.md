@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Catálogo personal de 18 categorías iniciales y etiquetas personalizadas con icono, color, archivo y asociaciones múltiples por revisión.
+
 - Interfaz de cuentas en COP con validación de importes, cambio de nombre, archivo confirmado y consulta de cuentas archivadas.
 
 - API de cuentas con PostgreSQL, idempotencia, aislamiento por titular y control de concurrencia.
