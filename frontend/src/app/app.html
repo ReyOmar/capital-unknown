@@ -20,8 +20,18 @@
       <div class="desktop flex items-center gap-2">
         <span class="indicator"></span>Espacio personal
       </div>
+      <a
+        id="quick-entry"
+        class="primary ml-auto"
+        routerLink="/movimientos"
+        [queryParams]="{ registro: 1 }"
+        aria-label="Registrar movimiento"
+        aria-haspopup="dialog"
+        ><span aria-hidden="true" class="text-xl">+</span
+        ><span class="desktop-label">Registrar</span></a
+      >
       <button
-        class="square ml-auto"
+        class="square"
         [attr.aria-label]="theme.dark() ? 'Activar tema claro' : 'Activar tema oscuro'"
         (click)="theme.select(theme.dark() ? 'light' : 'dark')"
       >

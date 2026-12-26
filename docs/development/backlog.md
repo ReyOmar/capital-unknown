@@ -9,7 +9,7 @@ Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varia
 | CU-03 | Poder compilar, ejecutar y validar localmente ambos componentes | CU-02 | 04–07 | Completado · CI base en ada0e60 |
 | CU-04 | Acceder al perfil y aislar los datos de cada propietario | CU-03 | 08 | Completado localmente · [pruebas de acceso](daily/day-08.md) |
 | CU-05 | Gestionar cuentas, activos y obligaciones | CU-04 | 09–11 | [Interfaz, dominio y API probados](daily/day-11.md) · [historial y gastos verificados por API](daily/day-13.md) |
-| CU-06 | Clasificar, buscar y corregir ingresos y gastos | CU-05 | 12–14 | [Catálogo y clasificación](daily/day-12.md) y [API de ingresos y gastos](daily/day-13.md) probados · pendiente interfaz de movimientos |
+| CU-06 | Clasificar, buscar y corregir ingresos y gastos | CU-05 | 12–14 | [Catálogo y clasificación](daily/day-12.md) y [API de ingresos y gastos](daily/day-13.md) probados · [interfaz de movimientos verificada](daily/day-14.md) |
 | CU-07 | Transferir sin duplicar gastos y verificar el MVP | CU-06 | 15 | Pendiente |
 | CU-08 | Entender el balance y las tendencias | CU-07 | 16–17 | Pendiente |
 | CU-09 | Controlar límites, metas y próximas operaciones | CU-08 | 18–21 | Pendiente |

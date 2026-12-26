@@ -1,6 +1,12 @@
 # Capital Unknown · Interfaz web
 
-Aplicación Angular con sesión de servidor y perfil en Configuración. Ofrece nueve secciones privadas, una guía de tres pasos, preguntas frecuentes y opciones de apariencia. Los ejemplos son educativos. El registro rápido se incorporará con el flujo de movimientos del Día 14. No introducir datos personales.
+Aplicación Angular con sesión de servidor y perfil en Configuración. Ofrece nueve secciones privadas, una guía de tres pasos, preguntas frecuentes y opciones de apariencia. Los ejemplos son educativos. El registro rápido abre Movimientos desde la barra superior. No introducir datos personales.
+
+## Movimientos
+
+Con una cuenta activa, pulsa Registrar (+) y elige gasto o ingreso. Introduce el importe sin separadores de miles, selecciona cuenta y categoría y escribe la descripción. Puedes cambiar la fecha y añadir etiquetas o notas. Al guardar verás el saldo actualizado.
+
+Busca por descripción o abre Filtros y orden para combinar cuenta, categoría, fechas, importes, estado y etiquetas. Detalle muestra el historial. Editar conserva cuenta y tipo. Anular pide confirmación y conserva las versiones anteriores.
 
 ## Acceso local
 

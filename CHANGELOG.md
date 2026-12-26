@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Registro rápido de ingresos y gastos en Angular, búsqueda con filtros y paginación, edición, anulación confirmada e historial con consulta del saldo actualizado.
+
 - Registro, corrección, historial y anulación de ingresos y gastos por API, con búsqueda paginada y saldos calculados sobre la versión vigente.
 
 - Catálogo personal de 18 categorías iniciales y etiquetas personalizadas con icono, color, archivo y asociaciones múltiples por revisión.

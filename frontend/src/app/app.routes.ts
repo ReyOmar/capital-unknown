@@ -10,11 +10,13 @@ export const routes: Routes = [
   ...sections.map((section) => ({
     path: section.path,
     title: section.title + ' · Capital Unknown',
-    ...(section.path === 'cuentas'
-      ? { loadComponent: () => import('./accounts/accounts').then((m) => m.Accounts) }
-      : section.path === 'clasificaciones'
-        ? { loadComponent: () => import('./catalog/catalog').then((m) => m.Catalog) }
-        : { component: Page }),
+    ...(section.path === 'movimientos'
+      ? { loadComponent: () => import('./movements/movements').then((m) => m.Movements) }
+      : section.path === 'cuentas'
+        ? { loadComponent: () => import('./accounts/accounts').then((m) => m.Accounts) }
+        : section.path === 'clasificaciones'
+          ? { loadComponent: () => import('./catalog/catalog').then((m) => m.Catalog) }
+          : { component: Page }),
     canActivate: [requireSession],
     data: { section },
   })),

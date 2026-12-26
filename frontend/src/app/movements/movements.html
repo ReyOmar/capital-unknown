@@ -1,0 +1,398 @@
+<div class="heading flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 id="movement-title" tabindex="-1">Movimientos</h1>
+    <p>Consulta tus ingresos y gastos en COP.</p>
+  </div>
+  <button
+    class="primary"
+    (click)="open('create')"
+    [disabled]="loading() || failed()"
+    aria-haspopup="dialog"
+  >
+    Nuevo movimiento
+  </button>
+</div>
+<p role="status" class="notice">{{ message() }}</p>
+<form class="card search" (ngSubmit)="apply()" novalidate>
+  <div class="line">
+    <label class="grow"
+      >Buscar por descripción<input
+        type="search"
+        [(ngModel)]="filters.q"
+        maxlength="150"
+        name="query"
+        placeholder="Ej. Almuerzo"
+    /></label>
+    <button class="primary">Buscar</button>
+    <button class="plain" type="button" (click)="clear()" [disabled]="loading()">Limpiar</button>
+  </div>
+  <details>
+    <summary>Filtros y orden</summary>
+    <div class="fields">
+      <label
+        >Cuenta<select name="by-account" [(ngModel)]="filters.accountId">
+          <option value="">Todas</option>
+          @for (a of choices().accounts; track a.id) {
+            <option [value]="a.id">{{ a.name }}{{ a.archived ? ' (archivada)' : '' }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Categoría<select name="by-category" [(ngModel)]="filters.categoryId">
+          <option value="">Todas</option>
+          @for (c of choices().categories; track c.id) {
+            <option [value]="c.id">
+              {{ c.name }} · {{ c.kind === 'INCOME' ? 'Ingreso' : 'Gasto'
+              }}{{ c.archived ? ' (archivada)' : '' }}
+            </option>
+          }
+        </select></label
+      >
+      <label
+        >Desde<input
+          type="date"
+          id="from"
+          name="from"
+          [(ngModel)]="filters.from"
+          [attr.aria-invalid]="filterIssue()?.[0] === 'from'"
+          aria-describedby="filter-error"
+      /></label>
+      <label
+        >Hasta<input
+          type="date"
+          id="to"
+          name="to"
+          [(ngModel)]="filters.to"
+          [attr.aria-invalid]="filterIssue()?.[0] === 'to'"
+          aria-describedby="filter-error"
+      /></label>
+      <label
+        >Mínimo (COP)<input
+          type="text"
+          inputmode="decimal"
+          id="minAmount"
+          name="minAmount"
+          [(ngModel)]="filters.minAmount"
+          [attr.aria-invalid]="filterIssue()?.[0] === 'minAmount'"
+          aria-describedby="filter-error"
+      /></label>
+      <label
+        >Máximo (COP)<input
+          type="text"
+          inputmode="decimal"
+          id="maxAmount"
+          name="maxAmount"
+          [(ngModel)]="filters.maxAmount"
+          [attr.aria-invalid]="filterIssue()?.[0] === 'maxAmount'"
+          aria-describedby="filter-error"
+      /></label>
+      <label
+        >Estado<select name="status" [(ngModel)]="filters.status">
+          <option value="">Todos</option>
+          <option value="POSTED">Vigentes</option>
+          <option value="VOIDED">Anulados</option>
+        </select></label
+      >
+      <label
+        >Orden<select name="sort" [(ngModel)]="filters.sort">
+          <option value="effectiveDate,desc">Más recientes</option>
+          <option value="effectiveDate,asc">Más antiguos</option>
+        </select></label
+      >
+    </div>
+    @if (choices().tags.length) {
+      <fieldset>
+        <legend>Cualquiera de estas etiquetas</legend>
+        <div class="chips">
+          @for (t of choices().tags; track t.id) {
+            <label
+              ><input
+                type="checkbox"
+                [checked]="filters.tagId.includes(t.id)"
+                (change)="toggle(filters.tagId, t.id)"
+              />{{ t.name }}{{ t.archived ? ' (archivada)' : '' }}</label
+            >
+          }
+        </div>
+      </fieldset>
+    }
+    <button class="secondary mt-4" [disabled]="loading()">Aplicar filtros</button>
+  </details>
+  <p class="issue" role="alert" id="filter-error">{{ filterIssue()?.[1] }}</p>
+</form>
+<p class="my-4" role="status">
+  {{
+    loading()
+      ? 'Consultando movimientos…'
+      : failed()
+        ? ''
+        : result().total + ' ' + (result().total === 1 ? 'resultado' : 'resultados')
+  }}
+</p>
+@if (failed()) {
+  <section class="card">
+    <h2 role="alert">No pudimos cargar los movimientos</h2>
+    <button class="secondary mt-3" (click)="load(result().page, true)">Reintentar</button>
+  </section>
+} @else if (loaded && !result().items.length && !loading()) {
+  <section class="card empty">
+    <h2>{{ hasFilters() ? 'Sin coincidencias' : 'Aún no hay movimientos' }}</h2>
+    @if (hasFilters()) {
+      <p>Prueba con otro periodo o quita los filtros.</p>
+      <button class="secondary mt-4" (click)="clear()">Limpiar filtros</button>
+    } @else if (!choices().accounts.length) {
+      <p>Crea una cuenta para registrar tu primer ingreso o gasto.</p>
+      <a class="secondary mt-4" routerLink="/cuentas">Ir a cuentas</a>
+    } @else {
+      <p>Registra un ingreso o gasto para empezar.</p>
+    }
+  </section>
+} @else if (result().items.length) {
+  <ul class="card ledger" aria-label="Movimientos" [attr.aria-busy]="loading()">
+    @for (row of result().items; track row.id) {
+      <li>
+        <div class="grow">
+          <p>{{ date(row.effectiveDate) }} · {{ account(row.accountId)?.name }}</p>
+          <h2>{{ row.description }}</h2>
+          <p>
+            {{ category(row.categoryId) }}
+            @for (tagId of row.tagIds; track tagId) {
+              <span class="tag">{{ tag(tagId) }}</span>
+            }
+          </p>
+        </div>
+        <div class="value">
+          <strong
+            [class.income]="row.kind === 'INCOME' && row.status === 'POSTED'"
+            [class.cancelled]="row.status === 'VOIDED'"
+            >{{ signed(row) }}</strong
+          >
+          <p>
+            {{ kinds[row.kind] }} ·
+            {{ row.status === 'VOIDED' ? 'Anulado' : row.version > 1 ? 'Corregido' : 'Vigente' }}
+          </p>
+        </div>
+        <div class="buttons">
+          <button class="plain" [disabled]="loading()" (click)="open('history', row)">
+            Detalle<span class="sr-only"> de {{ row.description }}</span>
+          </button>
+          @if (row.status === 'POSTED') {
+            @if (!account(row.accountId)?.archived) {
+              <button class="plain" [disabled]="loading()" (click)="open('edit', row)">
+                Editar<span class="sr-only"> {{ row.description }}</span>
+              </button>
+            }
+            <button class="plain" [disabled]="loading()" (click)="open('void', row)">
+              Anular<span class="sr-only"> {{ row.description }}</span>
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+  <div class="pages">
+    <label
+      >Por página<select [(ngModel)]="size" [disabled]="loading()" (ngModelChange)="load(0)">
+        @for (n of [5, 10, 20, 50, 100]; track n) {
+          <option [ngValue]="n">{{ n }}</option>
+        }
+      </select></label
+    >
+    <button
+      class="secondary"
+      [disabled]="loading() || !result().page"
+      (click)="load(result().page - 1)"
+    >
+      Anterior
+    </button>
+    <span>Página {{ result().page + 1 }} de {{ lastPage }}</span>
+    <button
+      class="secondary"
+      [disabled]="loading() || result().page + 1 >= lastPage"
+      (click)="load(result().page + 1)"
+    >
+      Siguiente
+    </button>
+  </div>
+}
+<dialog #editor aria-labelledby="entry-title" (cancel)="onCancel($event)">
+  <h2 id="entry-title">{{ titles[mode()] }}</h2>
+  @if (mode() === 'history') {
+    @if (historyLoading()) {
+      <p role="status">Cargando historial…</p>
+    }
+    @for (rev of revisions(); track rev.version) {
+      <section class="revision">
+        <h3>
+          Versión {{ rev.version }} ·
+          {{ rev.status === 'VOIDED' ? 'Anulado' : rev.version === 1 ? 'Registro' : 'Corrección' }}
+        </h3>
+        <p>{{ date(rev.effectiveDate) }} · {{ account(rev.accountId)?.name }}</p>
+        <strong>{{ rev.description }} · {{ signed(rev) }}</strong>
+        <p>{{ category(rev.categoryId) }}</p>
+        @for (tagId of rev.tagIds; track tagId) {
+          <span class="tag">{{ tag(tagId) }}</span>
+        }
+        @if (rev.notes) {
+          <p class="notes">{{ rev.notes }}</p>
+        }
+        <p>Registro de versión · {{ timestamp(rev.updatedAt) }}</p>
+      </section>
+    }
+    <p class="issue" role="alert">{{ error() }}</p>
+    <button class="secondary mt-4" (click)="close()">Cerrar</button>
+  } @else if (mode() === 'create' && !choices().accounts.some(active)) {
+    <p class="my-4">Necesitas una cuenta activa para registrar movimientos.</p>
+    <div class="buttons">
+      <button class="plain" (click)="close()">Cancelar</button
+      ><a class="primary" routerLink="/cuentas" (click)="close()">Ir a cuentas</a>
+    </div>
+  } @else {
+    <form novalidate (ngSubmit)="submit()">
+      @if (mode() === 'void' && selected) {
+        <p class="my-4">
+          ¿Anular <strong>{{ selected.description }}</strong> por {{ cop(selected.amount) }} en
+          {{ account(selected.accountId)?.name }}? Su efecto se retirará del saldo y se conservará
+          el historial.
+        </p>
+      } @else {
+        <fieldset [disabled]="busy() || conflict()">
+          <div class="fields">
+            <label
+              >Tipo<select
+                name="kind"
+                [(ngModel)]="draft.kind"
+                [disabled]="!!selected"
+                (ngModelChange)="changeKind()"
+              >
+                <option value="EXPENSE">Gasto</option>
+                <option value="INCOME">Ingreso</option>
+              </select></label
+            >
+            <label
+              >Importe (COP)<input
+                id="amount"
+                name="amount"
+                [(ngModel)]="draft.amount"
+                required
+                inputmode="decimal"
+                placeholder="0,00"
+                [attr.aria-invalid]="invalid() === 'amount'"
+                [attr.aria-describedby]="invalid() === 'amount' ? 'entry-error' : null"
+            /></label>
+            <label
+              >Cuenta<select
+                id="account"
+                name="account"
+                [(ngModel)]="draft.accountId"
+                required
+                [disabled]="!!selected"
+                [attr.aria-invalid]="invalid() === 'account'"
+                [attr.aria-describedby]="invalid() === 'account' ? 'entry-error' : null"
+              >
+                <option value="">Elige una cuenta</option>
+                @for (a of availableAccounts(); track a.id) {
+                  <option [value]="a.id">{{ a.name }}</option>
+                }
+              </select></label
+            >
+            <label
+              >Categoría<select
+                id="category"
+                name="category"
+                [(ngModel)]="draft.categoryId"
+                required
+                [attr.aria-invalid]="invalid() === 'category'"
+                [attr.aria-describedby]="invalid() === 'category' ? 'entry-error' : null"
+              >
+                <option value="">Elige una categoría</option>
+                @for (c of categories(); track c.id) {
+                  <option [value]="c.id">{{ c.name }}{{ c.archived ? ' (archivada)' : '' }}</option>
+                }
+              </select></label
+            >
+            <label class="wide"
+              >Descripción<input
+                id="description"
+                name="description"
+                [(ngModel)]="draft.description"
+                required
+                maxlength="150"
+                autocomplete="off"
+                [attr.aria-invalid]="invalid() === 'description'"
+                [attr.aria-describedby]="invalid() === 'description' ? 'entry-error' : null"
+            /></label>
+            <label
+              >Fecha efectiva<input
+                id="effective"
+                name="effective"
+                [(ngModel)]="draft.effectiveDate"
+                required
+                type="date"
+                [max]="today"
+                [attr.aria-invalid]="invalid() === 'effective'"
+                [attr.aria-describedby]="invalid() === 'effective' ? 'entry-error' : null"
+            /></label>
+          </div>
+          @if (!availableAccounts().length) {
+            <p>Los ingresos requieren una cuenta activa distinta de una tarjeta de crédito.</p>
+          }
+          @if (!categories().length) {
+            <p>
+              Necesitas una categoría activa.
+              <a class="underline" routerLink="/clasificaciones" (click)="close()"
+                >Ir al catálogo</a
+              >
+            </p>
+          }
+          @if (tags().length) {
+            <fieldset>
+              <legend>Etiquetas opcionales</legend>
+              <div class="chips">
+                @for (t of tags(); track t.id) {
+                  <label
+                    ><input
+                      type="checkbox"
+                      [checked]="draft.tagIds.includes(t.id)"
+                      (change)="toggle(draft.tagIds, t.id)"
+                    />{{ t.name }}{{ t.archived ? ' (archivada)' : '' }}</label
+                  >
+                }
+              </div>
+            </fieldset>
+          }
+          <label class="block mt-4"
+            >Notas opcionales<textarea
+              id="notes"
+              name="notes"
+              [(ngModel)]="draft.notes"
+              rows="2"
+              maxlength="1000"
+              [attr.aria-invalid]="invalid() === 'notes'"
+              [attr.aria-describedby]="invalid() === 'notes' ? 'entry-error' : null"
+            ></textarea>
+          </label>
+        </fieldset>
+      }
+      <p id="entry-error" role="alert" class="issue">{{ error() }}</p>
+      <div class="buttons mt-5 justify-end">
+        <button type="button" class="plain" [disabled]="busy()" (click)="close()">Cancelar</button>
+        @if (conflict()) {
+          <button type="button" class="primary" (click)="reload()">Recargar listado</button>
+        } @else {
+          <button type="submit" class="primary" [disabled]="busy()">
+            {{
+              busy()
+                ? 'Guardando…'
+                : mode() === 'void'
+                  ? 'Confirmar anulación'
+                  : mode() === 'edit'
+                    ? 'Guardar cambios'
+                    : 'Guardar movimiento'
+            }}
+          </button>
+        }
+      </div>
+    </form>
+  }
+</dialog>

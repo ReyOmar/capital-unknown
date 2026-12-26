@@ -21,6 +21,24 @@ main:focus-visible {
   display: flex;
   justify-content: center;
 }
+@media (max-width: 42rem) {
+  .desktop-label {
+    display: none;
+  }
+  #quick-entry {
+    padding: 0.45rem;
+    min-width: 2.8rem;
+  }
+  header {
+    gap: 0.45rem;
+    padding: 0 0.65rem;
+  }
+}
+@media (max-width: 27rem) {
+  .mobile.brand {
+    display: none;
+  }
+}
 .mobile.brand {
   font-size: 1rem;
 }

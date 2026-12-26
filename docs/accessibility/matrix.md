@@ -27,3 +27,7 @@ Chrome con Playwright y PostgreSQL temporal. Recorrer Gastos, Ingresos y Etiquet
 2. Reducir a 375 px. Abrir el menú y cerrarlo con Escape. Abrirlo otra vez, ir a Movimientos y comprobar el foco en el contenido. En escritorio abrir el resto de enlaces con Enter.
 3. Cambiar el tema, recargar y comprobar la persistencia. Volver a la opción del sistema y alternar la preferencia del dispositivo.
 4. Con axe se analizaron Inicio claro y oscuro, guía, menú, Movimientos, Configuración e Inicio a 320 y 768 px. No se observaron infracciones de las reglas seleccionadas (wcag2a, wcag2aa, wcag21aa, wcag22aa). Registrar por separado las revisiones manuales de los días 23 a 25.
+
+## Día 14 · Movimientos
+
+Playwright en Chrome verificó el [recorrido por teclado](../development/daily/day-14.md) con foco en el importe, Escape y retorno al botón de anulación. Axe no detectó infracciones en la validación, el listado tras guardar, el historial, el listado oscuro a 320 y 1280 px ni los filtros desplegados a 320 px. No hubo desbordamiento horizontal del documento en esas comprobaciones. Queda pendiente comprobar zoom y anuncios con lector de pantalla real.

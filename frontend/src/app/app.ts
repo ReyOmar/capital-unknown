@@ -1,6 +1,6 @@
 import { Session } from './session';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Dialog, DialogModule } from '@angular/cdk/dialog';
 import { Navigation } from './navigation';
@@ -9,7 +9,7 @@ import { Appearance } from './theme';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navigation, Icon, DialogModule],
+  imports: [RouterLink, RouterOutlet, Navigation, Icon, DialogModule],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

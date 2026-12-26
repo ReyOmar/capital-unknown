@@ -1,3 +1,4 @@
+import { MovementApi } from './movements/movement-api';
 import { CatalogApi } from './catalog/catalog-api';
 import { AccountApi } from './accounts/account-api';
 import { Session } from './session';
@@ -17,6 +18,13 @@ describe('Application shell', () => {
       imports: [App],
       providers: [
         provideRouter(routes),
+        {
+          provide: MovementApi,
+          useValue: {
+            choices: () => of({ accounts: [], categories: [], tags: [] }),
+            list: () => of({ items: [], page: 0, size: 10, total: 0 }),
+          },
+        },
         { provide: CatalogApi, useValue: { list: () => of([]) } },
         { provide: AccountApi, useValue: { list: () => of([]) } },
         {

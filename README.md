@@ -4,7 +4,7 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 13 · Ingresos y gastos** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) permite registrar, corregir, anular y consultar ingresos y gastos por API. La interfaz de movimientos corresponde al Día 14. El acceso requiere iniciar ambos servicios según la guía de la interfaz. La persistencia de las migraciones está verificada. La [API de cuentas](docs/api/README.md) permite crear, consultar, renombrar y archivar cuentas. En Categorías y etiquetas puedes personalizar el catálogo inicial y archivar elementos sin perder sus versiones anteriores.
+**Día 14 · Interfaz de movimientos** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) permite registrar, corregir, anular y consultar ingresos y gastos por API. Desde Movimientos puedes registrar ingresos y gastos, filtrarlos, corregirlos, anularlos y revisar su historial. El acceso requiere iniciar ambos servicios según la guía de la interfaz. La persistencia de las migraciones está verificada. La [API de cuentas](docs/api/README.md) permite crear, consultar, renombrar y archivar cuentas. En Categorías y etiquetas puedes personalizar el catálogo inicial y archivar elementos sin perder sus versiones anteriores.
 
 ## Primer recorrido previsto
 
