@@ -26,6 +26,7 @@ public class AccountsConfig {
         return () -> {
             mapper.readerFor(SessionController.Login.class);
             mapper.readerFor(MovementController.Entry.class);
+            mapper.readerFor(MovementController.Transfer.class);
             mapper.readerFor(MovementController.Correction.class);
             mapper.readerFor(MovementController.Cancellation.class);
             mapper.readerFor(CatalogController.Category.class);

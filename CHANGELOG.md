@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Transferencias internas y pagos de tarjeta con revisión antes de confirmar, protección contra duplicados, consulta desde ambas cuentas y anulación conjunta. La migración V6 conserva los movimientos ordinarios y sus clasificaciones.
+
 - Registro rápido de ingresos y gastos en Angular, búsqueda con filtros y paginación, edición, anulación confirmada e historial con consulta del saldo actualizado.
 
 - Registro, corrección, historial y anulación de ingresos y gastos por API, con búsqueda paginada y saldos calculados sobre la versión vigente.

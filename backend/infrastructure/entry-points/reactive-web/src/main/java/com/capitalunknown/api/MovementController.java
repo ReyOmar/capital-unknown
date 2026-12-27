@@ -35,7 +35,7 @@ import static com.capitalunknown.api.RequestFields.text;
 import static com.capitalunknown.api.RequestFields.uuid;
 
 @RestController
-@RequestMapping("/api/v1/transactions")
+@RequestMapping("/api/v1")
 public class MovementController {
     private final MovementUseCases movements;
 
@@ -50,7 +50,23 @@ public class MovementController {
     public record Cancellation(JsonNode version) {}
     public record Page(List<Map<String, Object>> items, int page, int size, long total) {}
 
-    @PostMapping
+    public record Transfer(JsonNode accountId, JsonNode destinationId, JsonNode amount, JsonNode currency,
+                           JsonNode effectiveDate, JsonNode description, JsonNode notes) {}
+
+    @PostMapping("/transfers")
+    @ResponseStatus(HttpStatus.CREATED)
+    Mono<Map<String, Object>> transfer(Principal user, @RequestHeader("Idempotency-Key") String key,
+                                       @RequestBody Transfer body) {
+        if (!"COP".equals(text(body.currency()))) {
+            throw badRequest();
+        }
+        var fields = new Movement.Details(decimal(text(body.amount())), date(text(body.effectiveDate())),
+                text(body.description()), body.notes() == null ? null : text(body.notes()), null, List.of(),
+                uuid(text(body.destinationId())));
+        return movements.transfer(owner(user), uuid(key), uuid(text(body.accountId())), fields).map(this::view);
+    }
+
+    @PostMapping("/transactions")
     @ResponseStatus(HttpStatus.CREATED)
     Mono<Map<String, Object>> record(Principal user, @RequestHeader("Idempotency-Key") String key,
                                      @RequestBody Entry body) {
@@ -64,7 +80,7 @@ public class MovementController {
         return movements.record(owner(user), uuid(key), uuid(text(body.accountId())), kind, details).map(this::view);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/transactions/{id}")
     Mono<Map<String, Object>> correct(Principal user, @PathVariable("id") String id,
                                       @RequestHeader("Idempotency-Key") String key, @RequestBody Correction body) {
         var details = details(body.amount(), body.currency(), body.effectiveDate(), body.description(),
@@ -72,23 +88,23 @@ public class MovementController {
         return movements.revise(owner(user), uuid(key), uuid(id), version(body.version()), details).map(this::view);
     }
 
-    @PostMapping("/{id}/void")
+    @PostMapping("/transactions/{id}/void")
     Mono<Map<String, Object>> cancel(Principal user, @PathVariable("id") String id,
                                      @RequestHeader("Idempotency-Key") String key, @RequestBody Cancellation body) {
         return movements.revise(owner(user), uuid(key), uuid(id), version(body.version()), null).map(this::view);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/transactions/{id}")
     Mono<Map<String, Object>> get(Principal user, @PathVariable("id") String id) {
         return movements.get(owner(user), uuid(id)).map(this::view);
     }
 
-    @GetMapping("/{id}/history")
+    @GetMapping("/transactions/{id}/history")
     Flux<Map<String, Object>> history(Principal user, @PathVariable("id") String id) {
         return movements.history(owner(user), uuid(id)).map(this::view);
     }
 
-    @GetMapping
+    @GetMapping("/transactions")
     Mono<Page> list(Principal user, @RequestParam MultiValueMap<String, String> params) {
         var filter = filter(params);
         return movements.search(owner(user), filter).map(result -> new Page(result.items().stream()
@@ -170,7 +186,11 @@ public class MovementController {
         response.put("currency", "COP");
         response.put("effectiveDate", fields.effectiveDate());
         response.put("description", fields.description());
-        response.put("categoryId", fields.categoryId());
+        if (fields.destinationId() != null) {
+            response.put("destinationId", fields.destinationId());
+        } else {
+            response.put("categoryId", fields.categoryId());
+        }
         response.put("tagIds", fields.tagIds());
         if (fields.notes() != null) {
             response.put("notes", fields.notes());

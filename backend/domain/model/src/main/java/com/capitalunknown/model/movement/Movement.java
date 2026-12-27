@@ -12,21 +12,29 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-public record Movement(UUID id, UUID accountId, Item.Kind kind, Details details, long version,
+public record Movement(UUID id, UUID accountId, Kind kind, Details details, long version,
                        Status status, Instant createdAt, Instant updatedAt) {
+    public enum Kind { INCOME, EXPENSE, TRANSFER }
+
     public enum Status {
         POSTED, VOIDED
     }
 
     public record Details(BigDecimal amount, LocalDate effectiveDate, String description, String notes,
-                          UUID categoryId, List<UUID> tagIds) {
+                          UUID categoryId, List<UUID> tagIds, UUID destinationId) {
+        public Details(BigDecimal amount, LocalDate effectiveDate, String description, String notes,
+                       UUID categoryId, List<UUID> tagIds) {
+            this(amount, effectiveDate, description, notes, categoryId, tagIds, null);
+        }
+
         public Details {
             if (amount == null || amount.signum() <= 0 || amount.scale() > 2 || amount.scale() < 0
                     || amount.precision() - amount.scale() > 17) {
                 throw new MovementFailure(Reason.INVALID_AMOUNT);
             }
             if (effectiveDate == null || description == null || description.isBlank() || invalid(description, 150)
-                    || (notes != null && invalid(notes, 1000)) || categoryId == null || tagIds == null
+                    || (notes != null && invalid(notes, 1000)) || (categoryId == null) == (destinationId == null)
+                    || tagIds == null || (destinationId != null && !tagIds.isEmpty())
                     || tagIds.stream().distinct().count() != tagIds.size()) {
                 throw new MovementFailure(Reason.INVALID_DETAILS);
             }
@@ -41,11 +49,32 @@ public record Movement(UUID id, UUID accountId, Item.Kind kind, Details details,
     }
 
     public static Movement record(UUID accountId, Item.Kind kind, Details details, Instant now) {
-        if (kind != Item.Kind.INCOME && kind != Item.Kind.EXPENSE) {
+        if ((kind != Item.Kind.INCOME && kind != Item.Kind.EXPENSE) || details.destinationId() != null) {
             throw new MovementFailure(Reason.INVALID_DETAILS);
         }
         var time = now.truncatedTo(ChronoUnit.MICROS);
-        return new Movement(UUID.randomUUID(), accountId, kind, details, 1, Status.POSTED, time, time);
+        return new Movement(UUID.randomUUID(), accountId, Kind.valueOf(kind.name()), details, 1, Status.POSTED, time, time);
+    }
+
+    public static Movement transfer(UUID source, Details details, Instant now) {
+        if (details.destinationId() == null || details.destinationId().equals(source)) {
+            throw new MovementFailure(Reason.INVALID_ACCOUNT);
+        }
+        var time = now.truncatedTo(ChronoUnit.MICROS);
+        return new Movement(UUID.randomUUID(), source, Kind.TRANSFER, details, 1, Status.POSTED, time, time);
+    }
+
+    public void validateDestination(Account target, Movement previous) {
+        if (!target.id().equals(details.destinationId()) || (status == Status.POSTED && target.archived())) {
+            throw new MovementFailure(Reason.INVALID_ACCOUNT);
+        }
+        var balance = target.balance().add(previous == null ? BigDecimal.ZERO : previous.effect()).subtract(effect());
+        if (balance.precision() > 19) {
+            throw new MovementFailure(Reason.BALANCE_LIMIT);
+        }
+        if (status == Status.POSTED && target.kind() == Account.Kind.CREDIT_CARD && balance.signum() > 0) {
+            throw new MovementFailure(Reason.OVERPAYMENT);
+        }
     }
 
     public Movement revise(long expected, Details replacement, Instant now) {
@@ -56,6 +85,9 @@ public record Movement(UUID id, UUID accountId, Item.Kind kind, Details details,
             throw new MovementFailure(Reason.ALREADY_VOIDED);
         }
         boolean voiding = replacement == null;
+        if (!voiding && (kind == Kind.TRANSFER || replacement.destinationId() != null)) {
+            throw new MovementFailure(Reason.INVALID_DETAILS);
+        }
         return new Movement(id, accountId, kind, voiding ? details : replacement, version + 1,
                 voiding ? Status.VOIDED : Status.POSTED, createdAt, now.truncatedTo(ChronoUnit.MICROS));
     }
@@ -64,12 +96,12 @@ public record Movement(UUID id, UUID accountId, Item.Kind kind, Details details,
         if (status == Status.VOIDED) {
             return BigDecimal.ZERO;
         }
-        return kind == Item.Kind.INCOME ? details.amount() : details.amount().negate();
+        return kind == Kind.INCOME ? details.amount() : details.amount().negate();
     }
 
     public void validate(Account account, Movement previous, LocalDate today) {
         if (status == Status.POSTED) {
-            if (account.archived() || (kind == Item.Kind.INCOME && account.kind() == Account.Kind.CREDIT_CARD)) {
+            if (account.archived() || (kind != Kind.EXPENSE && account.kind() == Account.Kind.CREDIT_CARD)) {
                 throw new MovementFailure(Reason.INVALID_ACCOUNT);
             }
             if (details.effectiveDate().isAfter(today)) {

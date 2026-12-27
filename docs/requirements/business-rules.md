@@ -1,6 +1,6 @@
 # Reglas financieras y ejemplos de aceptación
 
-Especificación para [historias](user-stories.md). Importes sintéticos en COP. Las políticas de precisión, sobregiro, archivo y reversión son propuestas de producto para validar con el propietario. Los ejemplos indican resultados esperados. No hay motor financiero implementado. RN-01 rige todos los recorridos, RN-02 todos los importes, RN-05 todas las fechas y RN-09 todas las escrituras, aunque una ficha destaque solo las reglas más relevantes.
+Especificación para [historias](user-stories.md). Importes sintéticos en COP. Las políticas de precisión, sobregiro, archivo y reversión son propuestas de producto para validar con el propietario. Los ejemplos indican resultados esperados. Los recorridos implementados se documentan en el [progreso](../development/progress.md). RN-01 rige todos los recorridos, RN-02 todos los importes, RN-05 todas las fechas y RN-09 todas las escrituras, aunque una ficha destaque solo las reglas más relevantes.
 
 ## RN-01
 
@@ -34,7 +34,7 @@ Para el MVP se propone permitir saldos negativos de activos con aviso, pues se r
 
 ## RN-08
 
-**Transferencia.** Origen de tipo activo patrimonial y destino distinto, ambos propios, sin archivar y en COP. Aplicar −m al origen y +m al destino bajo una única referencia. Todo el par se confirma o se descarta, también al anular. Variación de patrimonio = 0. Variación de ingresos y gastos = 0. Para pagos a tarjeta se propone limitar el pago a la deuda pendiente. Ejemplo, activo 100 y deuda 40 → pagar 30 deja activo 70 y deuda 10. El patrimonio sigue en 60.
+**Transferencia.** Origen de tipo activo patrimonial y destino distinto, ambos propios, sin archivar y en COP. Aplicar −m al origen y +m al destino bajo una única referencia. Todo el par se confirma o se descarta, también al anular. Variación de patrimonio = 0. Variación de ingresos y gastos = 0. Para pagos a tarjeta se limita el pago a la deuda pendiente. Ejemplo, activo 100 y deuda 40 → pagar 30 deja activo 70 y deuda 10. El patrimonio sigue en 60.
 
 ## RN-09
 

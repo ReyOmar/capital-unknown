@@ -24,6 +24,25 @@ class MovementTest {
         return new Movement.Details(new BigDecimal(amount), today, "Test", null, UUID.randomUUID(), List.of());
     }
 
+    @Test
+    void transfersRequireTwoAccountsAndCannotBeReclassified() {
+        var card = Account.open(UUID.randomUUID(), "Tarjeta", Account.Kind.CREDIT_CARD, "COP", "40");
+        var payment = new Movement.Details(new BigDecimal("40"), today, "Pago", null, null, List.of(), card.id());
+        var transfer = Movement.transfer(cash.id(), payment, now);
+        transfer.validate(cash, null, today);
+        transfer.validateDestination(card, null);
+        assertEquals(new BigDecimal("-40.00"), transfer.effect());
+        assertThrows(MovementFailure.class, () -> Movement.transfer(card.id(), payment, now));
+        assertThrows(MovementFailure.class, () -> Movement.transfer(cash.id(), details("1"), now));
+        assertThrows(MovementFailure.class, () -> Movement.record(cash.id(), Item.Kind.EXPENSE, payment, now));
+        assertThrows(MovementFailure.class, () -> transfer.revise(1, details("1"), now));
+        var archived = card.edit(new Account.Edit("Tarjeta", true, 1));
+        assertThrows(MovementFailure.class, () -> transfer.validateDestination(archived, null));
+        var cancelled = transfer.revise(1, null, now);
+        cancelled.validateDestination(archived, transfer);
+        assertEquals(BigDecimal.ZERO, cancelled.effect());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"0", "-1", "0.001", "100000000000000000"})
     void requiresPositiveExactMoney(String value) {

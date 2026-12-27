@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Capital Unknown · MVP
-  version: 0.1.0-draft
-  description: Sesión, perfil, cuentas, catálogo e ingresos y gastos disponibles al Día 13. Las transferencias están planificadas. Importes decimales en texto. Cada titular se determina en el servidor.
+  version: 0.1.0-rc.1
+  description: Sesión, perfil, cuentas, catálogo, ingresos, gastos y transferencias disponibles al Día 15. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:

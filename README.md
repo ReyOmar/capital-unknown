@@ -4,11 +4,11 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 14 · Interfaz de movimientos** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) permite registrar, corregir, anular y consultar ingresos y gastos por API. Desde Movimientos puedes registrar ingresos y gastos, filtrarlos, corregirlos, anularlos y revisar su historial. El acceso requiere iniciar ambos servicios según la guía de la interfaz. La persistencia de las migraciones está verificada. La [API de cuentas](docs/api/README.md) permite crear, consultar, renombrar y archivar cuentas. En Categorías y etiquetas puedes personalizar el catálogo inicial y archivar elementos sin perder sus versiones anteriores.
+**Día 15 · Transferencias y preparación de v0.1.0** — La [aplicación Angular](frontend/README.md) incluye guía, navegación y temas. El [backend](backend/README.md) permite registrar, corregir, anular y consultar ingresos y gastos por API. En Movimientos puedes registrar ingresos y gastos, transferir entre cuentas propias y pagar tarjetas. Consulta la [verificación del MVP](docs/development/daily/day-15.md). El acceso requiere iniciar ambos servicios según la guía de la interfaz. La persistencia de las migraciones está verificada. La [API de cuentas](docs/api/README.md) permite crear, consultar, renombrar y archivar cuentas. En Categorías y etiquetas puedes personalizar el catálogo inicial y archivar elementos sin perder sus versiones anteriores.
 
-## Primer recorrido previsto
+## Primer recorrido del MVP
 
-Una persona abre una cuenta con 100 000 COP, registra un gasto de 20 000 COP y transfiere 30 000 COP a una segunda cuenta que estaba en cero. Al final tiene 50 000 y 30 000 COP respectivamente. Su gasto sigue siendo 20 000 COP. Este ejemplo sintético resume el comportamiento que deberá demostrar el MVP.
+Una persona abre una cuenta con 100 000 COP, registra un gasto de 20 000 COP y transfiere 30 000 COP a una segunda cuenta que estaba en cero. Al final tiene 50 000 y 30 000 COP respectivamente. Su gasto sigue siendo 20 000 COP. Este ejemplo sintético resume el caso de integración verificado en el Día 15.
 
 ## Guía del repositorio
 

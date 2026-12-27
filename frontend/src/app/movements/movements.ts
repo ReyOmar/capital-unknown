@@ -64,7 +64,8 @@ export class Movements {
     void: 'Anular movimiento',
     history: 'Detalle e historial',
   };
-  readonly kinds = { INCOME: 'Ingreso', EXPENSE: 'Gasto' };
+  readonly reviewing = signal(false);
+  readonly kinds = { TRANSFER: 'Transferencia', INCOME: 'Ingreso', EXPENSE: 'Gasto' };
   selected?: Movement;
   draft = this.empty();
   filters = blankFilters();
@@ -118,7 +119,7 @@ export class Movements {
   account(id: string) {
     return this.choices().accounts.find((a) => a.id === id);
   }
-  category(id: string) {
+  category(id?: string) {
     return this.choices().categories.find((c) => c.id === id)?.name ?? 'Categoría no disponible';
   }
   tag(id: string) {
@@ -129,6 +130,28 @@ export class Movements {
       (a) => !a.archived && (this.draft.kind === 'EXPENSE' || a.kind !== 'CREDIT_CARD'),
     );
   }
+  destinations() {
+    return this.choices().accounts.filter((a) => !a.archived && a.id !== this.draft.accountId);
+  }
+  routeLabel(row: Entry) {
+    const source = this.account(row.accountId)?.name;
+    return row.destinationId ? source + ' → ' + this.account(row.destinationId)?.name : source;
+  }
+  destinationBalance(id?: string) {
+    const a = id && this.account(id);
+    if (!a) return '';
+    if (a.kind === 'CREDIT_CARD' && (a.balance.startsWith('-') || a.balance === '0.00')) {
+      return '. Deuda de ' + a.name + ': ' + cop(a.balance.replace('-', ''));
+    }
+    return '. Saldo de ' + a.name + ': ' + cop(a.balance) + this.warning(a);
+  }
+  reviewAmount() {
+    return cop(magnitude(this.draft.amount) ?? '0.00');
+  }
+  back() {
+    this.reviewing.set(false);
+    this.focus('amount');
+  }
   categories() {
     return this.choices().categories.filter(
       (c) => c.kind === this.draft.kind && (!c.archived || c.id === this.selected?.categoryId),
@@ -138,6 +161,7 @@ export class Movements {
     return this.choices().tags.filter((t) => !t.archived || this.selected?.tagIds.includes(t.id));
   }
   changeKind() {
+    this.draft.destinationId = '';
     if (!this.availableAccounts().some((a) => a.id === this.draft.accountId))
       this.draft.accountId = this.availableAccounts()[0]?.id ?? '';
     this.draft.categoryId = '';
@@ -151,6 +175,7 @@ export class Movements {
     return value.split('-').reverse().join('/');
   }
   signed(row: Movement) {
+    if (row.kind === 'TRANSFER') return cop(row.amount);
     return (row.kind === 'EXPENSE' ? '−' : '+') + cop(row.amount);
   }
   hasFilters() {
@@ -214,7 +239,8 @@ export class Movements {
                 saved.description +
                 ' · ' +
                 cop(saved.amount) +
-                (a ? '. Saldo de ' + a.name + ': ' + cop(a.balance) + this.warning(a) : ''),
+                (a ? '. Saldo de ' + a.name + ': ' + cop(a.balance) + this.warning(a) : '') +
+                this.destinationBalance(saved.destinationId),
             );
           }
           if (this.quick) this.openQuick();
@@ -249,6 +275,7 @@ export class Movements {
     this.opener = trigger ?? (document.activeElement as HTMLElement);
     this.selected = row;
     this.mode.set(mode);
+    this.reviewing.set(false);
     this.error.set('');
     this.invalid.set('');
     this.conflict.set(false);
@@ -339,7 +366,7 @@ export class Movements {
       this.issue('effective', 'Elige una fecha válida hasta hoy.');
       return;
     }
-    if (!v.categoryId) {
+    if (v.kind !== 'TRANSFER' && !v.categoryId) {
       this.issue('category', 'Elige una categoría.');
       return;
     }
@@ -347,14 +374,24 @@ export class Movements {
       this.issue('notes', 'Usa hasta 1000 caracteres.');
       return;
     }
-    const fields: Fields = {
+    const common = {
       amount,
-      currency: 'COP',
       description: v.description.trim(),
       effectiveDate: v.effectiveDate,
+      currency: 'COP' as const,
+      ...(v.notes ? { notes: v.notes } : {}),
+    };
+    if (v.kind === 'TRANSFER') {
+      if (!v.destinationId || !this.destinations().some((a) => a.id === v.destinationId)) {
+        this.issue('destination', 'Elige otra cuenta activa como destino.');
+        return;
+      }
+      return { ...common, accountId: v.accountId, destinationId: v.destinationId };
+    }
+    const fields: Fields = {
+      ...common,
       categoryId: v.categoryId,
       tagIds: [...v.tagIds].sort(),
-      ...(v.notes ? { notes: v.notes } : {}),
     };
     return this.selected
       ? { ...fields, version: this.selected.version }
@@ -367,6 +404,11 @@ export class Movements {
     this.error.set('');
     const body = this.body();
     if (!body) return;
+    if (mode === 'create' && this.draft.kind === 'TRANSFER' && !this.reviewing()) {
+      this.reviewing.set(true);
+      this.focus('review');
+      return;
+    }
     const payload = JSON.stringify(body);
     if (this.intent?.payload !== payload) this.intent = { payload, key: crypto.randomUUID() };
     this.busy.set(true);
@@ -395,6 +437,11 @@ export class Movements {
           if (e.status === 409) {
             this.conflict.set(true);
             this.error.set('El movimiento cambió. Recarga el listado antes de continuar.');
+            return;
+          }
+          if (this.reviewing() && [400, 404, 422].includes(e.status)) this.back();
+          if (e.error?.code === 'OVERPAYMENT') {
+            this.issue('amount', 'El pago supera la deuda pendiente. Revisa el importe.');
             return;
           }
           if (e.status === 404 || e.error?.code === 'INVALID_ACCOUNT') {
@@ -426,6 +473,8 @@ export class Movements {
         next: (choices) => {
           this.busy.set(false);
           this.choices.set(choices);
+          if (!this.destinations().some((a) => a.id === this.draft.destinationId))
+            this.draft.destinationId = '';
           if (!this.categories().some((c) => c.id === this.draft.categoryId))
             this.draft.categoryId = '';
           this.draft.tagIds = this.draft.tagIds.filter((id) =>

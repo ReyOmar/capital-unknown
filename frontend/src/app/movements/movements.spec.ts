@@ -33,9 +33,14 @@ describe('Movements', () => {
   afterEach(() => http.verify());
   function refresh(balance = '90.00') {
     for (const archived of [true, false]) {
-      http
-        .expectOne('/api/v1/accounts?archived=' + archived)
-        .flush(archived ? [] : [{ id: 'cash', kind: 'CASH', balance, name: 'Caja' }]);
+      http.expectOne('/api/v1/accounts?archived=' + archived).flush(
+        archived
+          ? []
+          : [
+              { id: 'cash', kind: 'CASH', balance, name: 'Caja' },
+              { id: 'card', kind: 'CREDIT_CARD', balance: '-40.00', name: 'Tarjeta' },
+            ],
+      );
       http
         .expectOne('/api/v1/categories?archived=' + archived)
         .flush(archived ? [] : [{ id: 'food', kind: 'EXPENSE', name: 'Comida' }]);
@@ -60,6 +65,36 @@ describe('Movements', () => {
     };
     return { vm: f.componentInstance, dialog };
   }
+  it('reviews both accounts before sending a payment without a category', () => {
+    const { vm } = render();
+    vm.open('create');
+    vm.draft.kind = 'TRANSFER';
+    vm.changeKind();
+    expect(vm.availableAccounts().map((a) => a.id)).toEqual(['cash']);
+    Object.assign(vm.draft, { amount: '30', description: 'Pago', destinationId: 'cash' });
+    vm.submit();
+    expect(vm.invalid()).toBe('destination');
+    vm.draft.destinationId = 'card';
+    vm.submit();
+    expect(vm.reviewing()).toBe(true);
+    expect(document.activeElement?.id).toBe('review');
+    http.expectNone('/api/v1/auth/csrf');
+    vm.submit();
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'example' });
+    const req = http.expectOne({ method: 'POST', url: '/api/v1/transfers' });
+    expect(req.request.body).toEqual({
+      amount: '30.00',
+      currency: 'COP',
+      description: 'Pago',
+      accountId: 'cash',
+      destinationId: 'card',
+      effectiveDate: vm.today,
+    });
+    req.flush({ code: 'OVERPAYMENT' }, { status: 422, statusText: 'Unprocessable' });
+    expect(vm.reviewing()).toBe(false);
+    expect(vm.invalid()).toBe('amount');
+    expect(vm.draft.destinationId).toBe('card');
+  });
   function mutation(method: string, path: string) {
     http.expectOne('/api/v1/auth/csrf').flush({ token: 'example' });
     const req = http.expectOne({ method, url: url + path });

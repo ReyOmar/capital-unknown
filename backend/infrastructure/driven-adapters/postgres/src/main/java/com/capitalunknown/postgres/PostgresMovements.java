@@ -1,6 +1,5 @@
 package com.capitalunknown.postgres;
 
-import com.capitalunknown.model.catalog.Item;
 import com.capitalunknown.model.movement.Movement;
 import com.capitalunknown.model.movement.MovementFailure;
 import com.capitalunknown.model.movement.MovementFailure.Reason;
@@ -53,23 +52,24 @@ public class PostgresMovements implements MovementGateway {
         var fields = movement.details();
         var insert = db.sql("""
                 INSERT INTO finance.movement_revision
-                    (owner_id,movement_id,version,amount,effective_date,description,notes,status,updated_at,operation,request_key)
-                VALUES (:owner,:id,:version,:amount,:date,:description,:notes,:status,:time,:operation,:key)
+                    (owner_id,movement_id,version,amount,effective_date,description,notes,status,updated_at,operation,request_key,kind)
+                VALUES (:owner,:id,:version,:amount,:date,:description,:notes,:status,:time,:operation,:key,:kind)
                 """).bind("owner", intent.owner()).bind("id", movement.id()).bind("version", movement.version())
                 .bind("amount", fields.amount()).bind("date", fields.effectiveDate()).bind("description", fields.description())
                 .bind("status", movement.status().name()).bind("time", movement.updatedAt())
-                .bind("operation", intent.operation()).bind("key", intent.key());
+                .bind("operation", intent.operation()).bind("key", intent.key()).bind("kind", movement.kind().name());
         insert = fields.notes() == null ? insert.bindNull("notes", String.class) : insert.bind("notes", fields.notes());
         return advance(intent.owner(), movement).then(insert.fetch().rowsUpdated()).thenReturn(movement);
     }
 
     private Mono<Void> advance(UUID owner, Movement movement) {
         if (movement.version() == 1) {
-            return db.sql("""
-                    INSERT INTO finance.movement(owner_id,id,account_id,kind,created_at)
-                    VALUES (:owner,:id,:account,:kind,:created)
+            var insert = db.sql("""
+                    INSERT INTO finance.movement(owner_id,id,account_id,kind,created_at,destination_id)
+                    VALUES (:owner,:id,:account,:kind,:created,:destination)
                     """).bind("owner", owner).bind("id", movement.id()).bind("account", movement.accountId())
-                    .bind("kind", movement.kind().name()).bind("created", movement.createdAt()).then();
+                    .bind("kind", movement.kind().name()).bind("created", movement.createdAt());
+            return optional(insert, "destination", movement.details().destinationId(), UUID.class).then();
         }
         return db.sql("""
                 UPDATE finance.movement SET current_version=current_version+1
@@ -88,7 +88,7 @@ public class PostgresMovements implements MovementGateway {
                 WITH matches AS (
                     SELECT * FROM finance.movement_detail
                     WHERE owner_id=:owner AND version=current_version
-                      AND (CAST(:account AS uuid) IS NULL OR account_id=:account)
+                      AND (CAST(:account AS uuid) IS NULL OR account_id=:account OR destination_id=:account)
                       AND (CAST(:category AS uuid) IS NULL OR category_id=:category)
                       AND (cardinality(CAST(:tags AS uuid[]))=0 OR tag_ids && :tags)
                       AND (CAST(:q AS text) IS NULL OR strpos(lower(description),lower(:q))>0)
@@ -133,9 +133,9 @@ public class PostgresMovements implements MovementGateway {
     private Movement read(Readable row) {
         var details = new Movement.Details(row.get("amount", BigDecimal.class), row.get("effective_date", LocalDate.class),
                 row.get("description", String.class), row.get("notes", String.class), row.get("category_id", UUID.class),
-                Arrays.asList(row.get("tag_ids", UUID[].class)));
+                Arrays.asList(row.get("tag_ids", UUID[].class)), row.get("destination_id", UUID.class));
         return new Movement(row.get("id", UUID.class), row.get("account_id", UUID.class),
-                Item.Kind.valueOf(row.get("kind", String.class)), details, row.get("version", Long.class),
+                Movement.Kind.valueOf(row.get("kind", String.class)), details, row.get("version", Long.class),
                 Movement.Status.valueOf(row.get("status", String.class)), row.get("created_at", Instant.class),
                 row.get("updated_at", Instant.class));
     }

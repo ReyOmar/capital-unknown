@@ -31,3 +31,7 @@ Chrome con Playwright y PostgreSQL temporal. Recorrer Gastos, Ingresos y Etiquet
 ## Día 14 · Movimientos
 
 Playwright en Chrome verificó el [recorrido por teclado](../development/daily/day-14.md) con foco en el importe, Escape y retorno al botón de anulación. Axe no detectó infracciones en la validación, el listado tras guardar, el historial, el listado oscuro a 320 y 1280 px ni los filtros desplegados a 320 px. No hubo desbordamiento horizontal del documento en esas comprobaciones. Queda pendiente comprobar zoom y anuncios con lector de pantalla real.
+
+## Día 15 · Transferencias
+
+En Chrome con Playwright se completó por teclado un pago a tarjeta, incluida la vuelta al formulario desde la revisión, el foco en el resumen, la confirmación, la búsqueda, la anulación y la consulta de las dos versiones. Axe no detectó infracciones en el resumen, el pago ni su historial a 320 px con tema oscuro. Sin desbordamiento horizontal del documento. Pendientes zoom y lector reales.

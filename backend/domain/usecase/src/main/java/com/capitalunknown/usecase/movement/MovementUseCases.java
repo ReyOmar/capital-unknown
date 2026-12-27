@@ -50,8 +50,14 @@ public class MovementUseCases {
 
     public Mono<Movement> record(UUID owner, UUID key, UUID account, Item.Kind kind, Movement.Details details) {
         return write(new Intent(owner, "POST /transactions", key),
-                saved -> saved.accountId().equals(account) && saved.kind() == kind && saved.details().equals(details),
+                saved -> saved.accountId().equals(account) && saved.kind().name().equals(kind.name()) && saved.details().equals(details),
                 intent -> persist(intent, Movement.record(account, kind, details, clock.instant()), null));
+    }
+
+    public Mono<Movement> transfer(UUID owner, UUID key, UUID source, Movement.Details details) {
+        return write(new Intent(owner, "POST /transfers", key),
+                saved -> saved.accountId().equals(source) && saved.details().equals(details),
+                intent -> persist(intent, Movement.transfer(source, details, clock.instant()), null));
     }
 
     public Mono<Movement> revise(UUID owner, UUID key, UUID id, long expected, Movement.Details replacement) {
@@ -77,7 +83,15 @@ public class MovementUseCases {
                 .switchIfEmpty(Mono.error(new MovementFailure(Reason.RESOURCE_NOT_FOUND)))
                 .flatMap(account -> owners.profile(owner).flatMap(profile -> {
                     next.validate(account, old, next.updatedAt().atZone(ZoneId.of(profile.timeZone())).toLocalDate());
-                    var classification = new Classification(next.id(), next.version(), next.kind(),
+                    if (next.kind() == Movement.Kind.TRANSFER) {
+                        return accounts.find(owner, next.details().destinationId())
+                                .switchIfEmpty(Mono.error(new MovementFailure(Reason.RESOURCE_NOT_FOUND)))
+                                .flatMap(target -> {
+                                    next.validateDestination(target, old);
+                                    return movements.append(intent, next);
+                                });
+                    }
+                    var classification = new Classification(next.id(), next.version(), Item.Kind.valueOf(next.kind().name()),
                             next.details().categoryId(), next.details().tagIds());
                     return movements.append(intent, next)
                             .flatMap(saved -> catalog.assign(owner, classification).thenReturn(saved));

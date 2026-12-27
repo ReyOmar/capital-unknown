@@ -1,7 +1,7 @@
 <div class="heading flex flex-wrap items-center justify-between gap-3">
   <div>
     <h1 id="movement-title" tabindex="-1">Movimientos</h1>
-    <p>Consulta tus ingresos y gastos en COP.</p>
+    <p>Consulta ingresos, gastos y transferencias en COP.</p>
   </div>
   <button
     class="primary"
@@ -152,10 +152,12 @@
     @for (row of result().items; track row.id) {
       <li>
         <div class="grow">
-          <p>{{ date(row.effectiveDate) }} · {{ account(row.accountId)?.name }}</p>
+          <p>{{ date(row.effectiveDate) }} · {{ routeLabel(row) }}</p>
           <h2>{{ row.description }}</h2>
           <p>
-            {{ category(row.categoryId) }}
+            @if (row.kind !== 'TRANSFER') {
+              {{ category(row.categoryId) }}
+            }
             @for (tagId of row.tagIds; track tagId) {
               <span class="tag">{{ tag(tagId) }}</span>
             }
@@ -177,7 +179,7 @@
             Detalle<span class="sr-only"> de {{ row.description }}</span>
           </button>
           @if (row.status === 'POSTED') {
-            @if (!account(row.accountId)?.archived) {
+            @if (row.kind !== 'TRANSFER' && !account(row.accountId)?.archived) {
               <button class="plain" [disabled]="loading()" (click)="open('edit', row)">
                 Editar<span class="sr-only"> {{ row.description }}</span>
               </button>
@@ -227,9 +229,13 @@
           Versión {{ rev.version }} ·
           {{ rev.status === 'VOIDED' ? 'Anulado' : rev.version === 1 ? 'Registro' : 'Corrección' }}
         </h3>
-        <p>{{ date(rev.effectiveDate) }} · {{ account(rev.accountId)?.name }}</p>
+        <p>{{ date(rev.effectiveDate) }} · {{ routeLabel(rev) }}</p>
         <strong>{{ rev.description }} · {{ signed(rev) }}</strong>
-        <p>{{ category(rev.categoryId) }}</p>
+        @if (rev.kind !== 'TRANSFER') {
+          <p>{{ category(rev.categoryId) }}</p>
+        } @else {
+          <p>Referencia {{ rev.id }}</p>
+        }
         @for (tagId of rev.tagIds; track tagId) {
           <span class="tag">{{ tag(tagId) }}</span>
         }
@@ -252,9 +258,28 @@
       @if (mode() === 'void' && selected) {
         <p class="my-4">
           ¿Anular <strong>{{ selected.description }}</strong> por {{ cop(selected.amount) }} en
-          {{ account(selected.accountId)?.name }}? Su efecto se retirará del saldo y se conservará
-          el historial.
+          {{ routeLabel(selected) }}?
+          @if (selected.kind === 'TRANSFER') {
+            Se revertirán ambos saldos.
+          } @else {
+            Se retirará su efecto del saldo.
+          }
+          Se conservará el historial.
         </p>
+      } @else if (reviewing()) {
+        <section class="my-4" id="review" tabindex="-1" aria-label="Revisar transferencia">
+          <h3>Revisar transferencia</h3>
+          <p>Origen · {{ account(draft.accountId)?.name }}</p>
+          <p>
+            Destino · {{ account(draft.destinationId!)?.name
+            }}{{ destinationBalance(draft.destinationId) }}
+          </p>
+          <p>
+            Importe · <strong>{{ reviewAmount() }}</strong>
+          </p>
+          <p>{{ date(draft.effectiveDate) }} · {{ draft.description }}</p>
+          <p>Se descontará del origen y se sumará al destino. El patrimonio se mantiene.</p>
+        </section>
       } @else {
         <fieldset [disabled]="busy() || conflict()">
           <div class="fields">
@@ -267,6 +292,7 @@
               >
                 <option value="EXPENSE">Gasto</option>
                 <option value="INCOME">Ingreso</option>
+                <option value="TRANSFER">Transferencia o pago de tarjeta</option>
               </select></label
             >
             <label
@@ -281,7 +307,9 @@
                 [attr.aria-describedby]="invalid() === 'amount' ? 'entry-error' : null"
             /></label>
             <label
-              >Cuenta<select
+              >{{ draft.kind === 'TRANSFER' ? 'Origen' : 'Cuenta'
+              }}<select
+                (ngModelChange)="draft.destinationId = ''"
                 id="account"
                 name="account"
                 [(ngModel)]="draft.accountId"
@@ -296,21 +324,41 @@
                 }
               </select></label
             >
-            <label
-              >Categoría<select
-                id="category"
-                name="category"
-                [(ngModel)]="draft.categoryId"
-                required
-                [attr.aria-invalid]="invalid() === 'category'"
-                [attr.aria-describedby]="invalid() === 'category' ? 'entry-error' : null"
+            @if (draft.kind === 'TRANSFER') {
+              <label
+                >Destino<select
+                  name="destination"
+                  id="destination"
+                  [(ngModel)]="draft.destinationId"
+                  required
+                  [attr.aria-invalid]="invalid() === 'destination'"
+                  [attr.aria-describedby]="invalid() === 'destination' ? 'entry-error' : null"
+                >
+                  <option value="">Elige otra cuenta</option>
+                  @for (a of destinations(); track a.id) {
+                    <option [value]="a.id">{{ a.name }}</option>
+                  }
+                </select></label
               >
-                <option value="">Elige una categoría</option>
-                @for (c of categories(); track c.id) {
-                  <option [value]="c.id">{{ c.name }}{{ c.archived ? ' (archivada)' : '' }}</option>
-                }
-              </select></label
-            >
+            } @else {
+              <label
+                >Categoría<select
+                  id="category"
+                  name="category"
+                  [(ngModel)]="draft.categoryId"
+                  required
+                  [attr.aria-invalid]="invalid() === 'category'"
+                  [attr.aria-describedby]="invalid() === 'category' ? 'entry-error' : null"
+                >
+                  <option value="">Elige una categoría</option>
+                  @for (c of categories(); track c.id) {
+                    <option [value]="c.id">
+                      {{ c.name }}{{ c.archived ? ' (archivada)' : '' }}
+                    </option>
+                  }
+                </select></label
+              >
+            }
             <label class="wide"
               >Descripción<input
                 id="description"
@@ -335,31 +383,40 @@
             /></label>
           </div>
           @if (!availableAccounts().length) {
-            <p>Los ingresos requieren una cuenta activa distinta de una tarjeta de crédito.</p>
+            <p>Necesitas una cuenta activa de origen distinta de una tarjeta de crédito.</p>
           }
-          @if (!categories().length) {
-            <p>
-              Necesitas una categoría activa.
-              <a class="underline" routerLink="/clasificaciones" (click)="close()"
-                >Ir al catálogo</a
-              >
-            </p>
-          }
-          @if (tags().length) {
-            <fieldset>
-              <legend>Etiquetas opcionales</legend>
-              <div class="chips">
-                @for (t of tags(); track t.id) {
-                  <label
-                    ><input
-                      type="checkbox"
-                      [checked]="draft.tagIds.includes(t.id)"
-                      (change)="toggle(draft.tagIds, t.id)"
-                    />{{ t.name }}{{ t.archived ? ' (archivada)' : '' }}</label
-                  >
-                }
-              </div>
-            </fieldset>
+          @if (draft.kind === 'TRANSFER') {
+            @if (!destinations().length) {
+              <p>
+                Necesitas otra cuenta activa como destino.
+                <a routerLink="/cuentas" (click)="close()">Ir a cuentas</a>
+              </p>
+            }
+          } @else {
+            @if (!categories().length) {
+              <p>
+                Necesitas una categoría activa.
+                <a class="underline" routerLink="/clasificaciones" (click)="close()"
+                  >Ir al catálogo</a
+                >
+              </p>
+            }
+            @if (tags().length) {
+              <fieldset>
+                <legend>Etiquetas opcionales</legend>
+                <div class="chips">
+                  @for (t of tags(); track t.id) {
+                    <label
+                      ><input
+                        type="checkbox"
+                        [checked]="draft.tagIds.includes(t.id)"
+                        (change)="toggle(draft.tagIds, t.id)"
+                      />{{ t.name }}{{ t.archived ? ' (archivada)' : '' }}</label
+                    >
+                  }
+                </div>
+              </fieldset>
+            }
           }
           <label class="block mt-4"
             >Notas opcionales<textarea
@@ -377,6 +434,9 @@
       <p id="entry-error" role="alert" class="issue">{{ error() }}</p>
       <div class="buttons mt-5 justify-end">
         <button type="button" class="plain" [disabled]="busy()" (click)="close()">Cancelar</button>
+        @if (reviewing() && !conflict()) {
+          <button type="button" class="plain" [disabled]="busy()" (click)="back()">Volver</button>
+        }
         @if (conflict()) {
           <button type="button" class="primary" (click)="reload()">Recargar listado</button>
         } @else {
@@ -388,7 +448,11 @@
                   ? 'Confirmar anulación'
                   : mode() === 'edit'
                     ? 'Guardar cambios'
-                    : 'Guardar movimiento'
+                    : draft.kind === 'TRANSFER'
+                      ? reviewing()
+                        ? 'Confirmar transferencia'
+                        : 'Revisar transferencia'
+                      : 'Guardar movimiento'
             }}
           </button>
         }

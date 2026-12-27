@@ -8,6 +8,12 @@ Con una cuenta activa, pulsa Registrar (+) y elige gasto o ingreso. Introduce el
 
 Busca por descripción o abre Filtros y orden para combinar cuenta, categoría, fechas, importes, estado y etiquetas. Detalle muestra el historial. Editar conserva cuenta y tipo. Anular pide confirmación y conserva las versiones anteriores.
 
+## Transferencias y pagos
+
+En Registrar elige Transferencia o pago de tarjeta. Usa un activo de origen, otra cuenta activa como destino y un importe en COP. Revisa el resumen antes de confirmar. Volver permite ajustar los datos. Si el destino es una tarjeta, el pago no puede superar la deuda pendiente.
+
+La confirmación muestra ambos saldos o la deuda restante. Busca la misma referencia desde cualquiera de las cuentas. Para corregir, anula la operación completa y registra una nueva. Si pierdes la respuesta, reintenta sin modificar los datos ni cerrar el diálogo.
+
 ## Acceso local
 
 Con Docker y JDK 21 disponibles, construir el JAR según la [guía del backend](../backend/README.md). Desde la raíz ejecutar en PowerShell:

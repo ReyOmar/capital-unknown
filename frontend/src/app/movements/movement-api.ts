@@ -4,10 +4,11 @@ import { forkJoin, map, switchMap } from 'rxjs';
 import { AccountApi, Account, magnitude } from '../accounts/account-api';
 import { CatalogApi, Label } from '../catalog/catalog-api';
 
-export type Kind = 'INCOME' | 'EXPENSE';
+export type Kind = 'INCOME' | 'EXPENSE' | 'TRANSFER';
 export interface Fields {
   amount: string;
-  categoryId: string;
+  categoryId?: string;
+  destinationId?: string;
   tagIds: string[];
   effectiveDate: string;
   description: string;
@@ -37,7 +38,11 @@ export interface Choices {
   tags: Label[];
 }
 export type Mode = 'create' | 'edit' | 'void' | 'history';
-export type Payload = Entry | (Fields & { version: number }) | { version: number };
+export type Transfer = Omit<Fields, 'tagIds' | 'categoryId'> & {
+  accountId: string;
+  destinationId: string;
+};
+export type Payload = Transfer | Entry | (Fields & { version: number }) | { version: number };
 
 export function blankFilters() {
   return {
@@ -119,7 +124,11 @@ export class MovementApi {
 
   save(mode: Exclude<Mode, 'history'>, id: string | undefined, body: Payload, key: string) {
     const path =
-      mode === 'create' ? this.url : this.url + '/' + id + (mode === 'void' ? '/void' : '');
+      mode === 'create'
+        ? 'destinationId' in body
+          ? '/api/v1/transfers'
+          : this.url
+        : this.url + '/' + id + (mode === 'void' ? '/void' : '');
     return this.http.get<{ token: string }>('/api/v1/auth/csrf').pipe(
       switchMap(({ token }) =>
         this.http.request<Movement>(mode === 'edit' ? 'PATCH' : 'POST', path, {

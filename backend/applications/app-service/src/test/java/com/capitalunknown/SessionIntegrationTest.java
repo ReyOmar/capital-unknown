@@ -220,12 +220,119 @@ class SessionIntegrationTest {
     private static final String TX = API + "/transactions";
 
     record Posting(UUID id, UUID accountId, String kind, String amount, String currency, String effectiveDate,
-                   String description, String notes, UUID categoryId, List<UUID> tagIds, long version, String status,
+                   String description, String notes, UUID categoryId, UUID destinationId, List<UUID> tagIds, long version, String status,
                    String createdAt, String updatedAt) {}
 
     private UUID account(Session user, String kind, String opening) {
         return create(user, UUID.randomUUID(), kind, opening).expectStatus().isCreated()
                 .expectBody(View.class).returnResult().getResponseBody().id();
+    }
+
+    private WebTestClient.ResponseSpec transfer(Session user, UUID key, UUID source, UUID target, String amount) {
+        return http.post().uri(API + "/transfers").cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(Map.of("accountId", source, "destinationId", target,
+                        "currency", "COP", "amount", amount, "description", "Traslado", "effectiveDate", "2025-01-12"))
+                .exchange();
+    }
+
+    @Test
+    void concurrentRetriesShareOneTransferAndBothEffects() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "80");
+        var target = account(user, "SAVINGS", "0");
+        var key = UUID.randomUUID();
+        var pending = List.of("30", "30.00").stream().map(amount -> CompletableFuture.supplyAsync(() ->
+                transfer(user, key, cash, target, amount).expectStatus().isCreated().expectBody(Posting.class)
+                        .returnResult().getResponseBody())).toList();
+        var rows = pending.stream().map(CompletableFuture::join).toList();
+        assertEquals(rows.getFirst(), rows.getLast());
+        var id = rows.getFirst().id();
+        for (var account : List.of(cash, target)) {
+            query(user, "?accountId=" + account).expectBody().jsonPath("$.total").isEqualTo(1)
+                    .jsonPath("$.items[0].id").isEqualTo(id.toString())
+                    .jsonPath("$.items[0].destinationId").isEqualTo(target.toString())
+                    .jsonPath("$.items[0].kind").isEqualTo("TRANSFER");
+        }
+        transfer(user, key, cash, target, "31").expectStatus().isEqualTo(409);
+        balance(user, cash, "50.00");
+        balance(user, target, "30.00");
+        var undo = UUID.randomUUID();
+        cancel(user, id, undo, 1).expectStatus().isOk();
+        cancel(user, id, undo, 1).expectStatus().isOk();
+        transfer(user, key, cash, target, "30").expectStatus().isCreated();
+        balance(user, cash, "80.00");
+        balance(user, target, "0.00");
+    }
+
+    @Test
+    void rejectsInvalidTargetsAndSerializesCardPayments() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "100");
+        var card = account(user, "CREDIT_CARD", "40");
+        var foreign = account(login(), "CASH", "0");
+        var full = account(user, "SAVINGS", "99999999999999999.99");
+        transfer(user, UUID.randomUUID(), cash, foreign, "1").expectStatus().isNotFound();
+        transfer(user, UUID.randomUUID(), cash, cash, "1").expectStatus().isEqualTo(422);
+        transfer(user, UUID.randomUUID(), card, cash, "1").expectStatus().isEqualTo(422);
+        transfer(user, UUID.randomUUID(), cash, full, "1").expectStatus().isEqualTo(422);
+        balance(user, full, "99999999999999999.99");
+        balance(user, cash, "100.00");
+        var payments = List.of("30", "30.00").stream().map(amount -> CompletableFuture.supplyAsync(() ->
+                transfer(user, UUID.randomUUID(), cash, card, amount).expectBody().returnResult().getStatus().value()))
+                .toList();
+        assertEquals(List.of(201, 422), payments.stream().map(CompletableFuture::join).sorted().toList());
+        balance(user, cash, "70.00");
+        balance(user, card, "-10.00");
+        query(user, "").expectBody().jsonPath("$.total").isEqualTo(1);
+    }
+
+    @Test
+    void failedRevisionLeavesNeitherHeaderNorEffects() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "80");
+        var target = account(user, "SAVINGS", "0");
+        var key = UUID.randomUUID();
+        try (var connection = DriverManager.getConnection(DB.getJdbcUrl(), "cu_migrator", SECRET);
+             var statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE finance.movement_revision ADD CONSTRAINT test_failure "
+                    + "CHECK (request_key <> '" + key + "')");
+            try {
+                transfer(user, key, cash, target, "30").expectStatus().isEqualTo(503);
+                balance(user, cash, "80.00");
+                balance(user, target, "0.00");
+                try (var rows = statement.executeQuery("SELECT count(*) FROM finance.movement WHERE account_id='"
+                        + cash + "'")) {
+                    assertTrue(rows.next());
+                    assertEquals(0, rows.getInt(1));
+                }
+            } finally {
+                statement.execute("ALTER TABLE finance.movement_revision DROP CONSTRAINT test_failure");
+            }
+        }
+        transfer(user, key, cash, target, "30").expectStatus().isCreated();
+    }
+
+    @Test
+    void mvpKeepsSpendingAndNetWorthUnchangedByTransfers() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "100000");
+        var savings = account(user, "SAVINGS", "0");
+        var food = category(user, "EXPENSE");
+        post(user, UUID.randomUUID(), entry(cash, "EXPENSE", food, "20000")).expectStatus().isCreated();
+        var id = transfer(user, UUID.randomUUID(), cash, savings, "30000").expectStatus().isCreated()
+                .expectBody(Posting.class).returnResult().getResponseBody().id();
+        balance(user, cash, "50000.00");
+        balance(user, savings, "30000.00");
+        query(user, "?categoryId=" + food).expectBody().jsonPath("$.total").isEqualTo(1)
+                .jsonPath("$.items[0].amount").isEqualTo("20000.00");
+        query(user, "").expectBody().jsonPath("$.total").isEqualTo(2);
+        correct(user, id, UUID.randomUUID(), Map.of("version", 1, "currency", "COP", "description", "Cambio",
+                "categoryId", food, "amount", "15", "effectiveDate", "2025-01-12")).expectStatus().isEqualTo(422);
+        patch(user, savings, UUID.randomUUID(), "Reserva", true, 1).expectStatus().isOk();
+        transfer(user, UUID.randomUUID(), cash, savings, "1").expectStatus().isEqualTo(422);
+        cancel(user, id, UUID.randomUUID(), 1).expectStatus().isOk();
+        balance(user, cash, "80000.00");
+        balance(user, savings, "0.00");
     }
 
     private UUID category(Session user, String kind) {
