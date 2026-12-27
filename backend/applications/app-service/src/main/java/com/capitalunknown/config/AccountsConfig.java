@@ -1,6 +1,8 @@
 package com.capitalunknown.config;
 
 import com.capitalunknown.api.AccountController;
+import com.capitalunknown.model.report.gateways.ReportGateway;
+import com.capitalunknown.usecase.report.ReportQuery;
 import com.capitalunknown.model.dashboard.gateways.DashboardGateway;
 import com.capitalunknown.usecase.dashboard.DashboardQuery;
 import com.capitalunknown.api.MovementController;
@@ -37,6 +39,11 @@ public class AccountsConfig {
             mapper.readerFor(AccountController.NewAccount.class);
             mapper.readerFor(AccountController.EditAccount.class);
         };
+    }
+
+    @Bean
+    ReportQuery reportQuery(ReportGateway gateway, OwnerDirectory owners) {
+        return new ReportQuery(gateway, owners, Clock.systemUTC());
     }
 
     @Bean

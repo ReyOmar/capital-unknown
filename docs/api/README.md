@@ -18,6 +18,10 @@ Cada revisión de un ingreso o gasto guarda una categoría compatible y un conju
 
 GET /dashboard usa la sesión y el mes actual de la zona del perfil. Devuelve los saldos firmados de todas las cuentas, patrimonio, disponible e indicadores del mes en COP como texto decimal. La tasa de ahorro se expresa en porcentaje y se omite sin ingresos. Los últimos cinco movimientos vigentes de cualquier mes se ordenan por fecha efectiva y creación descendentes. El límite no afecta a los totales. Sin cuentas devuelve listas vacías y totales en cero.
 
+## Informes
+
+GET /reports?from=2025-01&to=2025-02 compara enero y febrero con noviembre y diciembre anteriores. Ambos extremos se incluyen. Se admiten entre uno y doce meses hasta el mes local del titular. Los intervalos inválidos devuelven 400. Los campos current, previous y change contienen ingresos, gastos y balance en COP. El cambio es el importe actual menos el anterior. Los meses sin actividad figuran con ceros. Los porcentajes se calculan sobre el gasto global y se omiten los grupos cuando no hay gastos. Sin etiqueta agrupa los gastos sin etiquetas.
+
 ## Recorridos
 
 - **Cuenta y catálogo.** La apertura se introduce como magnitud, incluso si es deuda. signedOpening y balance incluyen signo. Los PATCH reemplazan los campos editables e incluyen version. Archivar con archived=true. No reactivar en el MVP. La versión de la cuenta protege metadatos. El saldo suma la apertura firmada y los efectos vigentes. GET /accounts lista activas y ?archived=true lista archivadas. Cada consulta usa el titular de la sesión.

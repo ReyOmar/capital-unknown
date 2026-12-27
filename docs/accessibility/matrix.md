@@ -39,3 +39,7 @@ En Chrome con Playwright se completó por teclado un pago a tarjeta, incluida la
 ## Día 16 · Inicio
 
 Chrome con Playwright y datos sintéticos. Se verificó el panel sin cuentas, con gasto sin ingresos y con ambos tipos de movimiento. Se simuló un error 503, se reintentó con teclado y se siguió Ver todos hasta Movimientos. Axe no detectó infracciones en las vistas evaluadas, incluido el resumen en temas claro y oscuro a 320 y 1280 px. Sin desbordamiento horizontal del documento. Faltan las revisiones manuales con lector de pantalla y zoom.
+
+## Día 17 · Informes
+
+En Chrome con Playwright se comprobó el estado sin actividad, el aviso de intervalo invertido, la aplicación de filtros y el acceso a doce meses mediante teclado. Se compararon las barras del mes y de etiquetas con el libro de prueba. Axe no detectó infracciones en los estados evaluados, incluidos los temas claro y oscuro a 320 y 1280 px. No hubo desbordamiento horizontal del documento. La tabla mensual tiene desplazamiento propio. Pendientes lector real y zoom manual.

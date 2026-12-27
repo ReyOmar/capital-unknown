@@ -388,6 +388,54 @@ class SessionIntegrationTest {
         dashboard(user).jsonPath("$.expenses").isEqualTo("6.06").jsonPath("$.available").isEqualTo("-6.06");
     }
 
+    private WebTestClient.ResponseSpec report(Session user, String range) {
+        return http.get().uri(API + "/reports?" + range).cookie(COOKIE, user.cookie()).exchange();
+    }
+
+    @Test
+    void reportsCompareEqualPeriodsWithoutMultiplyingTaggedExpenses() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "50");
+        var savings = account(user, "SAVINGS", "0");
+        var tags = List.of("Casa", "Viaje").stream().map(name -> add(user, "/tags", UUID.randomUUID(),
+                Map.of("name", name, "icon", "T", "color", "#123456")).expectStatus().isCreated()
+                .expectBody(Label.class).returnResult().getResponseBody().id()).toList();
+        var expense = entry(cash, "EXPENSE", category(user, "EXPENSE"), "80");
+        expense.put("tagIds", tags);
+        var id = post(user, UUID.randomUUID(), expense).expectStatus().isCreated()
+                .expectBody(Posting.class).returnResult().getResponseBody().id();
+        expense.remove("tagIds");
+        expense.put("amount", "20");
+        post(user, UUID.randomUUID(), expense).expectStatus().isCreated();
+        expense.put("effectiveDate", "2024-12-31");
+        post(user, UUID.randomUUID(), expense).expectStatus().isCreated();
+        post(user, UUID.randomUUID(), entry(cash, "INCOME", category(user, "INCOME"), "150")).expectStatus().isCreated();
+        transfer(user, UUID.randomUUID(), cash, savings, "5").expectStatus().isCreated();
+        var range = "from=2025-01&to=2025-02";
+        report(user, range).expectStatus().isOk().expectBody()
+                .jsonPath("$.current.expenses").isEqualTo("100.00").jsonPath("$.current.balance").isEqualTo("50.00")
+                .jsonPath("$.previousFrom").isEqualTo("2024-11").jsonPath("$.previous.expenses").isEqualTo("20.00")
+                .jsonPath("$.change.expenses").isEqualTo("80.00").jsonPath("$.months.length()").isEqualTo(2)
+                .jsonPath("$.months[1].totals.expenses").isEqualTo("0.00")
+                .jsonPath("$.categories[0].amount").isEqualTo("100.00").jsonPath("$.tags.length()").isEqualTo(3)
+                .jsonPath("$.tags[0].share").isEqualTo("80.00").jsonPath("$.tags[1].amount").isEqualTo("80.00")
+                .jsonPath("$.tags[2].name").isEqualTo("Sin etiqueta");
+        report(login(), range).expectBody().jsonPath("$.tags").isEmpty().jsonPath("$.current.income").isEqualTo("0.00");
+        cancel(user, id, UUID.randomUUID(), 1).expectStatus().isOk();
+        report(user, range).expectBody().jsonPath("$.tags.length()").isEqualTo(1)
+                .jsonPath("$.current.expenses").isEqualTo("20.00");
+    }
+
+    @Test
+    void reportsRequireSessionAndValidCalendarRange() throws Exception {
+        var user = login();
+        http.get().uri(API + "/reports?from=2025-01&to=2025-01").exchange().expectStatus().isUnauthorized();
+        for (var range : List.of("2025-13&to=2025-01", "2025-02&to=2025-01", "2024-01&to=2025-01",
+                "9999-01&to=9999-01")) {
+            report(user, "from=" + range).expectStatus().isBadRequest();
+        }
+    }
+
     private UUID category(Session user, String kind) {
         return labels(user, "/categories").stream().filter(c -> c.kind().equals(kind)).findFirst().orElseThrow().id();
     }

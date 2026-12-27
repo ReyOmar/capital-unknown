@@ -1,0 +1,160 @@
+:host {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.controls,
+.presets {
+  display: flex;
+  gap: 0.8rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.controls label {
+  display: grid;
+  gap: 0.45rem;
+  flex: 1 1 11rem;
+  min-width: 0;
+  font-weight: 600;
+}
+input {
+  border: 1px solid var(--muted);
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 0.7rem;
+  padding: 0.55rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.85rem;
+}
+.presets {
+  margin-top: 0.85rem;
+  gap: 0.5rem;
+}
+.presets button {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: 2rem;
+  padding: 0.48rem 0.8rem;
+  background: var(--wash);
+}
+.presets button:hover {
+  text-decoration: underline;
+}
+section {
+  margin-top: 1.8rem;
+}
+p {
+  color: var(--muted);
+  margin-top: 0.4rem;
+  font-size: 0.93rem;
+}
+p[role='alert']:not(:empty) {
+  font-weight: 650;
+  color: var(--ink);
+  margin-top: 0.75rem;
+}
+.metrics,
+.breakdowns {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.metrics h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  letter-spacing: normal;
+}
+.metrics strong {
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  display: block;
+  margin: 0.4rem 0 1rem;
+}
+.metrics .delta {
+  color: var(--ink);
+  font-weight: 600;
+}
+.metrics .card:last-child {
+  background: var(--wash);
+}
+.gridbox {
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--line);
+  overflow: auto;
+  min-width: 0;
+}
+section > .gridbox {
+  margin-top: 1rem;
+}
+table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: right;
+  font-size: 0.91rem;
+}
+section > .gridbox table {
+  min-width: 38rem;
+}
+caption {
+  text-align: left;
+  padding: 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+th,
+td {
+  padding: 0.95rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+th:first-child {
+  text-align: left;
+}
+thead {
+  color: var(--muted);
+  background: var(--paper);
+}
+tbody tr:last-child > * {
+  border: 0;
+}
+.track {
+  display: block;
+  border-radius: 1rem;
+  overflow: hidden;
+  height: 0.52rem;
+  background: var(--line);
+  margin-top: 0.5rem;
+}
+i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+.spend i {
+  background: #9060d2;
+}
+.note {
+  border-top: 1px solid var(--line);
+  padding: 1rem;
+}
+@media (min-width: 78rem) {
+  .breakdowns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 77.99rem) {
+  .breakdowns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 32rem) {
+  .breakdowns table {
+    font-size: 0.8rem;
+  }
+  .breakdowns th,
+  .breakdowns td {
+    padding: 0.7rem 0.25rem;
+  }
+}

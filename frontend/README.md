@@ -8,6 +8,12 @@ Sin cuentas se muestra la guía inicial. Tras crear la primera cuenta, Inicio mu
 
 El resumen usa el mes actual de la zona del perfil. El balance resta los gastos a los ingresos. La tasa de ahorro divide ese balance por los ingresos y se omite cuando son cero. Las transferencias y los pagos de tarjetas aparecen una sola vez en los últimos movimientos y se excluyen de los ingresos y gastos.
 
+## Informes
+
+Elige Desde y Hasta y pulsa Aplicar periodo. El informe abre con los últimos seis meses, incluido el actual. Hay accesos para uno, tres, seis y doce meses. Se compara con el mismo número de meses inmediatamente anteriores. El mes en curso contiene solo datos registrados hasta hoy.
+
+Consulta los importes exactos junto a las barras. En pantallas estrechas puedes enfocar la tabla mensual y desplazarte horizontalmente con las flechas. Las categorías distribuyen el gasto total. Las etiquetas se pueden superponer y Sin etiqueta recoge los gastos sin clasificar por etiqueta.
+
 ## Movimientos
 
 Con una cuenta activa, pulsa Registrar (+) y elige gasto o ingreso. Introduce el importe sin separadores de miles, selecciona cuenta y categoría y escribe la descripción. Puedes cambiar la fecha y añadir etiquetas o notas. Al guardar verás el saldo actualizado.

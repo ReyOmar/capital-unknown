@@ -19,7 +19,12 @@ describe('Application shell', () => {
       imports: [App],
       providers: [
         provideRouter(routes),
-        { provide: HttpClient, useValue: { get: () => of({ accounts: [] }) } },
+        {
+          provide: HttpClient,
+          useValue: {
+            get: (url: string) => of(url === '/api/v1/reports' ? null : { accounts: [] }),
+          },
+        },
         {
           provide: MovementApi,
           useValue: {

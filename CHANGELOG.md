@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Informes por periodo con comparación de ingresos, gastos y balance, evolución mensual y distribución por categorías y etiquetas. Las barras y las tablas comparten los mismos importes.
+
 - Panel de Inicio con patrimonio, disponible, saldos por cuenta, ingresos, gastos, balance del mes, tasa de ahorro y cinco movimientos recientes. Incluye la consulta autenticada GET /api/v1/dashboard.
 
 - Transferencias internas y pagos de tarjeta con revisión antes de confirmar, protección contra duplicados, consulta desde ambas cuentas y anulación conjunta. La migración V6 conserva los movimientos ordinarios y sus clasificaciones.
