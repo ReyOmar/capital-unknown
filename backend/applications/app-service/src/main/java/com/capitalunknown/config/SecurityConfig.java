@@ -56,7 +56,7 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .pathMatchers("/api/v1/users/me", "/api/v1/auth/logout", "/api/v1/accounts/**",
                                 "/api/v1/categories/**", "/api/v1/tags/**", "/api/v1/transactions/**",
-                                "/api/v1/transfers").authenticated()
+                                "/api/v1/transfers", "/api/v1/dashboard").authenticated()
                         .anyExchange().denyAll()).build();
     }
 

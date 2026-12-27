@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { MovementApi } from './movements/movement-api';
 import { CatalogApi } from './catalog/catalog-api';
 import { AccountApi } from './accounts/account-api';
@@ -18,6 +19,7 @@ describe('Application shell', () => {
       imports: [App],
       providers: [
         provideRouter(routes),
+        { provide: HttpClient, useValue: { get: () => of({ accounts: [] }) } },
         {
           provide: MovementApi,
           useValue: {

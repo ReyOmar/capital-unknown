@@ -1,3 +1,4 @@
+import { Dashboard } from './dashboard/dashboard';
 import { Session } from './session';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ import { Appearance } from './theme';
 import { Section, steps } from './sections';
 
 @Component({
-  imports: [Icon, RouterLink],
+  imports: [Icon, RouterLink, Dashboard],
   templateUrl: './page.html',
 })
 export class Page {

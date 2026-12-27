@@ -2,6 +2,12 @@
 
 Aplicación Angular con sesión de servidor y perfil en Configuración. Ofrece nueve secciones privadas, una guía de tres pasos, preguntas frecuentes y opciones de apariencia. Los ejemplos son educativos. El registro rápido abre Movimientos desde la barra superior. No introducir datos personales.
 
+## Inicio
+
+Sin cuentas se muestra la guía inicial. Tras crear la primera cuenta, Inicio muestra el patrimonio neto y el dinero disponible. El patrimonio incluye todos los saldos firmados, incluso los archivados. El disponible suma efectivo, ahorros, cuentas corrientes y billeteras activas. Las tarjetas y otros activos se muestran por separado.
+
+El resumen usa el mes actual de la zona del perfil. El balance resta los gastos a los ingresos. La tasa de ahorro divide ese balance por los ingresos y se omite cuando son cero. Las transferencias y los pagos de tarjetas aparecen una sola vez en los últimos movimientos y se excluyen de los ingresos y gastos.
+
 ## Movimientos
 
 Con una cuenta activa, pulsa Registrar (+) y elige gasto o ingreso. Introduce el importe sin separadores de miles, selecciona cuenta y categoría y escribe la descripción. Puedes cambiar la fecha y añadir etiquetas o notas. Al guardar verás el saldo actualizado.

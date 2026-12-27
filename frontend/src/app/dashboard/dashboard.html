@@ -1,0 +1,129 @@
+@if (summary(); as data) {
+  @if (data.accounts.length) {
+    <section aria-label="Saldos actuales" class="totals">
+      <div class="wealth">
+        <h2><cu-icon name="wallet" /> Patrimonio neto</h2>
+        <strong>{{ cop(data.netWorth) }}</strong>
+        <p>Incluye deudas y cuentas archivadas.</p>
+      </div>
+      <div class="liquid">
+        <h2>Dinero disponible</h2>
+        <strong>{{ cop(data.available) }}</strong>
+        <p>Efectivo, ahorros, cuentas corrientes y billeteras activas.</p>
+      </div>
+    </section>
+    <section aria-labelledby="period" class="month">
+      <h2 id="period">Resumen de {{ period(data.month) }}</h2>
+      <dl class="metrics">
+        <div>
+          <dt><cu-icon name="arrow" class="incoming" />Ingresos</dt>
+          <dd>{{ cop(data.income) }}</dd>
+        </div>
+        <div>
+          <dt><cu-icon name="arrow" class="outgoing" />Gastos</dt>
+          <dd>{{ cop(data.expenses) }}</dd>
+        </div>
+        <div>
+          <dt>Balance mensual</dt>
+          <dd>{{ cop(data.balance) }}</dd>
+        </div>
+        <div>
+          <dt>Tasa de ahorro</dt>
+          <dd>
+            {{
+              data.savingsRate === undefined
+                ? 'Sin ingresos'
+                : data.savingsRate.replace('.', ',') + ' %'
+            }}
+          </dd>
+        </div>
+      </dl>
+      @if (data.income === '0.00' && data.expenses === '0.00') {
+        <p class="hint">Este mes aún no hay ingresos ni gastos.</p>
+      }
+    </section>
+    <div class="lists">
+      <section aria-labelledby="recent">
+        <div class="head">
+          <h2 id="recent">Últimos movimientos</h2>
+          <a routerLink="/movimientos">Ver todos <cu-icon name="arrow" /></a>
+        </div>
+        @if (data.recent.length) {
+          <ul>
+            @for (m of data.recent; track m.id) {
+              <li>
+                <div>
+                  <strong>{{ m.description }}</strong>
+                  <p>
+                    {{ date(m.effectiveDate) }} · {{ m.source }}
+                    @if (m.destination) {
+                      → {{ m.destination }}
+                    }
+                  </p>
+                </div>
+                <div class="amount">
+                  <strong [class.gain]="m.kind === 'INCOME'"
+                    >{{ m.kind === 'EXPENSE' ? '−' : m.kind === 'INCOME' ? '+' : ''
+                    }}{{ cop(m.amount) }}</strong
+                  >
+                  <p>{{ labels[m.kind] }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="hint">Aún no hay movimientos vigentes.</p>
+          <a class="primary" routerLink="/movimientos" [queryParams]="{ registro: 1 }"
+            >Registrar movimiento</a
+          >
+        }
+      </section>
+      <section aria-labelledby="positions">
+        <div class="head">
+          <h2 id="positions">Cuentas</h2>
+          <a routerLink="/cuentas">Gestionar <cu-icon name="arrow" /></a>
+        </div>
+        <ul>
+          @for (a of data.accounts; track a.id) {
+            <li>
+              <div>
+                <strong>{{ a.name }}</strong>
+                <p>
+                  {{ kinds[a.kind] }}
+                  @if (a.archived) {
+                    · Archivada
+                  }
+                </p>
+              </div>
+              <div class="amount">
+                <strong>{{ cop(a.balance) }}</strong>
+                @if (a.kind === 'CREDIT_CARD') {
+                  <p>
+                    {{
+                      a.balance.startsWith('-')
+                        ? 'Deuda'
+                        : a.balance === '0.00'
+                          ? 'Sin deuda'
+                          : 'Saldo a favor'
+                    }}
+                  </p>
+                } @else if (a.balance.startsWith('-')) {
+                  <p>Saldo negativo</p>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  } @else {
+    <ng-content />
+  }
+} @else if (failed()) {
+  <div class="card">
+    <p role="alert">No pudimos cargar tu resumen financiero.</p>
+    <button type="button" class="secondary mt-3" (click)="load()">Reintentar</button>
+  </div>
+} @else {
+  <p role="status" class="card">Consultando tus saldos y movimientos…</p>
+}

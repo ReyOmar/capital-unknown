@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Capital Unknown · MVP
   version: 0.1.0-rc.1
-  description: Sesión, perfil, cuentas, catálogo, ingresos, gastos y transferencias disponibles al Día 15. Importes decimales en texto. Cada titular se determina en el servidor.
+  description: Sesión, perfil, cuentas, catálogo, movimientos y resumen financiero disponibles al Día 16. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:
@@ -717,6 +717,23 @@ paths:
           $ref: '#/components/responses/Error422'
         '503':
           $ref: '#/components/responses/Error503'
+  /dashboard:
+    get:
+      operationId: currentDashboard
+      summary: Saldos actuales y resultados del mes local del titular
+      security:
+      - Session: []
+      responses:
+        '200':
+          description: Resumen de cuentas y movimientos vigentes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '503':
+          $ref: '#/components/responses/Error503'
 components:
   securitySchemes:
     Session:
@@ -737,6 +754,59 @@ components:
         format: uuid
       description: Clave única por intención del titular. Repetirla solo con los mismos datos y versión.
   schemas:
+    Total:
+      type: string
+      pattern: '^-?(0|[1-9][0-9]*)\.[0-9]{2}$'
+    Dashboard:
+      type: object
+      additionalProperties: false
+      required: [month, currency, netWorth, available, income, expenses, balance, accounts, recent]
+      properties:
+        month:
+          type: string
+          pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+        currency:
+          const: COP
+        netWorth:
+          $ref: '#/components/schemas/Total'
+        available:
+          $ref: '#/components/schemas/Total'
+        income:
+          $ref: '#/components/schemas/Total'
+        expenses:
+          $ref: '#/components/schemas/Total'
+        balance:
+          $ref: '#/components/schemas/Total'
+        savingsRate:
+          description: Porcentaje con dos decimales. Se omite si los ingresos son cero.
+          $ref: '#/components/schemas/Total'
+        accounts:
+          type: array
+          items:
+            type: object
+            required: [id, name, kind, archived, balance]
+            properties:
+              id: {type: string, format: uuid}
+              name: {type: string}
+              kind: {enum: [CASH, SAVINGS, CHECKING, WALLET, CREDIT_CARD, OTHER]}
+              archived: {type: boolean}
+              balance:
+                $ref: '#/components/schemas/Balance'
+        recent:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [id, kind, description, amount, effectiveDate, source]
+            properties:
+              id: {type: string, format: uuid}
+              kind: {enum: [INCOME, EXPENSE, TRANSFER]}
+              description: {type: string}
+              amount:
+                $ref: '#/components/schemas/Amount'
+              effectiveDate: {type: string, format: date}
+              source: {type: string}
+              destination: {type: string}
     Magnitude:
       type: string
       pattern: ^(0|[1-9][0-9]{0,16})(\.[0-9]{1,2})?$

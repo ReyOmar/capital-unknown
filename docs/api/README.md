@@ -14,6 +14,10 @@ GET /categories y GET /tags listan elementos activos. Añadir ?archived=true par
 
 Cada revisión de un ingreso o gasto guarda una categoría compatible y un conjunto de etiquetas sin duplicados. Una referencia archivada puede mantenerse al corregir la revisión inmediatamente anterior. No se permiten asignaciones nuevas de esa referencia.
 
+## Resumen financiero
+
+GET /dashboard usa la sesión y el mes actual de la zona del perfil. Devuelve los saldos firmados de todas las cuentas, patrimonio, disponible e indicadores del mes en COP como texto decimal. La tasa de ahorro se expresa en porcentaje y se omite sin ingresos. Los últimos cinco movimientos vigentes de cualquier mes se ordenan por fecha efectiva y creación descendentes. El límite no afecta a los totales. Sin cuentas devuelve listas vacías y totales en cero.
+
 ## Recorridos
 
 - **Cuenta y catálogo.** La apertura se introduce como magnitud, incluso si es deuda. signedOpening y balance incluyen signo. Los PATCH reemplazan los campos editables e incluyen version. Archivar con archived=true. No reactivar en el MVP. La versión de la cuenta protege metadatos. El saldo suma la apertura firmada y los efectos vigentes. GET /accounts lista activas y ?archived=true lista archivadas. Cada consulta usa el titular de la sesión.

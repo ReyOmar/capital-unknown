@@ -335,6 +335,59 @@ class SessionIntegrationTest {
         balance(user, savings, "0.00");
     }
 
+    private WebTestClient.BodyContentSpec dashboard(Session user) {
+        return http.get().uri(API + "/dashboard").cookie(COOKIE, user.cookie()).exchange()
+                .expectStatus().isOk().expectBody();
+    }
+
+    @Test
+    void dashboardSeparatesMonthlyFlowsFromCurrentBalances() throws Exception {
+        http.get().uri(API + "/dashboard").exchange().expectStatus().isUnauthorized();
+        var user = login();
+        var first = java.time.LocalDate.now(java.time.ZoneId.of("America/Bogota")).withDayOfMonth(1);
+        var cash = account(user, "CASH", "80");
+        var savings = account(user, "SAVINGS", "0");
+        account(user, "CREDIT_CARD", "40");
+        var expense = entry(cash, "EXPENSE", category(user, "EXPENSE"), "30");
+        expense.put("effectiveDate", first.toString());
+        post(user, UUID.randomUUID(), expense).expectStatus().isCreated();
+        dashboard(user).jsonPath("$.balance").isEqualTo("-30.00").jsonPath("$.savingsRate").doesNotExist();
+        var income = entry(cash, "INCOME", category(user, "INCOME"), "100");
+        income.put("effectiveDate", first.toString());
+        post(user, UUID.randomUUID(), income).expectStatus().isCreated();
+        expense.put("effectiveDate", first.minusDays(1).toString());
+        post(user, UUID.randomUUID(), expense).expectStatus().isCreated();
+        http.post().uri(API + "/transfers").cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, UUID.randomUUID().toString()).bodyValue(Map.of("accountId", cash, "destinationId", savings,
+                        "currency", "COP", "amount", "20", "description", "Traslado", "effectiveDate", first.toString()))
+                .exchange().expectStatus().isCreated();
+        dashboard(user).jsonPath("$.income").isEqualTo("100.00").jsonPath("$.expenses").isEqualTo("30.00")
+                .jsonPath("$.balance").isEqualTo("70.00").jsonPath("$.savingsRate").isEqualTo("70.00")
+                .jsonPath("$.netWorth").isEqualTo("80.00").jsonPath("$.available").isEqualTo("120.00")
+                .jsonPath("$.recent.length()").isEqualTo(4).jsonPath("$.recent[0].kind").isEqualTo("TRANSFER");
+        dashboard(login()).jsonPath("$.accounts").isEmpty().jsonPath("$.recent").isEmpty()
+                .jsonPath("$.netWorth").isEqualTo("0.00").jsonPath("$.expenses").isEqualTo("0.00");
+    }
+
+    @Test
+    void dashboardCountsOnlyCurrentPostedRevisionsBeyondRecentLimit() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "0");
+        var food = category(user, "EXPENSE");
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("America/Bogota")).toString();
+        var body = entry(cash, "EXPENSE", food, "1.01");
+        body.put("effectiveDate", today);
+        for (int i = 0; i < 6; i++) {
+            post(user, UUID.randomUUID(), body).expectStatus().isCreated();
+        }
+        var id = post(user, UUID.randomUUID(), body).expectBody(Posting.class).returnResult().getResponseBody().id();
+        correct(user, id, UUID.randomUUID(), Map.of("version", 1, "amount", "2.03", "effectiveDate", today,
+                "categoryId", food, "currency", "COP", "description", "Cambio")).expectStatus().isOk();
+        dashboard(user).jsonPath("$.expenses").isEqualTo("8.09").jsonPath("$.recent.length()").isEqualTo(5);
+        cancel(user, id, UUID.randomUUID(), 2).expectStatus().isOk();
+        dashboard(user).jsonPath("$.expenses").isEqualTo("6.06").jsonPath("$.available").isEqualTo("-6.06");
+    }
+
     private UUID category(Session user, String kind) {
         return labels(user, "/categories").stream().filter(c -> c.kind().equals(kind)).findFirst().orElseThrow().id();
     }

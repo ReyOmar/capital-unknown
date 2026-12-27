@@ -35,3 +35,7 @@ Playwright en Chrome verificó el [recorrido por teclado](../development/daily/d
 ## Día 15 · Transferencias
 
 En Chrome con Playwright se completó por teclado un pago a tarjeta, incluida la vuelta al formulario desde la revisión, el foco en el resumen, la confirmación, la búsqueda, la anulación y la consulta de las dos versiones. Axe no detectó infracciones en el resumen, el pago ni su historial a 320 px con tema oscuro. Sin desbordamiento horizontal del documento. Pendientes zoom y lector reales.
+
+## Día 16 · Inicio
+
+Chrome con Playwright y datos sintéticos. Se verificó el panel sin cuentas, con gasto sin ingresos y con ambos tipos de movimiento. Se simuló un error 503, se reintentó con teclado y se siguió Ver todos hasta Movimientos. Axe no detectó infracciones en las vistas evaluadas, incluido el resumen en temas claro y oscuro a 320 y 1280 px. Sin desbordamiento horizontal del documento. Faltan las revisiones manuales con lector de pantalla y zoom.

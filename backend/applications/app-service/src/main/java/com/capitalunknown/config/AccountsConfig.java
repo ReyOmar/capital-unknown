@@ -1,6 +1,8 @@
 package com.capitalunknown.config;
 
 import com.capitalunknown.api.AccountController;
+import com.capitalunknown.model.dashboard.gateways.DashboardGateway;
+import com.capitalunknown.usecase.dashboard.DashboardQuery;
 import com.capitalunknown.api.MovementController;
 import com.capitalunknown.model.movement.gateways.MovementGateway;
 import com.capitalunknown.model.owner.gateways.OwnerDirectory;
@@ -35,6 +37,11 @@ public class AccountsConfig {
             mapper.readerFor(AccountController.NewAccount.class);
             mapper.readerFor(AccountController.EditAccount.class);
         };
+    }
+
+    @Bean
+    DashboardQuery dashboardQuery(DashboardGateway gateway, OwnerDirectory owners) {
+        return new DashboardQuery(gateway, owners, Clock.systemUTC());
     }
 
     @Bean

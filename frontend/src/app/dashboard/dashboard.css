@@ -1,0 +1,136 @@
+:host {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.totals,
+.metrics,
+.lists {
+  display: grid;
+  gap: 1rem;
+}
+.totals {
+  gap: 0;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background: var(--wash);
+}
+.totals > div {
+  padding: clamp(1.2rem, 3vw, 2rem);
+}
+.wealth {
+  background: #07483e;
+  color: white;
+}
+.totals h2,
+dt,
+.head a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.totals h2 {
+  font-size: 1rem;
+  letter-spacing: normal;
+  font-weight: 550;
+}
+.totals strong {
+  display: block;
+  font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+  letter-spacing: -0.04em;
+  margin: 0.45rem 0;
+}
+.wealth p {
+  color: #ccfbee;
+}
+p,
+dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.month {
+  margin: 1.8rem 0;
+}
+.metrics {
+  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.metrics div,
+.lists section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  padding: 1.15rem;
+  min-width: 0;
+}
+dd {
+  font-size: 1.2rem;
+  font-weight: 670;
+  margin-top: 0.5rem;
+  letter-spacing: -0.025em;
+}
+.incoming {
+  transform: rotate(135deg);
+  color: var(--primary);
+}
+.outgoing {
+  transform: rotate(-45deg);
+}
+.hint {
+  margin: 0.85rem 0;
+}
+.head,
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.head {
+  margin-bottom: 0.85rem;
+}
+.head a,
+.gain {
+  color: var(--primary);
+}
+.head a {
+  font-weight: 620;
+  font-size: 0.9rem;
+  min-height: 2rem;
+}
+.head a:hover {
+  text-decoration: underline;
+}
+li {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+  font-size: 0.94rem;
+}
+li:last-child {
+  padding-bottom: 0;
+}
+li > div {
+  min-width: 0;
+  flex: 1 1 9rem;
+}
+.amount {
+  text-align: right;
+}
+li p {
+  margin-top: 0.22rem;
+}
+@media (min-width: 45rem) {
+  .totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 72rem) {
+  .lists {
+    grid-template-columns: 1.3fr 1fr;
+  }
+}
+@media (max-width: 26rem) {
+  .amount {
+    text-align: left;
+  }
+}
