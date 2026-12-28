@@ -11,6 +11,7 @@ interface Summary {
   currency: 'COP';
   netWorth: string;
   available: string;
+  reserved: string;
   income: string;
   expenses: string;
   balance: string;

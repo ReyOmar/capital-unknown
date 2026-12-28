@@ -1,3 +1,33 @@
+li > .usage {
+  flex: 1 0 100%;
+  padding: 0.8rem;
+  border-radius: 0.7rem;
+  background: var(--wash);
+}
+.usage.warn {
+  background: var(--paper);
+  border-inline-start: 0.3rem solid #bd7900;
+}
+.meter {
+  margin: 0.65rem 0;
+  height: 0.6rem;
+  background: var(--line);
+  border-radius: 1rem;
+  position: relative;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.meter i {
+  position: absolute;
+  top: -0.15rem;
+  height: 0.9rem;
+  width: 0.14rem;
+  background: var(--ink);
+}
 :host {
   display: block;
 }

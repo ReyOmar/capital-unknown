@@ -4,6 +4,9 @@
 
 ### Añadido
 
+- Seguimiento de presupuestos con alertas configurables, consumo, restante y comparación con el mes anterior. V8 conserva los límites existentes con umbral inicial del 80 %.
+- Metas financieras con aportes, retiros, estado y proyección mensual. V9 registra las reservas y el panel descuenta su total del disponible sin modificar el patrimonio.
+
 - Presupuestos mensuales por categoría de gasto o etiqueta en COP. La API conserva cada revisión, reconoce reintentos y rechaza ediciones obsoletas. La migración V7 incorpora los límites.
 
 - Informes por periodo con comparación de ingresos, gastos y balance, evolución mensual y distribución por categorías y etiquetas. Las barras y las tablas comparten los mismos importes.

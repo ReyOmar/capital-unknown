@@ -6,11 +6,18 @@ import { CatalogApi } from '../catalog/catalog-api';
 export interface Change {
   month: string;
   targetId: string;
+  threshold: number;
   currency: 'COP';
   limit: string;
   version: number;
 }
 export interface Budget extends Change {
+  spent: string;
+  percent: string;
+  remaining: string;
+  previous: string;
+  change: string;
+  status: 'BELOW' | 'WARNING' | 'AT_LIMIT' | 'EXCEEDED';
   kind: 'EXPENSE' | 'TAG';
 }
 export interface Target {
@@ -47,10 +54,11 @@ export class BudgetApi {
   save(body: Change, key: string) {
     return this.http.get<{ token: string }>('/api/v1/auth/csrf').pipe(
       switchMap(({ token }) =>
-        this.http.put<Budget>(this.url, body, {
+        this.http.put<Change>(this.url, body, {
           headers: { 'X-CSRF-TOKEN': token, 'Idempotency-Key': key },
         }),
       ),
+      switchMap(() => this.http.get<Budget[]>(this.url, { params: { month: body.month } })),
     );
   }
 }

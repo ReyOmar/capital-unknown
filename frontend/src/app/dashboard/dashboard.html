@@ -9,9 +9,16 @@
       <div class="liquid">
         <h2>Dinero disponible</h2>
         <strong>{{ cop(data.available) }}</strong>
-        <p>Efectivo, ahorros, cuentas corrientes y billeteras activas.</p>
+        <p>Activos líquidos menos las reservas.</p>
+        @if (data.reserved) {
+          <a class="underline" routerLink="/metas">Reservado en metas · {{ cop(data.reserved) }}</a>
+        }
       </div>
     </section>
+    <div class="flex flex-wrap gap-3 mt-4">
+      <a routerLink="/presupuestos" class="secondary">Consultar presupuestos</a
+      ><a routerLink="/metas" class="secondary">Ver progreso de metas</a>
+    </div>
     <section aria-labelledby="period" class="month">
       <h2 id="period">Resumen de {{ period(data.month) }}</h2>
       <dl class="metrics">

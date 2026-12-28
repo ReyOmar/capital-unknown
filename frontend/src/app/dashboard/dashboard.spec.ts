@@ -10,6 +10,7 @@ const data = {
   currency: 'COP',
   netWorth: '100000000000000000.01',
   available: '-30.00',
+  reserved: '30.00',
   income: '0.00',
   expenses: '30.00',
   balance: '-30.00',

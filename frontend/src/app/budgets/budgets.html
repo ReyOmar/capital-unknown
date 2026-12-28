@@ -75,6 +75,20 @@
               [attr.aria-invalid]="invalid() === 'limit'"
               aria-describedby="budget-error"
           /></label>
+          <label
+            >Alerta de consumo (%)<input
+              #alertInput
+              type="number"
+              name="threshold"
+              min="1"
+              max="100"
+              step="1"
+              required
+              [(ngModel)]="threshold"
+              [disabled]="busy() || conflict()"
+              [attr.aria-invalid]="invalid() === 'threshold'"
+              aria-describedby="budget-error"
+          /></label>
           <p role="alert" id="budget-error">{{ error() }}</p>
           <div class="actions">
             @if (conflict()) {
@@ -114,7 +128,7 @@
                 }
               </p>
             </div>
-            <span>{{ cop(row.limit) }}</span>
+            <span>Límite · {{ cop(row.limit) }}</span>
             @if (label(row.targetId)?.archived === false) {
               <button
                 type="button"
@@ -126,6 +140,20 @@
                 Editar<span class="sr-only"> {{ label(row.targetId)?.name }}</span>
               </button>
             }
+            <div class="usage" [class.warn]="row.status !== 'BELOW'">
+              <strong>{{ states[row.status] }}</strong>
+              <p>Consumo · {{ cop(row.spent) }} ({{ row.percent.replace('.', ',') }} %)</p>
+              <div class="meter" aria-hidden="true">
+                <span [style.width.%]="row.status === 'EXCEEDED' ? 100 : row.percent"></span
+                ><i [style.left.%]="row.threshold"></i>
+              </div>
+              <p>Restante · {{ cop(row.remaining) }} · Alerta al {{ row.threshold }} %</p>
+              <p>Gasto del mes anterior · {{ cop(row.previous) }}</p>
+              <p>
+                Cambio · {{ row.change.startsWith('-') || row.change === '0.00' ? '' : '+'
+                }}{{ cop(row.change) }}
+              </p>
+            </div>
           </li>
         }
       </ul>

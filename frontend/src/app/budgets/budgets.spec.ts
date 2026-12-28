@@ -6,6 +6,13 @@ import { Budgets } from './budgets';
 
 const url = '/api/v1/budgets';
 const row = {
+  threshold: 80,
+  spent: '110.00',
+  remaining: '-10.00',
+  percent: '110.00',
+  previous: '80.00',
+  change: '30.00',
+  status: 'EXCEEDED',
   targetId: 'tag',
   month: '2026-01',
   limit: '100.00',
@@ -74,6 +81,7 @@ describe('Budgets', () => {
     expect(key).toBeTruthy();
     expect(first.request.body).toEqual({
       month: vm.month,
+      threshold: 80,
       targetId: 'tag',
       version: 0,
       currency: 'COP',
@@ -84,12 +92,17 @@ describe('Budgets', () => {
     const retry = put();
     expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
     retry.flush({ ...row, ...retry.request.body, version: 1 });
+    http
+      .expectOne(url + '?month=' + vm.month)
+      .flush([{ ...row, ...retry.request.body, version: 1 }]);
     expect(vm.rows()).toHaveLength(1);
     expect(vm.options().map((t) => t.id)).toEqual(['food']);
   });
   it('keeps archived limits visible and locks stale edits', () => {
     const { vm, el, f } = render([row, { ...row, targetId: 'old' }]);
     expect(el.textContent).toContain('Archivada');
+    expect(el.textContent).toContain('Límite superado');
+    expect(el.textContent).toContain('−$10,00 COP');
     expect(el.querySelectorAll('.edit')).toHaveLength(1);
     el.querySelector<HTMLButtonElement>('.edit')!.click();
     f.detectChanges();

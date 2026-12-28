@@ -33,6 +33,14 @@ export class Budgets {
   private opener?: HTMLElement;
   private intent?: { key: string; payload: string };
   readonly cop = cop;
+  readonly states = {
+    BELOW: 'Dentro del presupuesto',
+    WARNING: 'Alerta de consumo',
+    AT_LIMIT: 'Límite alcanzado',
+    EXCEEDED: 'Límite superado',
+  };
+  threshold = 80;
+  private readonly alertInput = viewChild<ElementRef<HTMLInputElement>>('alertInput');
   readonly loading = signal(false);
   readonly failed = signal(false);
   readonly busy = signal(false);
@@ -107,6 +115,7 @@ export class Budgets {
       });
   }
   private reset() {
+    this.threshold = 80;
     this.selected = undefined;
     this.intent = undefined;
     this.targetId = '';
@@ -120,6 +129,7 @@ export class Budgets {
     this.message.set('');
     this.opener = button;
     this.selected = row;
+    this.threshold = row.threshold;
     this.targetId = row.targetId;
     this.limit = row.limit.replace('.', ',');
     this.view.detectChanges();
@@ -151,7 +161,14 @@ export class Budgets {
       this.amount()?.nativeElement.focus();
       return;
     }
+    if (!Number.isInteger(this.threshold) || this.threshold < 1 || this.threshold > 100) {
+      this.invalid.set('threshold');
+      this.error.set('Usa un porcentaje entero entre 1 y 100.');
+      this.alertInput()?.nativeElement.focus();
+      return;
+    }
     const body: Change = {
+      threshold: this.threshold,
       month: this.month,
       targetId: this.targetId,
       currency: 'COP',
@@ -165,11 +182,11 @@ export class Budgets {
       .save(body, this.intent.key)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
-        next: (saved) => {
+        next: (rows) => {
           this.busy.set(false);
-          this.rows.update((rows) => [saved, ...rows.filter((b) => b.targetId !== saved.targetId)]);
+          this.rows.set(rows);
           this.message.set(
-            'Límite guardado para ' + this.label(saved.targetId)?.name + ' · ' + cop(saved.limit),
+            'Límite guardado para ' + this.label(body.targetId)?.name + ' · ' + cop(body.limit),
           );
           this.reset();
           this.opener = undefined;

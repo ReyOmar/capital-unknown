@@ -47,3 +47,7 @@ En Chrome con Playwright se comprobó el estado sin actividad, el aviso de inter
 ## Día 18 · Presupuestos
 
 Con Chrome y Playwright se comprobó el foco tras un importe cero, la selección completa del importe al editar con teclado y el guardado de límites por categoría y etiqueta. Axe no detectó infracciones en la vista vacía, el error de importe ni la lista en temas claro y oscuro a 320 y 1280 px. Sin desbordamiento horizontal del documento. Pendientes las revisiones manuales de zoom y lector de pantalla.
+
+## Días 19 y 20 · Presupuestos y metas
+
+En Chrome con Playwright se recorrieron con teclado los cuatro estados de consumo y las operaciones de metas. Se verificó el foco al corregir un retiro excesivo. Axe no detectó infracciones en el presupuesto superado, el diálogo de creación, el error de retiro, Inicio y las metas en temas claro y oscuro a 320 y 1280 px. Sin desbordamiento horizontal del documento. Falta comprobación manual con zoom y lector real.

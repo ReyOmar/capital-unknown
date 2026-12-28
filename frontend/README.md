@@ -4,7 +4,7 @@ Aplicación Angular con sesión de servidor y perfil en Configuración. Ofrece n
 
 ## Inicio
 
-Sin cuentas se muestra la guía inicial. Tras crear la primera cuenta, Inicio muestra el patrimonio neto y el dinero disponible. El patrimonio incluye todos los saldos firmados, incluso los archivados. El disponible suma efectivo, ahorros, cuentas corrientes y billeteras activas. Las tarjetas y otros activos se muestran por separado.
+Sin cuentas se muestra la guía inicial. Tras crear la primera cuenta, Inicio muestra el patrimonio neto y el dinero disponible. El patrimonio incluye todos los saldos firmados, incluso los archivados. El disponible suma efectivo, ahorros, cuentas corrientes y billeteras activas y resta las reservas de metas. Las tarjetas y otros activos se muestran por separado.
 
 El resumen usa el mes actual de la zona del perfil. El balance resta los gastos a los ingresos. La tasa de ahorro divide ese balance por los ingresos y se omite cuando son cero. Las transferencias y los pagos de tarjetas aparecen una sola vez en los últimos movimientos y se excluyen de los ingresos y gastos.
 
@@ -13,6 +13,14 @@ El resumen usa el mes actual de la zona del perfil. El balance resta los gastos 
 Selecciona un mes y pulsa Consultar mes. Elige una categoría de gasto o una etiqueta activa, introduce un límite positivo en COP sin separadores de miles y pulsa Guardar límite. Puedes usar coma o punto decimal.
 
 Cada clasificación tiene un límite independiente por mes. Para modificarlo usa Editar en la lista. Si alguien guardó otra versión, actualiza la lista antes de reintentar. Archivar la clasificación conserva los límites anteriores en modo de consulta. Los presupuestos no mueven dinero.
+
+Configura la alerta entre 1 y 100 % del límite. El valor inicial es 80 %. La lista muestra el consumo, el porcentaje, el restante y el cambio respecto al gasto del mes anterior. Un restante negativo indica un exceso. Un gasto puede pertenecer a varios presupuestos, por lo que sumar todos sus consumos puede duplicarlo.
+
+## Metas
+
+Crea una meta con nombre y objetivo en COP. Puedes añadir una descripción y una fecha. Usa Aportar para reservar dinero disponible o Retirar para liberar parte de la reserva. Inicio refleja la reserva total. Si un gasto posterior deja el disponible negativo, puedes liberar fondos.
+
+El progreso divide la reserva entre el objetivo. La estimación mensual reparte lo pendiente entre el mes actual y el de vencimiento, ambos incluidos. Se omite si falta la fecha o ya pasó. Al alcanzar el objetivo la estimación vigente es cero.
 
 ## Informes
 

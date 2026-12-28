@@ -24,7 +24,7 @@ describe('Application shell', () => {
           useValue: {
             get: (url: string) =>
               of(
-                url === '/api/v1/reports'
+                url === '/api/v1/reports' || url === '/api/v1/goals'
                   ? null
                   : url === '/api/v1/budgets'
                     ? []
