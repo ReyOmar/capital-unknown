@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Capital Unknown · MVP
   version: 0.1.0-rc.1
-  description: Sesión, perfil, cuentas, catálogo, movimientos, panel, informes y presupuestos disponibles al Día 18. Importes decimales en texto. Cada titular se determina en el servidor.
+  description: Sesión, perfil, cuentas, catálogo, movimientos, panel, informes, presupuestos y metas disponibles al Día 20. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:
@@ -784,7 +784,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Budget'
+                  $ref: '#/components/schemas/BudgetProgress'
         '400':
           $ref: '#/components/responses/Error400'
         '401':
@@ -826,6 +826,107 @@ paths:
           $ref: '#/components/responses/Error422'
         '503':
           $ref: '#/components/responses/Error503'
+  /goals:
+    get:
+      operationId: listGoals
+      summary: Consultar metas, reserva total y disponible
+      security:
+      - Session: []
+      responses:
+        '200':
+          description: Resumen de metas del titular
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [available, reserved, currency, items]
+                properties:
+                  available:
+                    $ref: '#/components/schemas/Total'
+                  reserved:
+                    $ref: '#/components/schemas/Total'
+                  currency: {const: COP}
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Goal'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '503':
+          $ref: '#/components/responses/Error503'
+    post:
+      operationId: createGoal
+      summary: Crear una meta sin reserva inicial
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewGoal'
+      responses:
+        '201':
+          description: Meta creada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: {type: string, format: uuid}
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /goals/{id}/entries:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    post:
+      operationId: adjustGoal
+      summary: Registrar un aporte o retiro
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalEntry'
+      responses:
+        '204':
+          description: Reserva actualizada
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
 components:
   securitySchemes:
     Session:
@@ -846,6 +947,43 @@ components:
         format: uuid
       description: Clave única por intención del titular. Repetirla solo con los mismos datos y versión.
   schemas:
+    NewGoal:
+      type: object
+      additionalProperties: false
+      required: [name, currency, target]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        description: {type: string, maxLength: 500}
+        currency: {const: COP}
+        target:
+          $ref: '#/components/schemas/Amount'
+        dueDate: {type: string, format: date}
+    GoalEntry:
+      type: object
+      additionalProperties: false
+      required: [kind, amount, currency]
+      properties:
+        kind: {enum: [CONTRIBUTE, WITHDRAW]}
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency: {const: COP}
+    Goal:
+      type: object
+      required: [id, name, description, target, reserved, status, progress]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        description: {type: string}
+        target:
+          $ref: '#/components/schemas/Amount'
+        reserved:
+          $ref: '#/components/schemas/Total'
+        status: {enum: [ACTIVE, REACHED, OVERDUE]}
+        progress:
+          $ref: '#/components/schemas/Total'
+        dueDate: {type: string, format: date}
+        monthly:
+          $ref: '#/components/schemas/Total'
     BudgetMonth:
       type: string
       pattern: '^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$'
@@ -857,23 +995,41 @@ components:
         month:
           $ref: '#/components/schemas/BudgetMonth'
         targetId: {type: string, format: uuid}
+        threshold: {type: integer, minimum: 1, maximum: 100, default: 80}
         limit:
           $ref: '#/components/schemas/Amount'
         currency: {const: COP}
         version: {type: integer, minimum: 0, format: int64}
     Budget:
       type: object
-      additionalProperties: false
-      required: [month, targetId, kind, limit, currency, version]
+      required: [month, targetId, kind, limit, currency, version, threshold]
       properties:
         month:
           $ref: '#/components/schemas/BudgetMonth'
         targetId: {type: string, format: uuid}
         kind: {enum: [EXPENSE, TAG]}
+        threshold: {type: integer, minimum: 1, maximum: 100}
         limit:
           $ref: '#/components/schemas/Amount'
         currency: {const: COP}
         version: {type: integer, minimum: 1, format: int64}
+    BudgetProgress:
+      allOf:
+      - $ref: '#/components/schemas/Budget'
+      - type: object
+        required: [spent, remaining, percent, previous, change, status]
+        properties:
+          status: {enum: [BELOW, WARNING, AT_LIMIT, EXCEEDED]}
+          spent:
+            $ref: '#/components/schemas/Total'
+          remaining:
+            $ref: '#/components/schemas/Total'
+          percent:
+            $ref: '#/components/schemas/Total'
+          previous:
+            $ref: '#/components/schemas/Total'
+          change:
+            $ref: '#/components/schemas/Total'
     ReportMonth:
       type: string
       pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
@@ -939,7 +1095,7 @@ components:
     Dashboard:
       type: object
       additionalProperties: false
-      required: [month, currency, netWorth, available, income, expenses, balance, accounts, recent]
+      required: [month, currency, netWorth, reserved, available, income, expenses, balance, accounts, recent]
       properties:
         month:
           type: string
@@ -947,6 +1103,8 @@ components:
         currency:
           const: COP
         netWorth:
+          $ref: '#/components/schemas/Total'
+        reserved:
           $ref: '#/components/schemas/Total'
         available:
           $ref: '#/components/schemas/Total'

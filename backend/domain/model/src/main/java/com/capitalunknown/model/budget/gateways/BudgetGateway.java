@@ -8,7 +8,7 @@ import java.time.YearMonth;
 import java.util.UUID;
 
 public interface BudgetGateway {
-    Flux<Budget> list(UUID owner, YearMonth month);
+    Flux<Budget.Progress> list(UUID owner, YearMonth month);
     Mono<Budget> receipt(UUID owner, UUID key);
     Mono<Long> version(UUID owner, YearMonth month, UUID target);
     Mono<Budget> append(UUID owner, UUID key, Budget budget, long targetVersion);

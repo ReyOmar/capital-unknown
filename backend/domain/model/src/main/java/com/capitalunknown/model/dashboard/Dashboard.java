@@ -11,7 +11,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 public record Dashboard(LocalDate month, BigDecimal income, BigDecimal expenses,
-                        List<Position> accounts, List<Recent> recent) {
+                        List<Position> accounts, List<Recent> recent, BigDecimal reserved) {
+    public Dashboard(LocalDate month, BigDecimal income, BigDecimal expenses,
+                     List<Position> accounts, List<Recent> recent) {
+        this(month, income, expenses, accounts, recent, BigDecimal.ZERO);
+    }
+
     public record Position(UUID id, String name, Account.Kind kind, boolean archived, BigDecimal balance) {
         boolean liquid() {
             return !archived && switch (kind) {
@@ -35,7 +40,7 @@ public record Dashboard(LocalDate month, BigDecimal income, BigDecimal expenses,
 
     public BigDecimal available() {
         return accounts.stream().filter(Position::liquid).map(Position::balance)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(BigDecimal.ZERO, BigDecimal::add).subtract(reserved);
     }
 
     public BigDecimal balance() {

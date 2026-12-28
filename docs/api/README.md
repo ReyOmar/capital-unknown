@@ -28,6 +28,14 @@ GET /budgets?month=2026-01 devuelve los límites del mes del titular. PUT /budge
 
 Una petición aceptada devuelve 200 y la versión guardada. Una versión obsoleta o una clave de reintento con otros datos devuelve 409. Una clasificación ajena o inexistente devuelve 404. Un límite cero o una clasificación incompatible devuelve 422.
 
+La alerta threshold admite enteros entre 1 y 100 y toma 80 si se omite. GET incluye consumo, restante, porcentaje, gasto del mes anterior y variación en COP. Los estados son BELOW, WARNING, AT_LIMIT y EXCEEDED. El cliente vuelve a consultar el mes después del PUT.
+
+## Metas
+
+POST /goals crea una meta con name, target y currency COP. description y dueDate son opcionales. Devuelve el identificador con 201. POST /goals/{id}/entries recibe kind CONTRIBUTE o WITHDRAW, amount positivo y currency COP. Devuelve 204 y exige la misma protección CSRF e idempotencia que el resto de escrituras. Usar una clave nueva por intención. El servidor rechaza con 422 un aporte mayor que el disponible o un retiro superior a la reserva de esa meta.
+
+GET /goals devuelve items, reserved y available. Cada objetivo incluye progreso porcentual y estado ACTIVE, OVERDUE o REACHED. monthly aparece solo si existe una fecha vigente. GET /dashboard también incluye reserved y descuenta la reserva al calcular available.
+
 ## Recorridos
 
 - **Cuenta y catálogo.** La apertura se introduce como magnitud, incluso si es deuda. signedOpening y balance incluyen signo. Los PATCH reemplazan los campos editables e incluyen version. Archivar con archived=true. No reactivar en el MVP. La versión de la cuenta protege metadatos. El saldo suma la apertura firmada y los efectos vigentes. GET /accounts lista activas y ?archived=true lista archivadas. Cada consulta usa el titular de la sesión.

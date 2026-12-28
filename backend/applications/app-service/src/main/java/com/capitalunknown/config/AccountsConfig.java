@@ -1,6 +1,9 @@
 package com.capitalunknown.config;
 
 import com.capitalunknown.api.AccountController;
+import com.capitalunknown.api.GoalController;
+import com.capitalunknown.model.goal.gateways.GoalGateway;
+import com.capitalunknown.usecase.goal.GoalService;
 import com.capitalunknown.api.BudgetController;
 import com.capitalunknown.model.budget.gateways.BudgetGateway;
 import com.capitalunknown.usecase.budget.BudgetService;
@@ -33,6 +36,8 @@ public class AccountsConfig {
         return () -> {
             mapper.readerFor(SessionController.Login.class);
             mapper.readerFor(BudgetController.Input.class);
+            mapper.readerFor(GoalController.Plan.class);
+            mapper.readerFor(GoalController.Entry.class);
             mapper.readerFor(MovementController.Entry.class);
             mapper.readerFor(MovementController.Transfer.class);
             mapper.readerFor(MovementController.Correction.class);
@@ -43,6 +48,11 @@ public class AccountsConfig {
             mapper.readerFor(AccountController.NewAccount.class);
             mapper.readerFor(AccountController.EditAccount.class);
         };
+    }
+
+    @Bean
+    GoalService goalService(GoalGateway goals, CatalogGateway catalog, DashboardGateway dashboard, OwnerDirectory owners) {
+        return new GoalService(goals, catalog, dashboard, owners, Clock.systemUTC());
     }
 
     @Bean

@@ -492,6 +492,84 @@ class SessionIntegrationTest {
         budgets(user, "2026-03").jsonPath("$[0].limit").isEqualTo("12.34");
     }
 
+    @Test
+    void tracksOnlyMatchingPostedExpensesOncePerBudget() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "200");
+        var category = category(user, "EXPENSE");
+        var tag = add(user, "/tags", UUID.randomUUID(), Map.of("name", "Viaje", "icon", "V", "color", "#123456"))
+                .expectBody(Label.class).returnResult().getResponseBody();
+        for (var target : List.of(category, tag.id())) {
+            http.put().uri(API + "/budgets").cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                    .header(KEY, UUID.randomUUID().toString()).bodyValue(Map.of("month", "2025-01", "targetId", target,
+                            "currency", "COP", "limit", "100", "threshold", 60, "version", 0)).exchange()
+                    .expectStatus().isOk();
+        }
+        var expense = entry(cash, "EXPENSE", category, "60");
+        expense.put("tagIds", List.of(tag.id()));
+        post(user, UUID.randomUUID(), expense).expectStatus().isCreated();
+        budgets(user, "2025-01").jsonPath("$[0].status").isEqualTo("WARNING");
+        expense.put("amount", "50");
+        var id = post(user, UUID.randomUUID(), expense).expectBody(Posting.class).returnResult().getResponseBody().id();
+        expense.put("effectiveDate", "2024-12-31");
+        post(user, UUID.randomUUID(), expense).expectStatus().isCreated();
+        budgets(user, "2025-01").jsonPath("$[0].remaining").isEqualTo("-10.00")
+                .jsonPath("$[1].percent").isEqualTo("110.00").jsonPath("$[1].change").isEqualTo("60.00");
+        cancel(user, id, UUID.randomUUID(), 1).expectStatus().isOk();
+        budgets(user, "2025-01").jsonPath("$[0].spent").isEqualTo("60.00");
+    }
+
+    record GoalId(UUID id) {}
+
+    private UUID goal(Session user, UUID key, String name) {
+        return http.post().uri(API + "/goals").cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(Map.of("name", name, "currency", "COP", "target", "60"))
+                .exchange().expectStatus().isCreated().expectBody(GoalId.class).returnResult().getResponseBody().id();
+    }
+
+    private WebTestClient.ResponseSpec adjust(Session user, UUID id, UUID key, String kind, String amount) {
+        return http.post().uri(API + "/goals/" + id + "/entries").cookie(COOKIE, user.cookie())
+                .header(CSRF, user.token()).header(KEY, key.toString())
+                .bodyValue(Map.of("kind", kind, "amount", amount, "currency", "COP")).exchange();
+    }
+
+    @Test
+    void savingsOnlyChangeAvailableFunds() throws Exception {
+        var user = login();
+        var other = login();
+        var cash = account(user, "CASH", "100");
+        var create = UUID.randomUUID();
+        var id = goal(user, create, "Viaje");
+        assertEquals(id, goal(user, create, "Viaje"));
+        var key = UUID.randomUUID();
+        adjust(user, id, key, "CONTRIBUTE", "30").expectStatus().isNoContent();
+        adjust(user, id, key, "CONTRIBUTE", "30.00").expectStatus().isNoContent();
+        adjust(user, id, key, "WITHDRAW", "30").expectStatus().isEqualTo(409);
+        adjust(user, id, UUID.randomUUID(), "WITHDRAW", "31").expectStatus().isEqualTo(422);
+        adjust(other, id, key, "WITHDRAW", "10").expectStatus().isNotFound();
+        http.get().uri(API + "/goals").cookie(COOKIE, other.cookie()).exchange().expectBody().jsonPath("$.items").isEmpty();
+        http.get().uri(API + "/goals").cookie(COOKIE, user.cookie()).exchange().expectStatus().isOk().expectBody()
+                .jsonPath("$.reserved").isEqualTo("30.00").jsonPath("$.items[0].progress").isEqualTo("50.00")
+                .jsonPath("$.items[0].monthly").doesNotExist();
+        dashboard(user).jsonPath("$.available").isEqualTo("70.00").jsonPath("$.netWorth").isEqualTo("100.00");
+        adjust(user, id, UUID.randomUUID(), "WITHDRAW", "10").expectStatus().isNoContent();
+        dashboard(user).jsonPath("$.available").isEqualTo("80.00").jsonPath("$.netWorth").isEqualTo("100.00")
+                .jsonPath("$.reserved").isEqualTo("20.00").jsonPath("$.recent").isEmpty();
+        balance(user, cash, "100.00");
+    }
+
+    @Test
+    void concurrentGoalsCannotReserveTheSameFunds() throws Exception {
+        var user = login();
+        account(user, "SAVINGS", "100");
+        var ids = List.of(goal(user, UUID.randomUUID(), "Uno"), goal(user, UUID.randomUUID(), "Dos"));
+        var writes = ids.stream().map(id -> CompletableFuture.supplyAsync(() ->
+                adjust(user, id, UUID.randomUUID(), "CONTRIBUTE", "60").expectBody().returnResult().getStatus().value()))
+                .toList();
+        assertEquals(List.of(204, 422), writes.stream().map(CompletableFuture::join).sorted().toList());
+        dashboard(user).jsonPath("$.available").isEqualTo("40.00").jsonPath("$.netWorth").isEqualTo("100.00");
+    }
+
     private UUID category(Session user, String kind) {
         return labels(user, "/categories").stream().filter(c -> c.kind().equals(kind)).findFirst().orElseThrow().id();
     }

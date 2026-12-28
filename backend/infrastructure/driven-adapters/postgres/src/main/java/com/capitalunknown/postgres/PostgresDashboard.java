@@ -44,7 +44,9 @@ public class PostgresDashboard implements DashboardGateway {
                 FROM latest l JOIN finance.account a ON a.owner_id=:owner AND a.id=l.account_id
                 LEFT JOIN finance.account d ON d.owner_id=:owner AND d.id=l.destination_id
             )
-            SELECT * FROM totals LEFT JOIN lines ON TRUE
+            SELECT totals.*,lines.*,
+                   (SELECT COALESCE(sum(delta),0) FROM finance.goal_entry WHERE owner_id=:owner) AS reserved
+            FROM totals LEFT JOIN lines ON TRUE
             ORDER BY section,archived,effective_date DESC,created_at DESC,label,id DESC
             """;
 
@@ -54,7 +56,8 @@ public class PostgresDashboard implements DashboardGateway {
                 .map(this::readLine).all().collectList().map(lines -> summarize(monthStart, lines));
     }
 
-    private record Line(BigDecimal income, BigDecimal expenses, Dashboard.Position account, Dashboard.Recent recent) {}
+    private record Line(BigDecimal income, BigDecimal expenses, Dashboard.Position account, Dashboard.Recent recent,
+                        BigDecimal reserved) {}
 
     private Line readLine(Readable row) {
         var id = row.get("id", UUID.class);
@@ -67,13 +70,14 @@ public class PostgresDashboard implements DashboardGateway {
         var recent = "recent".equals(section) ? new Dashboard.Recent(id, Movement.Kind.valueOf(kind), label,
                 row.get("effective_date", LocalDate.class), row.get("source", String.class),
                 row.get("destination", String.class), amount) : null;
-        return new Line(row.get("income", BigDecimal.class), row.get("expenses", BigDecimal.class), account, recent);
+        return new Line(row.get("income", BigDecimal.class), row.get("expenses", BigDecimal.class), account, recent,
+                row.get("reserved", BigDecimal.class));
     }
 
     private Dashboard summarize(LocalDate month, List<Line> lines) {
         var totals = lines.getFirst();
         return new Dashboard(month, totals.income(), totals.expenses(),
                 lines.stream().filter(l -> l.account() != null).map(Line::account).toList(),
-                lines.stream().filter(l -> l.recent() != null).map(Line::recent).toList());
+                lines.stream().filter(l -> l.recent() != null).map(Line::recent).toList(), totals.reserved());
     }
 }

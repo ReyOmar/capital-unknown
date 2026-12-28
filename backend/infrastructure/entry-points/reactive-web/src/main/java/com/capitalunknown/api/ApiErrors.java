@@ -2,6 +2,7 @@ package com.capitalunknown.api;
 
 import com.capitalunknown.model.account.AccountFailure;
 import com.capitalunknown.model.budget.Budget;
+import com.capitalunknown.model.goal.Goal;
 import com.capitalunknown.model.catalog.CatalogFailure;
 import com.capitalunknown.model.movement.MovementFailure;
 import org.springframework.dao.DataAccessException;
@@ -23,12 +24,22 @@ public class ApiErrors {
         return problem(status, status.name());
     }
 
+    @ExceptionHandler(Goal.Failure.class)
+    ResponseEntity<Map<String, Object>> goal(Goal.Failure failure) {
+        var status = switch (failure.reason()) {
+            case RESOURCE_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case IDEMPOTENCY_CONFLICT -> HttpStatus.CONFLICT;
+            default -> HttpStatus.UNPROCESSABLE_CONTENT;
+        };
+        return problem(status, failure.reason().name());
+    }
+
     @ExceptionHandler(Budget.Failure.class)
     ResponseEntity<Map<String, Object>> budget(Budget.Failure failure) {
         var status = switch (failure.reason()) {
             case RESOURCE_NOT_FOUND -> HttpStatus.NOT_FOUND;
             case STALE_VERSION, IDEMPOTENCY_CONFLICT -> HttpStatus.CONFLICT;
-            case INVALID_LIMIT, INVALID_TARGET -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case INVALID_THRESHOLD, INVALID_LIMIT, INVALID_TARGET -> HttpStatus.UNPROCESSABLE_CONTENT;
         };
         return problem(status, failure.reason().name());
     }

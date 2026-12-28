@@ -12,9 +12,9 @@ function Invoke-DatabaseCompose {
 }
 
 function Get-MigrationStamp {
-    $sql = "SELECT installed_on FROM migrations.flyway_schema_history WHERE version='7' AND success"
+    $sql = "SELECT installed_on FROM migrations.flyway_schema_history WHERE version='9' AND success"
     $stamp = Invoke-DatabaseCompose exec -T postgres psql -XAt -v ON_ERROR_STOP=1 -U cu_migrator -d capital_unknown -c $sql
-    if (!$stamp) { throw 'Missing successful migration V7' }
+    if (!$stamp) { throw 'Missing successful migration V9' }
     return $stamp
 }
 
@@ -103,6 +103,9 @@ SELECT has_schema_privilege(current_user,'finance','USAGE')
    AND NOT has_column_privilege(current_user,'finance.owner','password_hash','UPDATE')
    AND NOT has_column_privilege(current_user,'finance.account','signed_opening','UPDATE')
    AND NOT has_table_privilege(current_user,'finance.account_receipt','UPDATE')
+   AND NOT has_table_privilege(current_user,'finance.goal','UPDATE')
+   AND NOT has_table_privilege(current_user,'finance.goal_entry','UPDATE')
+   AND NOT has_table_privilege(current_user,'finance.goal_entry','DELETE')
    AND NOT has_table_privilege(current_user,'finance.budget_revision','UPDATE')
    AND NOT has_table_privilege(current_user,'finance.budget_revision','DELETE')
    AND NOT has_table_privilege(current_user,'finance.movement_revision','UPDATE')
@@ -119,7 +122,7 @@ SELECT has_schema_privilege(current_user,'finance','USAGE')
     if ((Get-MigrationStamp) -ne $stamp) { throw 'Migration history lost on restart' }
     Test-Backend
     if ((Get-MigrationStamp) -ne $stamp) { throw 'Migration was reapplied' }
-    Write-Host 'Flyway V7 persisted across restart'
+    Write-Host 'Flyway V9 persisted across restart'
 } finally {
     foreach ($name in $names) {
         if ($null -eq $original[$name]) {

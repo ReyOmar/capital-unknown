@@ -35,6 +35,7 @@ public class DashboardController {
         body.put("currency", "COP");
         body.put("netWorth", decimal(summary.netWorth()));
         body.put("available", decimal(summary.available()));
+        body.put("reserved", decimal(summary.reserved()));
         body.put("income", decimal(summary.income()));
         body.put("expenses", decimal(summary.expenses()));
         body.put("balance", decimal(summary.balance()));

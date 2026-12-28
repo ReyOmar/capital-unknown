@@ -10,7 +10,7 @@ import java.time.YearMonth;
 import java.util.UUID;
 
 public record BudgetService(BudgetGateway budgets, CatalogGateway catalog) {
-    public Flux<Budget> list(UUID owner, YearMonth month) {
+    public Flux<Budget.Progress> list(UUID owner, YearMonth month) {
         return budgets.list(owner, month);
     }
 
