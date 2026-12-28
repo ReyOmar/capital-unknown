@@ -4,6 +4,8 @@
 
 ### Añadido
 
+- Presupuestos mensuales por categoría de gasto o etiqueta en COP. La API conserva cada revisión, reconoce reintentos y rechaza ediciones obsoletas. La migración V7 incorpora los límites.
+
 - Informes por periodo con comparación de ingresos, gastos y balance, evolución mensual y distribución por categorías y etiquetas. Las barras y las tablas comparten los mismos importes.
 
 - Panel de Inicio con patrimonio, disponible, saldos por cuenta, ingresos, gastos, balance del mes, tasa de ahorro y cinco movimientos recientes. Incluye la consulta autenticada GET /api/v1/dashboard.

@@ -22,7 +22,14 @@ describe('Application shell', () => {
         {
           provide: HttpClient,
           useValue: {
-            get: (url: string) => of(url === '/api/v1/reports' ? null : { accounts: [] }),
+            get: (url: string) =>
+              of(
+                url === '/api/v1/reports'
+                  ? null
+                  : url === '/api/v1/budgets'
+                    ? []
+                    : { accounts: [] },
+              ),
           },
         },
         {

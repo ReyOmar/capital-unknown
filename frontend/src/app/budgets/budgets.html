@@ -1,0 +1,134 @@
+<div class="heading">
+  <h1>Presupuestos</h1>
+  <p>Define cuánto quieres gastar en cada categoría o etiqueta.</p>
+</div>
+<form class="period" (ngSubmit)="load()" novalidate>
+  <label
+    >Mes del presupuesto<input
+      type="month"
+      name="month"
+      required
+      placeholder="AAAA-MM"
+      [(ngModel)]="filter"
+      [disabled]="busy() || loading() || !!selected"
+      [attr.aria-invalid]="monthError"
+      aria-describedby="month-error"
+  /></label>
+  <button class="secondary" [disabled]="busy() || loading() || !!selected">Consultar mes</button>
+</form>
+<p id="month-error" role="alert">
+  @if (monthError) {
+    Elige un mes válido.
+  }
+</p>
+@if (filter !== month && !monthError) {
+  <p class="mt-3">Pulsa Consultar mes antes de cambiar los límites.</p>
+}
+<p role="status" class="notice">{{ loading() ? 'Consultando presupuestos…' : message() }}</p>
+@if (failed()) {
+  <div class="card">
+    <p role="alert">No pudimos cargar los presupuestos.</p>
+    <button class="secondary mt-3" (click)="load()">Reintentar</button>
+  </div>
+} @else if (!loading()) {
+  <div class="layout">
+    <section class="card editor" aria-labelledby="editor-title">
+      <h2 id="editor-title">{{ selected ? 'Editar límite' : 'Nuevo límite' }}</h2>
+      <p>{{ period() }}</p>
+      @if (!options().length && !selected) {
+        <p class="mt-4">No quedan categorías de gasto ni etiquetas activas sin límite.</p>
+        <a class="secondary mt-4" routerLink="/clasificaciones">Ir al catálogo</a>
+      } @else {
+        <form novalidate (ngSubmit)="save()">
+          <label
+            >Clasificación<select
+              #target
+              name="target"
+              required
+              [(ngModel)]="targetId"
+              [disabled]="!!selected || busy() || conflict()"
+              [attr.aria-invalid]="invalid() === 'target'"
+              aria-describedby="budget-error"
+            >
+              <option value="">Selecciona una opción</option>
+              @for (group of groups; track group.kind) {
+                <optgroup [label]="group.title">
+                  @for (t of selected ? targets() : options(); track t.id) {
+                    @if (t.kind === group.kind && !t.archived) {
+                      <option [value]="t.id">{{ t.name }}</option>
+                    }
+                  }
+                </optgroup>
+              }
+            </select></label
+          >
+          <label
+            >Límite mensual (COP)<input
+              #amount
+              name="limit"
+              placeholder="Ej. 250000,00"
+              inputmode="decimal"
+              [value]="limit"
+              (input)="limit = amount.value"
+              required
+              [disabled]="busy() || conflict()"
+              [attr.aria-invalid]="invalid() === 'limit'"
+              aria-describedby="budget-error"
+          /></label>
+          <p role="alert" id="budget-error">{{ error() }}</p>
+          <div class="actions">
+            @if (conflict()) {
+              <button type="button" class="primary" (click)="filter = month; load()">
+                Actualizar lista
+              </button>
+            } @else {
+              <button class="primary" [disabled]="busy() || month !== filter">
+                {{ busy() ? 'Guardando…' : selected ? 'Guardar cambios' : 'Guardar límite' }}
+              </button>
+            }
+            @if (selected) {
+              <button class="secondary" type="button" (click)="cancel()" [disabled]="busy()">
+                Cancelar
+              </button>
+            }
+          </div>
+        </form>
+      }
+    </section>
+    <section aria-labelledby="limits" class="card">
+      <h2 #heading id="limits" tabindex="-1">Límites de {{ period() }}</h2>
+      @if (!rows().length) {
+        <p class="mt-4">
+          Aún no hay límites para este mes. Elige una clasificación y asigna un importe.
+        </p>
+      }
+      <ul>
+        @for (row of rows(); track row.targetId) {
+          <li>
+            <div>
+              <strong>{{ label(row.targetId)?.name ?? 'Clasificación no disponible' }}</strong>
+              <p>
+                {{ row.kind === 'TAG' ? 'Etiqueta' : 'Categoría de gasto' }}
+                @if (label(row.targetId)?.archived) {
+                  · Archivada
+                }
+              </p>
+            </div>
+            <span>{{ cop(row.limit) }}</span>
+            @if (label(row.targetId)?.archived === false) {
+              <button
+                type="button"
+                #button
+                class="edit"
+                [disabled]="busy() || conflict() || month !== filter"
+                (click)="edit(row, button)"
+              >
+                Editar<span class="sr-only"> {{ label(row.targetId)?.name }}</span>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+}

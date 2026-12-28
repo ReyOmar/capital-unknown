@@ -8,6 +8,12 @@ Sin cuentas se muestra la guía inicial. Tras crear la primera cuenta, Inicio mu
 
 El resumen usa el mes actual de la zona del perfil. El balance resta los gastos a los ingresos. La tasa de ahorro divide ese balance por los ingresos y se omite cuando son cero. Las transferencias y los pagos de tarjetas aparecen una sola vez en los últimos movimientos y se excluyen de los ingresos y gastos.
 
+## Presupuestos
+
+Selecciona un mes y pulsa Consultar mes. Elige una categoría de gasto o una etiqueta activa, introduce un límite positivo en COP sin separadores de miles y pulsa Guardar límite. Puedes usar coma o punto decimal.
+
+Cada clasificación tiene un límite independiente por mes. Para modificarlo usa Editar en la lista. Si alguien guardó otra versión, actualiza la lista antes de reintentar. Archivar la clasificación conserva los límites anteriores en modo de consulta. Los presupuestos no mueven dinero.
+
 ## Informes
 
 Elige Desde y Hasta y pulsa Aplicar periodo. El informe abre con los últimos seis meses, incluido el actual. Hay accesos para uno, tres, seis y doce meses. Se compara con el mismo número de meses inmediatamente anteriores. El mes en curso contiene solo datos registrados hasta hoy.

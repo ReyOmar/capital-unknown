@@ -22,6 +22,12 @@ GET /dashboard usa la sesión y el mes actual de la zona del perfil. Devuelve lo
 
 GET /reports?from=2025-01&to=2025-02 compara enero y febrero con noviembre y diciembre anteriores. Ambos extremos se incluyen. Se admiten entre uno y doce meses hasta el mes local del titular. Los intervalos inválidos devuelven 400. Los campos current, previous y change contienen ingresos, gastos y balance en COP. El cambio es el importe actual menos el anterior. Los meses sin actividad figuran con ceros. Los porcentajes se calculan sobre el gasto global y se omiten los grupos cuando no hay gastos. Sin etiqueta agrupa los gastos sin etiquetas.
 
+## Presupuestos
+
+GET /budgets?month=2026-01 devuelve los límites del mes del titular. PUT /budgets recibe month, targetId, limit en texto decimal, currency COP y version. El servidor resuelve si targetId es una categoría de gasto o una etiqueta propia. Para crear usa version 0. Para editar envía la versión recibida. Las clasificaciones archivadas permanecen consultables y no se pueden modificar sus límites.
+
+Una petición aceptada devuelve 200 y la versión guardada. Una versión obsoleta o una clave de reintento con otros datos devuelve 409. Una clasificación ajena o inexistente devuelve 404. Un límite cero o una clasificación incompatible devuelve 422.
+
 ## Recorridos
 
 - **Cuenta y catálogo.** La apertura se introduce como magnitud, incluso si es deuda. signedOpening y balance incluyen signo. Los PATCH reemplazan los campos editables e incluyen version. Archivar con archived=true. No reactivar en el MVP. La versión de la cuenta protege metadatos. El saldo suma la apertura firmada y los efectos vigentes. GET /accounts lista activas y ?archived=true lista archivadas. Cada consulta usa el titular de la sesión.

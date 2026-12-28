@@ -1,6 +1,9 @@
 package com.capitalunknown.config;
 
 import com.capitalunknown.api.AccountController;
+import com.capitalunknown.api.BudgetController;
+import com.capitalunknown.model.budget.gateways.BudgetGateway;
+import com.capitalunknown.usecase.budget.BudgetService;
 import com.capitalunknown.model.report.gateways.ReportGateway;
 import com.capitalunknown.usecase.report.ReportQuery;
 import com.capitalunknown.model.dashboard.gateways.DashboardGateway;
@@ -29,6 +32,7 @@ public class AccountsConfig {
     SmartInitializingSingleton prepareRequestReaders(JsonMapper mapper) {
         return () -> {
             mapper.readerFor(SessionController.Login.class);
+            mapper.readerFor(BudgetController.Input.class);
             mapper.readerFor(MovementController.Entry.class);
             mapper.readerFor(MovementController.Transfer.class);
             mapper.readerFor(MovementController.Correction.class);
@@ -39,6 +43,11 @@ public class AccountsConfig {
             mapper.readerFor(AccountController.NewAccount.class);
             mapper.readerFor(AccountController.EditAccount.class);
         };
+    }
+
+    @Bean
+    BudgetService budgetService(BudgetGateway budgets, CatalogGateway catalog) {
+        return new BudgetService(budgets, catalog);
     }
 
     @Bean

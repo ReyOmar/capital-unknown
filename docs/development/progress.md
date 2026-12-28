@@ -1,6 +1,6 @@
 # Progreso
 
-**Día actual y último completado** — 17. **Próximo pendiente** — 18, únicamente por solicitud expresa.
+**Día actual y último completado** — 18. **Próximo pendiente** — 19, únicamente por solicitud expresa.
 
 | Sesión | Estado | Evidencia |
 | --- | --- | --- |
@@ -21,7 +21,8 @@
 | 15 | Completada localmente | [Registro técnico](daily/day-15.md) |
 | 16 | Completada localmente | [Registro técnico](daily/day-16.md) |
 | 17 | Completada localmente | [Registro técnico](daily/day-17.md) |
-| 18–30 | Todas pendientes | [Plan por día](roadmap.md) |
+| 18 | Completada localmente | [Registro técnico](daily/day-18.md) |
+| 19–30 | Todas pendientes | [Plan por día](roadmap.md) |
 
 ## Resultado acumulado
 
@@ -35,12 +36,13 @@
 - Día 15 — Transferencias internas y pagos con revisión, reintentos, anulación conjunta y verificación del MVP.
 - Día 16 — Resumen financiero por titular, saldos actuales, resultados del mes local y últimos movimientos vigentes.
 - Día 17 — Informes con filtros mensuales, comparación de periodos y distribución de gastos sin duplicar totales.
+- Día 18 — Creación, consulta y edición de límites mensuales por categoría de gasto o etiqueta con revisiones y control de concurrencia.
 - Implementado — [interfaz Angular](../../frontend/README.md) con navegación y temas, [backend reactivo](../../backend/README.md) con filtros HTTP, [PostgreSQL y migraciones](../../infrastructure/README.md). Se han definido [requisitos](../requirements/functional.md), [arquitectura](../architecture/overview.md) y [contratos](../api/README.md).
 - Decisiones — MVP manual en COP hasta transferencias, instrucciones persistentes y planificación local. Ver [alcance](../product/scope.md).
-- Validaciones — [CI y controles de calidad](../testing/quality.md) verificados localmente. Se comprobó persistencia tras recrear el contenedor, readiness R2DBC, permisos y migraciones V1 a V6. También compilación Angular, 27 pruebas de interfaz y [matriz de accesibilidad](../accessibility/matrix.md). También compilación del Wrapper, arquitectura, 59 pruebas de Java, PIT y arranque del JAR desde copia limpia. OpenAPI, ejemplos JSON, sintaxis Mermaid, correspondencia de 20 historias con requisitos y 40 escenarios previstos, recálculo de seis estados financieros, enlaces relativos, estructura de las 30 sesiones, exclusiones de Git y revisión del diff.
+- Validaciones — [CI y controles de calidad](../testing/quality.md) verificados localmente. Se comprobó persistencia tras recrear el contenedor, readiness R2DBC, permisos y migraciones V1 a V7. También compilación Angular, 30 pruebas de interfaz y [matriz de accesibilidad](../accessibility/matrix.md). También compilación del Wrapper, arquitectura, 63 pruebas de Java, PIT y arranque del JAR desde copia limpia. OpenAPI, ejemplos JSON, sintaxis Mermaid, correspondencia de 20 historias con requisitos y 40 escenarios previstos, recálculo de seis estados financieros, enlaces relativos, estructura de las 30 sesiones, exclusiones de Git y revisión del diff.
 - Bloqueos y deuda técnica — sin bloqueos abiertos. Reforzar pruebas de mutación del adaptador PostgreSQL. Revisar avisos de Gradle, agentes Java y exportación de informes antes de actualizar herramientas.
 - Historial — base `b42d83f`, convenciones `e3d3b18`. Planificación en `1cdf691` y requisitos en `9a279a7`. Diseño en `1dbde6c` y backend en `4c54643`. Interfaz en `c3df014` e infraestructura en `8c3a30e`. Consultar los diarios para ubicar los cierres.
 
 ## Siguiente paso
 
-Día 18 pendiente de solicitud. El objetivo será implementar presupuestos.
+Día 19 pendiente de solicitud. El objetivo será el seguimiento de presupuestos.

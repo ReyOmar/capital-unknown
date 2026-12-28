@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Capital Unknown · MVP
   version: 0.1.0-rc.1
-  description: Sesión, perfil, cuentas, catálogo, movimientos, panel e informes disponibles al Día 17. Importes decimales en texto. Cada titular se determina en el servidor.
+  description: Sesión, perfil, cuentas, catálogo, movimientos, panel, informes y presupuestos disponibles al Día 18. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:
@@ -764,6 +764,68 @@ paths:
           $ref: '#/components/responses/Error401'
         '503':
           $ref: '#/components/responses/Error503'
+  /budgets:
+    get:
+      operationId: monthlyBudgets
+      summary: Límites vigentes del mes solicitado
+      security:
+      - Session: []
+      parameters:
+      - name: month
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/BudgetMonth'
+      responses:
+        '200':
+          description: Última versión por clasificación
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Budget'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '503':
+          $ref: '#/components/responses/Error503'
+    put:
+      operationId: saveBudget
+      summary: Crear un límite mensual con versión cero o modificar la versión vigente
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetChange'
+      responses:
+        '200':
+          description: Revisión confirmada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Budget'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
 components:
   securitySchemes:
     Session:
@@ -784,6 +846,34 @@ components:
         format: uuid
       description: Clave única por intención del titular. Repetirla solo con los mismos datos y versión.
   schemas:
+    BudgetMonth:
+      type: string
+      pattern: '^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$'
+    BudgetChange:
+      type: object
+      additionalProperties: false
+      required: [month, targetId, limit, currency, version]
+      properties:
+        month:
+          $ref: '#/components/schemas/BudgetMonth'
+        targetId: {type: string, format: uuid}
+        limit:
+          $ref: '#/components/schemas/Amount'
+        currency: {const: COP}
+        version: {type: integer, minimum: 0, format: int64}
+    Budget:
+      type: object
+      additionalProperties: false
+      required: [month, targetId, kind, limit, currency, version]
+      properties:
+        month:
+          $ref: '#/components/schemas/BudgetMonth'
+        targetId: {type: string, format: uuid}
+        kind: {enum: [EXPENSE, TAG]}
+        limit:
+          $ref: '#/components/schemas/Amount'
+        currency: {const: COP}
+        version: {type: integer, minimum: 1, format: int64}
     ReportMonth:
       type: string
       pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'

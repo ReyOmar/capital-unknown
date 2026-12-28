@@ -436,6 +436,62 @@ class SessionIntegrationTest {
         }
     }
 
+    private WebTestClient.ResponseSpec budget(Session user, UUID key, UUID target, String month, Object limit, int version) {
+        return http.put().uri(API + "/budgets").cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(Map.of("month", month, "targetId", target, "currency", "COP",
+                        "limit", limit, "version", version)).exchange();
+    }
+
+    private WebTestClient.BodyContentSpec budgets(Session user, String month) {
+        return http.get().uri(API + "/budgets?month=" + month).cookie(COOKIE, user.cookie()).exchange()
+                .expectStatus().isOk().expectBody();
+    }
+
+    @Test
+    void budgetVersionsAreMonthlyAndRetriesReturnOriginalResult() throws Exception {
+        var user = login();
+        var category = category(user, "EXPENSE");
+        var key = UUID.randomUUID();
+        budget(user, key, category, "2026-01", "100", 0).expectStatus().isOk()
+                .expectBody().jsonPath("$.limit").isEqualTo("100.00").jsonPath("$.version").isEqualTo(1);
+        var edits = List.of("150.01", "200.02").stream().map(limit -> CompletableFuture.supplyAsync(() ->
+                budget(user, UUID.randomUUID(), category, "2026-01", limit, 1)
+                        .expectBody().returnResult().getStatus().value())).toList();
+        assertEquals(List.of(200, 409), edits.stream().map(CompletableFuture::join).sorted().toList());
+        budget(user, key, category, "2026-01", "100.00", 0).expectStatus().isOk()
+                .expectBody().jsonPath("$.version").isEqualTo(1);
+        budget(user, key, category, "2026-01", "200", 0).expectStatus().isEqualTo(409);
+        budget(user, UUID.randomUUID(), category, "2026-01", "20", 0).expectStatus().isEqualTo(409);
+        budget(user, UUID.randomUUID(), category, "2026-02", "0.01", 0).expectStatus().isOk();
+        budgets(user, "2026-01").jsonPath("$.length()").isEqualTo(1).jsonPath("$[0].version").isEqualTo(2);
+        budgets(user, "2026-02").jsonPath("$[0].limit").isEqualTo("0.01");
+    }
+
+    @Test
+    void budgetsRejectForeignArchivedIncomeAndInvalidAmounts() throws Exception {
+        var user = login();
+        var other = login();
+        var tag = add(user, "/tags", UUID.randomUUID(), Map.of("name", "Viaje", "icon", "V", "color", "#123456"))
+                .expectBody(Label.class).returnResult().getResponseBody();
+        var key = UUID.randomUUID();
+        http.get().uri(API + "/budgets?month=2026-03").exchange().expectStatus().isUnauthorized();
+        http.put().uri(API + "/budgets").cookie(COOKIE, user.cookie()).exchange().expectStatus().isForbidden();
+        budget(user, key, category(user, "INCOME"), "2026-03", "1", 0).expectStatus().isEqualTo(422);
+        budget(user, key, tag.id(), "2026-13", "10", 0).expectStatus().isBadRequest();
+        for (Object invalid : List.of("1.001", "-1", 10, "1e3")) {
+            budget(user, key, tag.id(), "2026-03", invalid, 0).expectStatus().isBadRequest();
+        }
+        budget(user, key, tag.id(), "2026-03", "0", 0).expectStatus().isEqualTo(422);
+        budget(user, key, tag.id(), "2026-03", "99999999999999999.99", 0).expectStatus().isOk()
+                .expectBody().jsonPath("$.kind").isEqualTo("TAG");
+        budget(other, key, tag.id(), "2026-03", "100", 1).expectStatus().isNotFound();
+        budgets(other, "2026-03").jsonPath("$").isEmpty();
+        budget(user, UUID.randomUUID(), tag.id(), "2026-03", "12.34", 1).expectStatus().isOk();
+        revise(user, "/tags", tag, true).expectStatus().isOk();
+        budget(user, UUID.randomUUID(), tag.id(), "2026-03", "9", 2).expectStatus().isEqualTo(422);
+        budgets(user, "2026-03").jsonPath("$[0].limit").isEqualTo("12.34");
+    }
+
     private UUID category(Session user, String kind) {
         return labels(user, "/categories").stream().filter(c -> c.kind().equals(kind)).findFirst().orElseThrow().id();
     }

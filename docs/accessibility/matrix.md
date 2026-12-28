@@ -43,3 +43,7 @@ Chrome con Playwright y datos sintéticos. Se verificó el panel sin cuentas, co
 ## Día 17 · Informes
 
 En Chrome con Playwright se comprobó el estado sin actividad, el aviso de intervalo invertido, la aplicación de filtros y el acceso a doce meses mediante teclado. Se compararon las barras del mes y de etiquetas con el libro de prueba. Axe no detectó infracciones en los estados evaluados, incluidos los temas claro y oscuro a 320 y 1280 px. No hubo desbordamiento horizontal del documento. La tabla mensual tiene desplazamiento propio. Pendientes lector real y zoom manual.
+
+## Día 18 · Presupuestos
+
+Con Chrome y Playwright se comprobó el foco tras un importe cero, la selección completa del importe al editar con teclado y el guardado de límites por categoría y etiqueta. Axe no detectó infracciones en la vista vacía, el error de importe ni la lista en temas claro y oscuro a 320 y 1280 px. Sin desbordamiento horizontal del documento. Pendientes las revisiones manuales de zoom y lector de pantalla.
