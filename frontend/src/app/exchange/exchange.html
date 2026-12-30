@@ -1,0 +1,147 @@
+<div class="heading">
+  <a routerLink="/movimientos">Volver a Movimientos</a>
+  <h1>Intercambio CSV</h1>
+  <p>Revisa tus datos antes de registrar ingresos, gastos o transferencias en COP.</p>
+</div>
+<div class="tools">
+  <section class="card">
+    <h2>Importar movimientos</h2>
+    <p id="limits">
+      CSV en UTF-8, separado por punto y coma. Hasta 100 movimientos y 32 KiB por archivo.
+    </p>
+    <button class="secondary" [disabled]="busy()" (click)="download('template')">
+      Descargar plantilla
+    </button>
+    <details>
+      <summary>Cómo llenar la plantilla</summary>
+      <p>
+        Conserva la cabecera. Usa fechas AAAA-MM-DD y escribe ingreso, gasto o transferencia. Indica
+        la cuenta por su nombre exacto o identificador. Usa solo cuentas y categorías activas.
+      </p>
+      <p>
+        Para ingresos y gastos, completa la categoría y deja destino vacío. Para transferencias,
+        deja categoría vacía e indica la cuenta de destino.
+      </p>
+      <p>
+        Usa importes positivos sin miles, con punto o coma decimal. La descripción es obligatoria y
+        las notas son opcionales. Usa comillas dobles para textos con punto y coma o saltos de
+        línea.
+      </p>
+      <code>2025-01-12;gasto;Caja;Alimentación;;10,50;Pan;</code>
+    </details>
+    <label for="csv-file">Elegir CSV para revisar</label>
+    <input
+      id="csv-file"
+      #picker
+      type="file"
+      accept=".csv,text/csv"
+      aria-describedby="limits"
+      [disabled]="busy()"
+      (change)="read(picker.files?.[0])"
+    />
+  </section>
+  <section class="card">
+    <h2>Exportar movimientos</h2>
+    <p>
+      Descarga tus movimientos vigentes de todas las cuentas, incluidas las transferencias. El
+      archivo contiene importes, cuentas y notas. No incluye etiquetas ni movimientos anulados.
+    </p>
+    <button class="secondary" [disabled]="busy()" aria-haspopup="dialog" (click)="open(true)">
+      Exportar CSV
+    </button>
+  </section>
+</div>
+<p #status role="status" tabindex="-1">{{ busy() ? 'Procesando…' : message() }}</p>
+@if (error() && !dialog.open) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (preview(); as data) {
+  <section class="card">
+    <h2>Vista previa</h2>
+    <p>
+      Selecciona las filas que quieres registrar. Una coincidencia de fecha, cuenta, importe y
+      descripción puede estar en este archivo o en tus movimientos.
+    </p>
+    <ul>
+      @for (line of data.rows; track line.row) {
+        <li>
+          <label
+            ><input
+              type="checkbox"
+              [disabled]="!!line.error || busy()"
+              [checked]="selected.has(line.row)"
+              (change)="toggle(line)"
+              [attr.aria-describedby]="'review-' + line.row"
+            />Fila {{ line.row }}</label
+          >
+          <div [id]="'review-' + line.row">
+            @if (line.error) {
+              <strong>{{ errors[line.error] ?? 'Fila inválida.' }}</strong>
+            } @else if (line.duplicate) {
+              <strong>Posible duplicado</strong>
+            } @else {
+              <strong>Válida</strong>
+            }
+            @if (line.fields.length === 8) {
+              <dl>
+                @for (field of line.fields; track $index) {
+                  @if (field) {
+                    <div>
+                      <dt>{{ columns[$index] }}</dt>
+                      <dd>{{ field }}</dd>
+                    </div>
+                  }
+                }
+              </dl>
+            } @else {
+              <p>{{ line.fields.join(';') }}</p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    <div class="actions">
+      <button class="secondary" [disabled]="busy()" (click)="cancel()">
+        Cancelar vista previa
+      </button>
+      <button
+        class="primary"
+        aria-haspopup="dialog"
+        [disabled]="busy() || !selected.size"
+        (click)="open(false)"
+      >
+        Revisar selección ({{ selected.size }})
+      </button>
+    </div>
+  </section>
+}
+<dialog #dialog aria-labelledby="confirm-title" (cancel)="!busy()" (close)="error.set('')">
+  <h2 id="confirm-title">{{ exporting ? 'Descargar movimientos' : 'Confirmar selección' }}</h2>
+  @if (exporting) {
+    <p>El CSV incluirá importes y otros datos personales. Guárdalo en un lugar privado.</p>
+  } @else {
+    <p>
+      Movimientos que se registrarán: {{ selected.size }}. Esta acción cambiará los saldos de las
+      cuentas.
+    </p>
+    @if (duplicates()) {
+      <p>
+        <strong>Posibles duplicados seleccionados: {{ duplicates() }}.</strong> Confirma solo si
+        corresponden a operaciones distintas.
+      </p>
+    }
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <div class="actions">
+    <button class="secondary" [disabled]="busy()" (click)="dialog.close()">Cancelar</button>
+    <button
+      class="primary"
+      [disabled]="busy()"
+      (click)="exporting ? download('export') : confirm()"
+    >
+      {{ exporting ? 'Descargar CSV' : 'Confirmar importación' }}
+    </button>
+  </div>
+</dialog>

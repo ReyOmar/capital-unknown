@@ -55,3 +55,7 @@ En Chrome con Playwright se recorrieron con teclado los cuatro estados de consum
 ## Día 21 · Recurrentes
 
 En Chrome con Playwright se verificaron el foco en la descripción vacía, la selección de cuenta y categoría con teclado, la pausa, la reanudación y el regreso del foco a Revisar con Escape. La fecha se introdujo mediante el control nativo automatizado. Axe no detectó infracciones en la vista vacía, el error de creación, la pausa ni el diálogo de revisión. Tras confirmar, se comprobó la lista en ambos temas a 320 y 1280 px sin infracciones detectadas ni desbordamiento horizontal. Pendientes el zoom manual y el lector de pantalla real.
+
+## Día 22 · Intercambio CSV
+
+En Chrome con Playwright se descargó la plantilla y se cargó un archivo sintético mediante el control de archivo. Se comprobó con teclado la selección de una fila, la cancelación de la revisión, Escape en el diálogo de confirmación, la importación y la advertencia de privacidad antes de exportar. La fila inválida quedó deshabilitada. Axe no detectó infracciones en la vista inicial, ambos diálogos ni en la vista previa con errores y duplicados en temas claro y oscuro a 320 y 1280 px. Sin desbordamiento horizontal. Queda comprobar el selector nativo, el zoom y el lector de pantalla manualmente.

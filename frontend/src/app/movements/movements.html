@@ -3,14 +3,17 @@
     <h1 id="movement-title" tabindex="-1">Movimientos</h1>
     <p>Consulta ingresos, gastos y transferencias en COP.</p>
   </div>
-  <button
-    class="primary"
-    (click)="open('create')"
-    [disabled]="loading() || failed()"
-    aria-haspopup="dialog"
-  >
-    Nuevo movimiento
-  </button>
+  <div class="flex flex-wrap gap-2">
+    <a class="secondary" routerLink="/movimientos/csv">Importar o exportar CSV</a>
+    <button
+      class="primary"
+      (click)="open('create')"
+      [disabled]="loading() || failed()"
+      aria-haspopup="dialog"
+    >
+      Nuevo movimiento
+    </button>
+  </div>
 </div>
 <p role="status" class="notice">{{ message() }}</p>
 <form class="card search" (ngSubmit)="apply()" novalidate>

@@ -4,6 +4,7 @@
 
 ### Añadido
 
+- Intercambio CSV con plantilla, validaciones por fila, detección de coincidencias, confirmación de la selección y exportación protegida frente a fórmulas. V11 permite reintentar un lote sin duplicarlo.
 - Recordatorios de ingresos y gastos con cuatro frecuencias, pausa y confirmación manual. V10 vincula cada fecha a un único movimiento y conserva el comprobante incluso tras una anulación.
 - Seguimiento de presupuestos con alertas configurables, consumo, restante y comparación con el mes anterior. V8 conserva los límites existentes con umbral inicial del 80 %.
 - Metas financieras con aportes, retiros, estado y proyección mensual. V9 registra las reservas y el panel descuenta su total del disponible sin modificar el patrimonio.

@@ -7,6 +7,12 @@ import { Page } from './page';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: 'acceso', title: 'Acceso · Capital Unknown', component: Login },
+  {
+    path: 'movimientos/csv',
+    title: 'Intercambio CSV · Capital Unknown',
+    canActivate: [requireSession],
+    loadComponent: () => import('./exchange/exchange').then((m) => m.Exchange),
+  },
   ...sections.map((section) => ({
     path: section.path,
     title: section.title + ' · Capital Unknown',
