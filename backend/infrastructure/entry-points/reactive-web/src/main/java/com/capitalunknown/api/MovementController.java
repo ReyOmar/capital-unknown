@@ -16,23 +16,23 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import tools.jackson.databind.JsonNode;
 
-import java.math.BigDecimal;
 import java.security.Principal;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.capitalunknown.api.RequestFields.badRequest;
+import static com.capitalunknown.api.RequestFields.date;
+import static com.capitalunknown.api.RequestFields.decimal;
 import static com.capitalunknown.api.RequestFields.owner;
 import static com.capitalunknown.api.RequestFields.text;
 import static com.capitalunknown.api.RequestFields.uuid;
+import static com.capitalunknown.api.RequestFields.version;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -139,41 +139,6 @@ public class MovementController {
         List<UUID> ids = tags == null ? List.of() : tags.valueStream().map(tag -> uuid(text(tag))).toList();
         return new Movement.Details(decimal(text(amount)), date(text(date)), text(description),
                 notes == null ? null : text(notes), uuid(text(category)), ids);
-    }
-
-    private long version(JsonNode value) {
-        if (value == null || !value.isIntegralNumber() || !value.canConvertToLong() || value.longValue() < 1) {
-            throw badRequest();
-        }
-        return value.longValue();
-    }
-
-    private LocalDate date(String value) {
-        if (value == null) {
-            return null;
-        }
-        try {
-            if (!value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") || value.startsWith("0000")) {
-                throw badRequest();
-            }
-            return LocalDate.parse(value);
-        } catch (DateTimeParseException ex) {
-            throw badRequest();
-        }
-    }
-
-    private BigDecimal decimal(String value) {
-        if (value == null) {
-            return null;
-        }
-        if (!value.matches("(0|[1-9][0-9]{0,16})(\\.[0-9]{1,2})?")) {
-            throw badRequest();
-        }
-        return new BigDecimal(value);
-    }
-
-    private ResponseStatusException badRequest() {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
 
     private Map<String, Object> view(Movement movement) {

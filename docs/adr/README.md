@@ -8,5 +8,6 @@ El [progreso](../development/progress.md) recoge la implementación y verificaci
 | [002](002-sessions.md) | Sesión de servidor y protección CSRF | Haya clientes externos o varias instancias |
 | [003](003-consistency.md) | Historial versionado y escrituras por titular | La medición muestre contención o consultas lentas |
 | [004](004-goal-reserves.md) | Reservas de metas como entradas firmadas | Las reservas se asignen a cuentas concretas o aumente el coste de lectura |
+| [005](005-recurring.md) | Confirmación por serie y fecha | Se permitan excepciones o saltos de fecha |
 
 Para registrar otra decisión usar la [plantilla](template.md), conservar el identificador y enlazar al reemplazo si se sustituye.

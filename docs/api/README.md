@@ -2,6 +2,14 @@
 
 [OpenAPI 3.1](openapi.yaml) define el contrato candidato para /api/v1. Se implementaron las rutas de sesión, perfil, cuentas, categorías, etiquetas, ingresos, gastos y transferencias. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
 
+## Recurrentes
+
+GET /recurring lista recordatorios por próxima fecha y deja las pausas al final. POST /recurring devuelve el identificador de la serie con 201. Requiere accountId, categoryId, kind (INCOME o EXPENSE), description, amount positivo en texto, currency COP, firstDate y frequency (WEEKLY, EVERY_15_DAYS, MONTHLY o YEARLY). La cuenta y categoría deben ser propias, activas y compatibles.
+
+POST /recurring/{id}/status recibe paused y version del listado. Devuelve 204. Al reanudar se conserva la fecha pendiente. La versión cambia al actualizar el estado. POST /recurring/{id}/occurrences recibe dueDate igual a nextDate. Si due es verdadero y la cuenta y categoría siguen vigentes, registra el movimiento con esa fecha y devuelve su id con 200. Una fecha futura devuelve 422. Una serie pausada, una fecha desplazada o una versión obsoleta devuelven 409. Releer la lista tras cada cambio.
+
+Las tres escrituras aplican las reglas de sesión e intenciones. Repetir la confirmación con su clave y fecha originales devuelve el mismo id, incluso tras anular el movimiento. Otra clave para esa fecha recibe 409.
+
 ## Sesión e intenciones
 
 1. Obtener GET /auth/csrf con cookies activas. Enviar el token en X-CSRF-TOKEN al hacer POST /auth/login. Tras el 204 renovar token y consultar GET /users/me. Cerrar con POST /auth/logout y descartar datos privados. Usar Cache-Control: no-store para token y respuestas privadas.

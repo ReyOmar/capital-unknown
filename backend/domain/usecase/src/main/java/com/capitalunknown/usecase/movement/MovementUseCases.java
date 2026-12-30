@@ -54,6 +54,12 @@ public class MovementUseCases {
                 intent -> persist(intent, Movement.record(account, kind, details, clock.instant()), null));
     }
 
+    // The caller owns the transaction, the owner lock and the occurrence receipt.
+    Mono<Movement> confirm(UUID owner, UUID key, UUID account, Item.Kind kind, Movement.Details details) {
+        return persist(new Intent(owner, MovementGateway.CONFIRM, key),
+                Movement.record(account, kind, details, clock.instant()), null);
+    }
+
     public Mono<Movement> transfer(UUID owner, UUID key, UUID source, Movement.Details details) {
         return write(new Intent(owner, "POST /transfers", key),
                 saved -> saved.accountId().equals(source) && saved.details().equals(details),

@@ -519,6 +519,88 @@ class SessionIntegrationTest {
         budgets(user, "2025-01").jsonPath("$[0].spent").isEqualTo("60.00");
     }
 
+    private WebTestClient.ResponseSpec recurring(Session user, String suffix, UUID key, Object body) {
+        return http.post().uri(API + "/recurring" + suffix).cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(body).exchange();
+    }
+
+    private WebTestClient.BodyContentSpec reminders(Session user) {
+        return http.get().uri(API + "/recurring").cookie(COOKIE, user.cookie()).exchange().expectStatus().isOk().expectBody();
+    }
+
+    record SavedId(UUID id) {}
+
+    @Test
+    void remindersPauseAndConfirmOnlyOnceEvenAfterVoiding() throws Exception {
+        var user = login();
+        var other = login();
+        var cash = account(user, "CASH", "100");
+        var key = UUID.randomUUID();
+        var plan = Map.of("accountId", cash, "kind", "EXPENSE", "amount", "20", "currency", "COP",
+                "categoryId", category(user, "EXPENSE"), "firstDate", "2025-01-31", "frequency", "MONTHLY",
+                "description", "Suscripción");
+        var id = recurring(user, "", key, plan).expectStatus().isCreated().expectBody(SavedId.class)
+                .returnResult().getResponseBody().id();
+        recurring(user, "", key, plan).expectStatus().isCreated().expectBody().jsonPath("$.id").isEqualTo(id.toString());
+        recurring(other, "", key, plan).expectStatus().isNotFound();
+        reminders(other).jsonPath("$").isEmpty();
+        var status = "/" + id + "/status";
+        var path = "/" + id + "/occurrences";
+        var due = Map.of("dueDate", "2025-01-31");
+        recurring(other, path, key, due).expectStatus().isNotFound();
+        var pause = Map.of("paused", true, "version", 1);
+        recurring(user, status, key, pause).expectStatus().isNoContent();
+        reminders(user).jsonPath("$[0].due").isEqualTo(false).jsonPath("$[0].paused").isEqualTo(true);
+        recurring(user, path, key, due).expectStatus().isEqualTo(409);
+        recurring(user, status, UUID.randomUUID(), Map.of("paused", false, "version", 2)).expectStatus().isNoContent();
+        recurring(user, status, key, pause).expectStatus().isNoContent();
+        recurring(user, status, UUID.randomUUID(), pause).expectStatus().isEqualTo(409);
+        reminders(user).jsonPath("$[0].due").isEqualTo(true).jsonPath("$[0].nextDate").isEqualTo("2025-01-31");
+        balance(user, cash, "100.00");
+        var requests = List.of(key, key).stream().map(k -> CompletableFuture.supplyAsync(() ->
+                recurring(user, path, k, due).expectStatus().isOk().expectBody(SavedId.class)
+                        .returnResult().getResponseBody().id())).toList();
+        var movement = requests.getFirst().join();
+        assertEquals(movement, requests.getLast().join());
+        balance(user, cash, "80.00");
+        reminders(user).jsonPath("$[0].nextDate").isEqualTo("2025-02-28");
+        recurring(user, path, key, Map.of("dueDate", "2025-02-28")).expectStatus().isEqualTo(409);
+        cancel(user, movement, UUID.randomUUID(), 1).expectStatus().isOk();
+        recurring(user, path, key, due).expectStatus().isOk();
+        recurring(user, path, UUID.randomUUID(), due).expectStatus().isEqualTo(409);
+        balance(user, cash, "100.00");
+        var race = List.of(UUID.randomUUID(), UUID.randomUUID()).stream().map(k -> CompletableFuture.supplyAsync(() ->
+                recurring(user, path, k, Map.of("dueDate", "2025-02-28")).expectBody().returnResult().getStatus().value()))
+                .toList();
+        assertEquals(List.of(200, 409), race.stream().map(CompletableFuture::join).sorted().toList());
+        reminders(user).jsonPath("$[0].nextDate").isEqualTo("2025-03-31");
+        balance(user, cash, "80.00");
+    }
+
+    @Test
+    void scheduledIncomeRejectsInvalidInputsAndFuturePosting() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "0");
+        var key = UUID.randomUUID();
+        var plan = entry(cash, "INCOME", category(user, "INCOME"), "0.01");
+        plan.remove("effectiveDate");
+        plan.put("firstDate", "2099-01-01");
+        plan.put("frequency", "DAILY");
+        recurring(user, "", key, plan).expectStatus().isBadRequest();
+        plan.put("frequency", "WEEKLY");
+        var id = recurring(user, "", key, plan).expectStatus().isCreated().expectBody(SavedId.class)
+                .returnResult().getResponseBody().id();
+        reminders(user).jsonPath("$[0].due").isEqualTo(false);
+        recurring(user, "/" + id + "/occurrences", key, Map.of("dueDate", "2099-01-01")).expectStatus().isEqualTo(422);
+        balance(user, cash, "0.00");
+        plan.put("firstDate", "2025-01-01");
+        recurring(user, "", key, plan).expectStatus().isEqualTo(409);
+        var income = recurring(user, "", UUID.randomUUID(), plan).expectStatus().isCreated().expectBody(SavedId.class)
+                .returnResult().getResponseBody().id();
+        recurring(user, "/" + income + "/occurrences", key, Map.of("dueDate", "2025-01-01")).expectStatus().isOk();
+        balance(user, cash, "0.01");
+    }
+
     record GoalId(UUID id) {}
 
     private UUID goal(Session user, UUID key, String name) {

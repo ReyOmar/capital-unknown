@@ -59,16 +59,18 @@ public class PostgresMovements implements MovementGateway {
                 .bind("status", movement.status().name()).bind("time", movement.updatedAt())
                 .bind("operation", intent.operation()).bind("key", intent.key()).bind("kind", movement.kind().name());
         insert = fields.notes() == null ? insert.bindNull("notes", String.class) : insert.bind("notes", fields.notes());
-        return advance(intent.owner(), movement).then(insert.fetch().rowsUpdated()).thenReturn(movement);
+        return advance(intent, movement).then(insert.fetch().rowsUpdated()).thenReturn(movement);
     }
 
-    private Mono<Void> advance(UUID owner, Movement movement) {
+    private Mono<Void> advance(Intent intent, Movement movement) {
+        UUID owner = intent.owner();
         if (movement.version() == 1) {
             var insert = db.sql("""
-                    INSERT INTO finance.movement(owner_id,id,account_id,kind,created_at,destination_id)
-                    VALUES (:owner,:id,:account,:kind,:created,:destination)
+                    INSERT INTO finance.movement(owner_id,id,account_id,kind,created_at,destination_id,origin)
+                    VALUES (:owner,:id,:account,:kind,:created,:destination,:origin)
                     """).bind("owner", owner).bind("id", movement.id()).bind("account", movement.accountId())
-                    .bind("kind", movement.kind().name()).bind("created", movement.createdAt());
+                    .bind("kind", movement.kind().name()).bind("created", movement.createdAt())
+                    .bind("origin", CONFIRM.equals(intent.operation()) ? "RECURRING" : "MANUAL");
             return optional(insert, "destination", movement.details().destinationId(), UUID.class).then();
         }
         return db.sql("""

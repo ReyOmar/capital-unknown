@@ -8,6 +8,8 @@ import reactor.core.publisher.Mono;
 import java.util.UUID;
 
 public interface MovementGateway {
+    String CONFIRM = "POST /recurring/occurrences";
+
     record Intent(UUID owner, String operation, UUID key) {}
 
     Mono<Movement> current(UUID owner, UUID id);

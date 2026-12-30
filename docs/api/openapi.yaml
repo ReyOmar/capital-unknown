@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Capital Unknown · MVP
   version: 0.1.0-rc.1
-  description: Sesión, perfil, cuentas, catálogo, movimientos, panel, informes, presupuestos y metas disponibles al Día 20. Importes decimales en texto. Cada titular se determina en el servidor.
+  description: Sesión, perfil, cuentas, catálogo, movimientos, panel, informes, presupuestos, metas y recurrentes disponibles al Día 21. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:
@@ -927,6 +927,140 @@ paths:
           $ref: '#/components/responses/Error422'
         '503':
           $ref: '#/components/responses/Error503'
+  /recurring:
+    get:
+      operationId: listRecurring
+      summary: Consultar la primera fecha pendiente de cada serie propia
+      responses:
+        '200':
+          description: Recordatorios ordenados por fecha, con los pausados al final
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reminder'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '503':
+          $ref: '#/components/responses/Error503'
+    post:
+      operationId: createRecurring
+      summary: Programar un ingreso o gasto sin contabilizarlo
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSeries'
+      responses:
+        '201':
+          description: Identificador de la serie
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: {type: string, format: uuid}
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /recurring/{id}/status:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    post:
+      operationId: setRecurringStatus
+      summary: Pausar o reanudar una serie con control de versión
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeriesStatus'
+      responses:
+        '204':
+          description: Estado actualizado
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /recurring/{id}/occurrences:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    post:
+      operationId: confirmOccurrence
+      summary: Confirmar la primera fecha pendiente si ya llegó en la zona del perfil
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirmation'
+      responses:
+        '200':
+          description: Identificador del movimiento registrado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: {type: string, format: uuid}
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
 components:
   securitySchemes:
     Session:
@@ -947,6 +1081,51 @@ components:
         format: uuid
       description: Clave única por intención del titular. Repetirla solo con los mismos datos y versión.
   schemas:
+    NewSeries:
+      type: object
+      additionalProperties: false
+      required: [accountId, categoryId, kind, description, amount, currency, firstDate, frequency]
+      properties:
+        accountId: {type: string, format: uuid}
+        categoryId: {type: string, format: uuid}
+        kind: {type: string, enum: [EXPENSE, INCOME]}
+        description: {type: string, minLength: 1, maxLength: 150}
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency: {const: COP}
+        firstDate: {type: string, format: date}
+        frequency: {type: string, enum: [WEEKLY, EVERY_15_DAYS, MONTHLY, YEARLY]}
+    Reminder:
+      type: object
+      required: [id, accountId, categoryId, kind, description, amount, currency, firstDate, frequency, nextDate, due, paused, version]
+      properties:
+        accountId: {type: string, format: uuid}
+        categoryId: {type: string, format: uuid}
+        kind: {type: string, enum: [EXPENSE, INCOME]}
+        description: {type: string, minLength: 1, maxLength: 150}
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency: {const: COP}
+        firstDate: {type: string, format: date}
+        frequency: {type: string, enum: [WEEKLY, EVERY_15_DAYS, MONTHLY, YEARLY]}
+        id: {type: string, format: uuid}
+        nextDate: {type: string, format: date}
+        due: {type: boolean, description: Fecha alcanzada y serie activa}
+        paused: {type: boolean}
+        version: {type: integer, minimum: 1}
+    SeriesStatus:
+      type: object
+      additionalProperties: false
+      required: [paused, version]
+      properties:
+        paused: {type: boolean}
+        version: {type: integer, minimum: 1}
+    Confirmation:
+      type: object
+      additionalProperties: false
+      required: [dueDate]
+      properties:
+        dueDate: {type: string, format: date}
     NewGoal:
       type: object
       additionalProperties: false
