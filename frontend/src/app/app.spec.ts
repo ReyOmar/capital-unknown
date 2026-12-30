@@ -26,7 +26,7 @@ describe('Application shell', () => {
               of(
                 url === '/api/v1/reports' || url === '/api/v1/goals'
                   ? null
-                  : url === '/api/v1/budgets'
+                  : url === '/api/v1/budgets' || url === '/api/v1/recurring'
                     ? []
                     : { accounts: [] },
               ),

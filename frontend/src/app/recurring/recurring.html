@@ -1,0 +1,181 @@
+<div class="heading flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1>Recurrentes</h1>
+    <p>Programa ingresos y gastos. Tu saldo cambia solo cuando confirmas una fecha.</p>
+  </div>
+  @if (data()?.accounts?.length) {
+    <button
+      type="button"
+      class="primary"
+      aria-haspopup="dialog"
+      [disabled]="busy() || failed()"
+      (click)="open()"
+    >
+      Crear recordatorio
+    </button>
+  }
+</div>
+<p role="status" #status tabindex="-1">{{ message() }} {{ busy() ? 'Actualizando…' : '' }}</p>
+@if (failed()) {
+  <section class="card">
+    <p role="alert">No pudimos consultar tus recordatorios.</p>
+    <button class="secondary mt-3" (click)="load()">Reintentar</button>
+  </section>
+} @else if (data(); as result) {
+  @if (!result.accounts.length) {
+    <p>Para empezar, <a routerLink="/cuentas">crea una cuenta</a>.</p>
+  }
+  @if (error() && !editor.open) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <div class="list">
+    @for (item of result.items; track item.id) {
+      <article class="card">
+        <p class="state">
+          {{ item.paused ? 'En pausa' : item.due ? 'Pendiente de confirmación' : 'Programado' }} ·
+          <time [attr.datetime]="item.nextDate">{{ date(item.nextDate) }}</time>
+        </p>
+        <h2>{{ item.description }}</h2>
+        <strong
+          >{{ item.kind === 'EXPENSE' ? 'Gasto' : 'Ingreso' }} · {{ cop(item.amount) }}</strong
+        >
+        <p>
+          {{ frequencies[item.frequency] }} · {{ account(item) ?? 'Cuenta archivada' }} ·
+          {{ category(item) ?? 'Categoría archivada' }}
+        </p>
+        <div class="actions">
+          @if (item.due && !item.paused && account(item) && category(item)) {
+            <button
+              class="primary"
+              [disabled]="busy()"
+              aria-haspopup="dialog"
+              [attr.aria-label]="'Revisar ' + item.description + ' del ' + date(item.nextDate)"
+              (click)="open(item)"
+            >
+              Revisar
+            </button>
+          }
+          <button
+            class="secondary"
+            [disabled]="busy()"
+            [attr.aria-label]="(item.paused ? 'Reanudar ' : 'Pausar ') + item.description"
+            (click)="toggle(item)"
+          >
+            {{ item.paused ? 'Reanudar' : 'Pausar' }}
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <section class="card">
+        <h2>Aún no hay recordatorios</h2>
+        <p>Agrega una suscripción o un ingreso periódico para ver aquí su próxima fecha.</p>
+      </section>
+    }
+  </div>
+}
+<dialog #editor aria-labelledby="dialog-title" (cancel)="!busy()">
+  <form (ngSubmit)="save()" novalidate>
+    <h2 id="dialog-title">{{ selected ? 'Revisar movimiento' : 'Crear recordatorio' }}</h2>
+    <fieldset [disabled]="busy()">
+      @if (selected; as item) {
+        <p>{{ item.description }} · {{ category(item) }}</p>
+        <strong
+          >{{ item.kind === 'EXPENSE' ? 'Gasto' : 'Ingreso' }} de {{ cop(item.amount) }} ·
+          {{ account(item) }}</strong
+        >
+        <p>
+          Confirma solo si la operación se realizó el {{ date(item.nextDate) }}. Se registrará en
+          Movimientos y cambiará tu saldo.
+        </p>
+      } @else {
+        <label
+          >Descripción<input
+            name="description"
+            id="description"
+            required
+            maxlength="150"
+            [(ngModel)]="description"
+            [attr.aria-invalid]="invalid() === 'description'"
+        /></label>
+        <label
+          >Tipo<select
+            name="kind"
+            [(ngModel)]="kind"
+            (ngModelChange)="accountId = ''; categoryId = ''"
+          >
+            <option value="EXPENSE">Gasto</option>
+            <option value="INCOME">Ingreso</option>
+          </select></label
+        >
+        <label
+          >Importe en COP<input
+            id="amount"
+            name="amount"
+            required
+            inputmode="decimal"
+            [(ngModel)]="amount"
+            [attr.aria-invalid]="invalid() === 'amount'"
+        /></label>
+        <label
+          >Cuenta<select
+            required
+            name="account"
+            id="account"
+            [(ngModel)]="accountId"
+            [attr.aria-invalid]="invalid() === 'account'"
+          >
+            <option value="">Elige una cuenta</option>
+            @for (a of data()?.accounts; track a.id) {
+              @if (kind === 'EXPENSE' || a.kind !== 'CREDIT_CARD') {
+                <option [value]="a.id">{{ a.name }}</option>
+              }
+            }
+          </select></label
+        >
+        <label
+          >Categoría<select
+            required
+            name="category"
+            id="category"
+            [(ngModel)]="categoryId"
+            [attr.aria-invalid]="invalid() === 'category'"
+          >
+            <option value="">Elige una categoría</option>
+            @for (c of data()?.categories; track c.id) {
+              @if (c.kind === kind) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            }
+          </select></label
+        >
+        <label
+          >Frecuencia<select name="frequency" [(ngModel)]="frequency">
+            @for (option of options; track option[0]) {
+              <option [value]="option[0]">{{ option[1] }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Primera fecha<input
+            name="first"
+            required
+            type="date"
+            id="first"
+            max="9999-12-31"
+            [(ngModel)]="firstDate"
+            [attr.aria-invalid]="invalid() === 'first'"
+        /></label>
+        <p>Si el día elegido no existe en un mes, usaremos el último día de ese mes.</p>
+      }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="secondary" (click)="close()">Cancelar</button>
+        <button type="submit" class="primary">
+          {{ selected ? 'Confirmar movimiento' : 'Guardar recordatorio' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>

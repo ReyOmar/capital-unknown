@@ -12,7 +12,7 @@ Inventario local de trabajo. Cada fila es una iniciativa que puede agrupar varia
 | CU-06 | Clasificar, buscar y corregir ingresos y gastos | CU-05 | 12–14 | [Catálogo y clasificación](daily/day-12.md) y [API de ingresos y gastos](daily/day-13.md) probados · [interfaz de movimientos verificada](daily/day-14.md) |
 | CU-07 | Transferir sin duplicar gastos y verificar el MVP | CU-06 | 15 | [Transferencias y revisión del MVP](daily/day-15.md) |
 | CU-08 | Entender el balance y las tendencias | CU-07 | 16–17 | [Panel financiero](daily/day-16.md) y [análisis financiero](daily/day-17.md) completados |
-| CU-09 | Controlar límites, metas y próximas operaciones | CU-08 | 18–21 | [Límites](daily/day-18.md), [seguimiento](daily/day-19.md) y [metas](daily/day-20.md) completados · pendientes recurrencias |
+| CU-09 | Controlar límites, metas y próximas operaciones | CU-08 | 18–21 | [Límites](daily/day-18.md), [seguimiento](daily/day-19.md), [metas](daily/day-20.md) y [recurrencias](daily/day-21.md) completados |
 | CU-10 | Revisar e intercambiar movimientos por CSV | CU-07, CU-09 | 22 | Pendiente |
 | CU-11 | Personalizar la experiencia y auditar flujos críticos | CU-10 | 23–25 | Pendiente |
 | CU-12 | Comprobar seguridad, rendimiento y recuperación | CU-11 | 26–28 | Pendiente |
