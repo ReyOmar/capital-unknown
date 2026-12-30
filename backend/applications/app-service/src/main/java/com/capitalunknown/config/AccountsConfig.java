@@ -1,6 +1,9 @@
 package com.capitalunknown.config;
 
 import com.capitalunknown.api.AccountController;
+import com.capitalunknown.api.CsvController;
+import com.capitalunknown.model.movement.gateways.ExchangeGateway;
+import com.capitalunknown.usecase.movement.ExchangeService;
 import com.capitalunknown.api.RecurringController;
 import com.capitalunknown.model.recurring.gateways.SeriesGateway;
 import com.capitalunknown.usecase.movement.RecurringService;
@@ -38,6 +41,8 @@ public class AccountsConfig {
     SmartInitializingSingleton prepareRequestReaders(JsonMapper mapper) {
         return () -> {
             mapper.readerFor(SessionController.Login.class);
+            mapper.readerFor(CsvController.FileInput.class);
+            mapper.readerFor(CsvController.Confirmation.class);
             mapper.readerFor(RecurringController.Input.class);
             mapper.readerFor(RecurringController.Status.class);
             mapper.readerFor(RecurringController.Confirmation.class);
@@ -54,6 +59,12 @@ public class AccountsConfig {
             mapper.readerFor(AccountController.NewAccount.class);
             mapper.readerFor(AccountController.EditAccount.class);
         };
+    }
+
+    @Bean
+    ExchangeService exchangeService(ExchangeGateway exchange, AccountGateway accounts, CatalogGateway catalog,
+                                    OwnerDirectory owners, MovementUseCases movements) {
+        return new ExchangeService(exchange, accounts, catalog, owners, movements, Clock.systemUTC());
     }
 
     @Bean

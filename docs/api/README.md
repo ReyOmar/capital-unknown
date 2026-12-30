@@ -2,6 +2,21 @@
 
 [OpenAPI 3.1](openapi.yaml) define el contrato candidato para /api/v1. Se implementaron las rutas de sesión, perfil, cuentas, categorías, etiquetas, ingresos, gastos y transferencias. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
 
+## Intercambio CSV
+
+Desde Movimientos, elegir Importar o exportar CSV. GET /exchange/template entrega la cabecera. Conservar su orden y usar UTF-8, punto y coma, fechas ISO y magnitudes positivas en COP sin miles. Las comillas dobles encierran campos con separadores o saltos de línea. Para incluir una comilla, duplicarla. Ejemplo con datos ficticios para una cuenta llamada Caja.
+
+```csv
+fecha;tipo;cuenta;categoria;destino;importe_cop;descripcion;notas
+2025-01-12;gasto;Caja;Alimentación;;10,50;Pan;"Ejemplo; compra"
+```
+
+Se admiten ingreso y gasto con categoría o transferencia con cuenta de destino. Cuenta, categoría y destino se identifican por nombre exacto único o UUID propio y activo. Una tarjeta solo puede ser origen de gastos. Se admite punto o coma decimal. Las notas son opcionales.
+
+1. POST /exchange/preview recibe JSON con csv en texto, hasta 32 KiB y 100 registros de datos. Requiere sesión y CSRF. Las comillas ambiguas o una cabecera distinta devuelven 400. Cada registro lógico recibe row desde 2, fields, error y duplicate. Una coincidencia de fecha, cuenta, importe y descripción entre filas válidas o con un movimiento vigente se marca para revisión. Cancelar descarta la vista local.
+2. POST /exchange/import requiere CSRF e Idempotency-Key. Enviar el mismo csv, la fingerprint de la vista previa y selected con los números elegidos, por ejemplo [2]. Se validan de nuevo las referencias y advertencias. Si cambian, 409 exige revisar de nuevo. Una fila inválida seleccionada o un saldo incompatible devuelve 422 y revierte el lote. El éxito devuelve imported. Repetir exactamente la petición con la misma clave conserva el resultado.
+3. GET /exchange/export devuelve una fila por movimiento vigente del titular con las mismas ocho columnas. Se usan los nombres actuales y se excluyen etiquetas y anulaciones. Los campos de texto con apariencia de fórmula llevan un apóstrofo protector que se conserva al reimportar. La descarga puede superar el límite de importación. Revisar los nombres ambiguos o archivados antes de reutilizarla.
+
 ## Recurrentes
 
 GET /recurring lista recordatorios por próxima fecha y deja las pausas al final. POST /recurring devuelve el identificador de la serie con 201. Requiere accountId, categoryId, kind (INCOME o EXPENSE), description, amount positivo en texto, currency COP, firstDate y frequency (WEEKLY, EVERY_15_DAYS, MONTHLY o YEARLY). La cuenta y categoría deben ser propias, activas y compatibles.

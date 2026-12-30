@@ -60,6 +60,11 @@ public class MovementUseCases {
                 Movement.record(account, kind, details, clock.instant()), null);
     }
 
+    // The exchange service holds the owner lock and stores a single receipt for the entire selection.
+    Mono<Movement> importEntry(UUID owner, Movement entry) {
+        return persist(new Intent(owner, MovementGateway.IMPORT, UUID.randomUUID()), entry, null);
+    }
+
     public Mono<Movement> transfer(UUID owner, UUID key, UUID source, Movement.Details details) {
         return write(new Intent(owner, "POST /transfers", key),
                 saved -> saved.accountId().equals(source) && saved.details().equals(details),

@@ -70,7 +70,11 @@ public class PostgresMovements implements MovementGateway {
                     VALUES (:owner,:id,:account,:kind,:created,:destination,:origin)
                     """).bind("owner", owner).bind("id", movement.id()).bind("account", movement.accountId())
                     .bind("kind", movement.kind().name()).bind("created", movement.createdAt())
-                    .bind("origin", CONFIRM.equals(intent.operation()) ? "RECURRING" : "MANUAL");
+                    .bind("origin", switch (intent.operation()) {
+                        case CONFIRM -> "RECURRING";
+                        case IMPORT -> "CSV";
+                        default -> "MANUAL";
+                    });
             return optional(insert, "destination", movement.details().destinationId(), UUID.class).then();
         }
         return db.sql("""

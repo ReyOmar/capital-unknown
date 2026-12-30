@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: Capital Unknown · MVP
-  version: 0.1.0-rc.1
-  description: Sesión, perfil, cuentas, catálogo, movimientos, panel, informes, presupuestos, metas y recurrentes disponibles al Día 21. Importes decimales en texto. Cada titular se determina en el servidor.
+  title: Capital Unknown
+  version: 0.2.0-rc.1
+  description: Sesión, perfil, cuentas, catálogo, movimientos, panel, informes, presupuestos, metas, recurrentes e intercambio CSV disponibles al Día 22. Importes decimales en texto. Cada titular se determina en el servidor.
 servers:
 - url: /api/v1
 security:
@@ -1061,6 +1061,96 @@ paths:
           $ref: '#/components/responses/Error422'
         '503':
           $ref: '#/components/responses/Error503'
+  /exchange/template:
+    get:
+      operationId: downloadCsvTemplate
+      summary: Descargar una plantilla vacía de movimientos
+      responses:
+        '200':
+          description: CSV UTF-8 con cabecera y separador de punto y coma
+          content:
+            text/csv:
+              schema: {type: string}
+        '401':
+          $ref: '#/components/responses/Error401'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /exchange/export:
+    get:
+      operationId: exportMovements
+      summary: Descargar movimientos propios vigentes con protección frente a fórmulas
+      responses:
+        '200':
+          description: CSV UTF-8 con cabecera y separador de punto y coma
+          content:
+            text/csv:
+              schema: {type: string}
+        '401':
+          $ref: '#/components/responses/Error401'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /exchange/preview:
+    post:
+      operationId: previewCsv
+      summary: Validar filas y señalar posibles duplicados
+      security:
+      - Session: []
+        Csrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CsvInput'
+      responses:
+        '200':
+          description: Revisión sin cambios de saldo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsvPreview'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '503':
+          $ref: '#/components/responses/Error503'
+  /exchange/import:
+    post:
+      operationId: importCsv
+      summary: Confirmar las filas elegidas de una revisión vigente
+      security:
+      - Session: []
+        Csrf: []
+      parameters:
+      - $ref: '#/components/parameters/Intent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CsvConfirmation'
+      responses:
+        '200':
+          description: Selección registrada en una transacción
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsvResult'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '503':
+          $ref: '#/components/responses/Error503'
 components:
   securitySchemes:
     Session:
@@ -1081,6 +1171,59 @@ components:
         format: uuid
       description: Clave única por intención del titular. Repetirla solo con los mismos datos y versión.
   schemas:
+    CsvText:
+      type: string
+      description: Plantilla con cabecera y entre 1 y 100 movimientos. Hasta 32768 bytes en UTF-8.
+      maxLength: 32768
+      minLength: 1
+    CsvInput:
+      type: object
+      additionalProperties: false
+      required: [csv]
+      properties:
+        csv:
+          $ref: '#/components/schemas/CsvText'
+    CsvFingerprint:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    CsvPreview:
+      type: object
+      required: [fingerprint, rows]
+      properties:
+        fingerprint:
+          $ref: '#/components/schemas/CsvFingerprint'
+        rows:
+          type: array
+          items:
+            type: object
+            required: [row, fields, duplicate]
+            properties:
+              row: {type: integer, minimum: 2, maximum: 101}
+              fields:
+                type: array
+                items: {type: string}
+              error: {type: [string, 'null']}
+              duplicate: {type: boolean}
+    CsvConfirmation:
+      type: object
+      additionalProperties: false
+      required: [csv, fingerprint, selected]
+      properties:
+        csv:
+          $ref: '#/components/schemas/CsvText'
+        fingerprint:
+          $ref: '#/components/schemas/CsvFingerprint'
+        selected:
+          type: array
+          uniqueItems: true
+          minItems: 1
+          maxItems: 100
+          items: {type: integer, minimum: 2, maximum: 101}
+    CsvResult:
+      type: object
+      required: [imported]
+      properties:
+        imported: {type: integer, minimum: 1, maximum: 100}
     NewSeries:
       type: object
       additionalProperties: false

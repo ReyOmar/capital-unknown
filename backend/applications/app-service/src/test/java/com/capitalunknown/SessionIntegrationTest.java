@@ -61,7 +61,8 @@ class SessionIntegrationTest {
 
     @BeforeEach
     void setup(@Autowired ApplicationContext context) {
-        http = WebTestClient.bindToApplicationContext(context).configureClient().baseUrl("https://localhost").build();
+        http = WebTestClient.bindToApplicationContext(context).configureClient()
+                .baseUrl("https://localhost").responseTimeout(java.time.Duration.ofSeconds(25)).build();
     }
 
     record Session(String cookie, String token, String email) {}
@@ -526,6 +527,80 @@ class SessionIntegrationTest {
 
     private WebTestClient.BodyContentSpec reminders(Session user) {
         return http.get().uri(API + "/recurring").cookie(COOKIE, user.cookie()).exchange().expectStatus().isOk().expectBody();
+    }
+
+    private static final String CSV = API + "/exchange";
+    private static final String HEADER = "fecha;tipo;cuenta;categoria;destino;importe_cop;descripcion;notas\n";
+
+    record CsvLine(int row, List<String> fields, String error, boolean duplicate) {}
+    record Preview(String fingerprint, List<CsvLine> rows) {}
+
+    private WebTestClient.ResponseSpec exchange(Session user, String action, UUID key, Object body) {
+        return http.post().uri(CSV + action).cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header(KEY, key.toString()).bodyValue(body).exchange();
+    }
+
+    private Preview preview(Session user, String text) {
+        return exchange(user, "/preview", UUID.randomUUID(), Map.of("csv", text))
+                .expectStatus().isOk().expectBody(Preview.class).returnResult().getResponseBody();
+    }
+
+    private String download(Session user, String action) {
+        return http.get().uri(CSV + action).cookie(COOKIE, user.cookie()).exchange().expectStatus().isOk()
+                .expectHeader().valueEquals("Cache-Control", "no-store").expectBody(String.class).returnResult().getResponseBody();
+    }
+
+    @Test
+    void csvPreviewDoesNotPostAndConcurrentRetriesOnlyPostChosenRows() throws Exception {
+        var user = login();
+        var other = login();
+        var cash = account(user, "CASH", "100");
+        var row = "2025-01-12;gasto;Test;" + category(user, "EXPENSE") + ";;10,05;=Prueba;@nota\n";
+        var csv = HEADER + row + row + row.replace("10,05", "-1");
+        var result = preview(user, csv);
+        assertEquals(3, result.rows().size());
+        assertTrue(result.rows().getFirst().duplicate() && result.rows().get(1).duplicate());
+        assertEquals("INVALID_AMOUNT", result.rows().getLast().error());
+        assertEquals("INVALID_ACCOUNT", preview(other, csv).rows().getFirst().error());
+        balance(user, cash, "100.00");
+        var key = UUID.randomUUID();
+        var invalid = Map.of("csv", csv, "fingerprint", result.fingerprint(), "selected", List.of(2, 4));
+        exchange(user, "/import", key, invalid).expectStatus().isEqualTo(422);
+        balance(user, cash, "100.00");
+        var selected = Map.of("csv", csv, "fingerprint", result.fingerprint(), "selected", List.of(3));
+        var requests = List.of(key, key).stream().map(k -> CompletableFuture.supplyAsync(() ->
+                exchange(user, "/import", k, selected).expectStatus().isOk().expectBody()
+                        .jsonPath("$.imported").isEqualTo(1).returnResult().getStatus().value())).toList();
+        assertEquals(List.of(200, 200), requests.stream().map(CompletableFuture::join).toList());
+        balance(user, cash, "89.95");
+        exchange(user, "/import", key, invalid).expectStatus().isEqualTo(409);
+        assertTrue(preview(user, HEADER + row).rows().getFirst().duplicate());
+        var output = download(user, "/export");
+        assertTrue(output.contains("\"'=Prueba\";\"'@nota\""));
+        assertEquals(2L, output.lines().count());
+        assertEquals(download(other, "/template"), download(other, "/export"));
+        query(user, "").expectBody().jsonPath("$.total").isEqualTo(1);
+    }
+
+    @Test
+    void csvRejectsStaleWarningsAndRollsBackCombinedCardOverpayment() throws Exception {
+        var user = login();
+        var cash = account(user, "CASH", "100");
+        var card = account(user, "CREDIT_CARD", "50");
+        var payment = "2025-01-12;transferencia;" + cash + ";;" + card + ";30;Pago;\n";
+        var csv = HEADER + payment + payment.replace("Pago", "Otro");
+        var view = preview(user, csv);
+        var body = Map.of("csv", csv, "fingerprint", view.fingerprint(), "selected", List.of(2, 3));
+        exchange(user, "/import", UUID.randomUUID(), body).expectStatus().isEqualTo(422);
+        balance(user, cash, "100.00");
+        balance(user, card, "-50.00");
+        query(user, "").expectBody().jsonPath("$.total").isEqualTo(0);
+        var one = Map.of("csv", csv, "fingerprint", view.fingerprint(), "selected", List.of(2));
+        exchange(user, "/import", UUID.randomUUID(), one).expectStatus().isOk();
+        exchange(user, "/import", UUID.randomUUID(), one).expectStatus().isEqualTo(409);
+        balance(user, cash, "70.00");
+        balance(user, card, "-20.00");
+        assertTrue(download(user, "/export").contains("transferencia"));
     }
 
     record SavedId(UUID id) {}
