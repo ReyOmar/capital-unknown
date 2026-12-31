@@ -59,6 +59,14 @@ describe('Budgets', () => {
     expect(req.request.headers.get('X-CSRF-TOKEN')).toBe('sample');
     return req;
   }
+  it('returns focus to an invalid month before querying', () => {
+    const { vm, el } = render();
+    vm.filter = '';
+    vm.load();
+    expect(document.activeElement).toBe(el.querySelector('[name=month]'));
+    expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true');
+    expect(el.querySelector('#month-error')?.textContent).toContain('Elige un mes');
+  });
   it('only offers active unassigned targets and rejects zero before sending', () => {
     const { vm } = render([row]);
     expect(vm.options().map((t) => t.id)).toEqual(['food']);
@@ -68,6 +76,8 @@ describe('Budgets', () => {
     vm.limit = '0,00';
     vm.save();
     expect(vm.invalid()).toBe('limit');
+    expect(document.activeElement?.getAttribute('aria-describedby')).toBe('budget-error');
+    expect(document.querySelectorAll('[aria-describedby="budget-error"]')).toHaveLength(1);
     expect(document.activeElement?.getAttribute('name')).toBe('limit');
   });
   it('retains exact decimal values and retry keys', () => {

@@ -1,5 +1,14 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal, computed } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  computed,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -57,6 +66,10 @@ export class Reports {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly invalid = signal('');
+  readonly invalidField = signal<'from' | 'to' | null>(null);
+  private readonly view = inject(ChangeDetectorRef);
+  private readonly fromInput = viewChild.required<ElementRef<HTMLInputElement>>('fromInput');
+  private readonly toInput = viewChild.required<ElementRef<HTMLInputElement>>('toInput');
   private readonly appearance = inject(Appearance);
   readonly privacy = this.appearance.privacy;
   readonly cop = this.appearance.money;
@@ -102,21 +115,30 @@ export class Reports {
     this.from = this.shift(1 - months);
     this.load();
   }
+  private issue(field: 'from' | 'to', message: string) {
+    this.invalidField.set(field);
+    this.invalid.set(message);
+    this.view.detectChanges();
+    const input = field === 'from' ? this.fromInput() : this.toInput();
+    input.nativeElement.focus();
+  }
   load() {
     if (this.busy()) return;
     this.error.set('');
     this.invalid.set('');
+    this.invalidField.set(null);
     const { from, to } = this;
     const valid = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
-    if (!valid.test(from) || !valid.test(to) || from > to || to > this.today) {
-      this.invalid.set('Elige meses válidos en orden, hasta el mes actual.');
-      return;
-    }
+    if (!valid.test(from) || from > this.today)
+      return this.issue('from', 'Elige un mes inicial válido hasta el mes actual.');
+    if (!valid.test(to) || to > this.today)
+      return this.issue('to', 'Elige un mes final válido hasta el mes actual.');
+    if (from > to)
+      return this.issue('from', 'El mes inicial debe ser anterior o igual al mes final.');
     const start = new Date(from + '-01T00:00:00Z');
     start.setUTCFullYear(start.getUTCFullYear() + 1);
     if (to >= start.toISOString().slice(0, 7)) {
-      this.invalid.set('Selecciona un máximo de 12 meses.');
-      return;
+      return this.issue('to', 'Selecciona un máximo de 12 meses.');
     }
     this.busy.set(true);
     this.http

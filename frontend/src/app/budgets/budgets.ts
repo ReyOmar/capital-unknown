@@ -28,6 +28,7 @@ export class Budgets {
   private readonly session = inject(Session);
   private readonly router = inject(Router);
   private readonly destroy = inject(DestroyRef);
+  private readonly monthInput = viewChild.required<ElementRef<HTMLInputElement>>('monthInput');
   private readonly amount = viewChild<ElementRef<HTMLInputElement>>('amount');
   private readonly target = viewChild<ElementRef<HTMLSelectElement>>('target');
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
@@ -96,7 +97,11 @@ export class Budgets {
     if (this.busy() || this.loading()) return;
     this.monthError =
       !/^\d{4}-(0[1-9]|1[0-2])$/.test(this.filter) || this.filter.startsWith('0000');
-    if (this.monthError) return;
+    if (this.monthError) {
+      this.view.detectChanges();
+      this.monthInput().nativeElement.focus();
+      return;
+    }
     this.month = this.filter;
     this.reset();
     this.message.set('');
@@ -152,6 +157,7 @@ export class Budgets {
     if (!this.targetId) {
       this.invalid.set('target');
       this.error.set('Elige una categoría de gasto o una etiqueta.');
+      this.view.detectChanges();
       this.target()?.nativeElement.focus();
       return;
     }
@@ -161,12 +167,14 @@ export class Budgets {
       this.error.set(
         'Escribe un límite mayor que cero, sin separadores de miles y con hasta dos decimales.',
       );
+      this.view.detectChanges();
       this.amount()?.nativeElement.focus();
       return;
     }
     if (!Number.isInteger(this.threshold) || this.threshold < 1 || this.threshold > 100) {
       this.invalid.set('threshold');
       this.error.set('Usa un porcentaje entero entre 1 y 100.');
+      this.view.detectChanges();
       this.alertInput()?.nativeElement.focus();
       return;
     }

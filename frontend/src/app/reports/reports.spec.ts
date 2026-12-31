@@ -60,6 +60,20 @@ describe('Reports', () => {
     expect(el.querySelector<HTMLElement>('.spend i')?.style.width).toBe('50%');
     expect(el.querySelector<HTMLElement>('.breakdowns i')?.style.width).toBe('100%');
   });
+  it('focuses and describes just the missing month', () => {
+    const { request, vm, f, el } = render();
+    request.flush(response);
+    f.detectChanges();
+    for (const field of ['from', 'to'] as const) {
+      vm[field] = '';
+      vm.load();
+      expect(document.activeElement).toBe(el.querySelector('[name=' + field + ']'));
+      expect(document.activeElement?.getAttribute('aria-describedby')).toBe('period-error');
+      expect(el.querySelectorAll('[aria-invalid="true"]')).toHaveLength(1);
+      expect(el.querySelectorAll('[aria-describedby="period-error"]')).toHaveLength(1);
+      vm[field] = vm.today;
+    }
+  });
   it('rejects long or reversed periods and retries a failed query', () => {
     const { request, vm, f, http, el } = render();
     request.flush(null, { status: 503, statusText: 'Unavailable' });

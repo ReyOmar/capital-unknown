@@ -6,6 +6,7 @@
   <div class="controls">
     <label
       >Desde<input
+        #fromInput
         name="from"
         type="month"
         required
@@ -13,11 +14,12 @@
         [max]="today"
         [(ngModel)]="from"
         [disabled]="busy()"
-        [attr.aria-invalid]="!!invalid()"
-        aria-describedby="period-error"
+        [attr.aria-invalid]="invalidField() === 'from'"
+        [attr.aria-describedby]="invalidField() === 'from' ? 'period-error' : null"
     /></label>
     <label
       >Hasta<input
+        #toInput
         name="to"
         type="month"
         required
@@ -25,8 +27,8 @@
         [max]="today"
         [(ngModel)]="to"
         [disabled]="busy()"
-        [attr.aria-invalid]="!!invalid()"
-        aria-describedby="period-error"
+        [attr.aria-invalid]="invalidField() === 'to'"
+        [attr.aria-describedby]="invalidField() === 'to' ? 'period-error' : null"
     /></label>
     <button class="primary" [disabled]="busy()">Aplicar periodo</button>
   </div>

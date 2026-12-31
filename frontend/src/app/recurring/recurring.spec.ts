@@ -100,6 +100,34 @@ describe('Recurring', () => {
     expect(el.textContent).toContain('Reanudar');
     expect(el.querySelector('article .primary')).toBeNull();
   });
+  it('describes only the current invalid field and moves focus with the error', () => {
+    const { vm, el } = render();
+    vm.open();
+    for (const field of ['description', 'amount', 'account', 'category', 'first']) {
+      vm.save();
+      const input = el.querySelector('#' + field);
+      expect(document.activeElement).toBe(input);
+      expect(input?.getAttribute('aria-invalid')).toBe('true');
+      expect(input?.getAttribute('aria-describedby')).toBe(field + '-error');
+      expect(el.querySelector('#' + field + '-error')?.textContent).toBe(vm.error());
+      expect(el.querySelectorAll('dialog [aria-describedby]')).toHaveLength(1);
+      expect(el.querySelectorAll('dialog [role="alert"]')).toHaveLength(1);
+      if (field === 'description') vm.description = 'Agua';
+      if (field === 'amount') vm.amount = '1';
+      if (field === 'account') vm.accountId = 'cash';
+      if (field === 'category') vm.categoryId = 'cat';
+    }
+  });
+  it('clears validation feedback when the native dialog closes', () => {
+    const { vm, el, f } = render();
+    vm.open();
+    vm.save();
+    vm.close();
+    el.querySelector('dialog')!.dispatchEvent(new Event('close'));
+    f.detectChanges();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(vm.invalid()).toBe('');
+  });
   it('focuses missing inputs and creates without posting or losing cents', () => {
     const { vm } = render();
     vm.open();

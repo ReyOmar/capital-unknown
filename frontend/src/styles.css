@@ -120,6 +120,11 @@ label {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 button:disabled {
   opacity: 0.55;
   cursor: default;

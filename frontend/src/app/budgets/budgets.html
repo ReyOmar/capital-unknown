@@ -5,6 +5,7 @@
 <form class="period" (ngSubmit)="load()" novalidate>
   <label
     >Mes del presupuesto<input
+      #monthInput
       type="month"
       name="month"
       required
@@ -51,7 +52,7 @@
                 [(ngModel)]="targetId"
                 [disabled]="!!selected || busy() || conflict()"
                 [attr.aria-invalid]="invalid() === 'target'"
-                aria-describedby="budget-error"
+                [attr.aria-describedby]="invalid() === 'target' ? 'budget-error' : null"
               >
                 <option value="">Selecciona una opción</option>
                 @for (group of groups; track group.kind) {
@@ -76,7 +77,7 @@
                 required
                 [disabled]="busy() || conflict()"
                 [attr.aria-invalid]="invalid() === 'limit'"
-                aria-describedby="budget-error"
+                [attr.aria-describedby]="invalid() === 'limit' ? 'budget-error' : null"
             /></label>
             <label
               >Alerta de consumo (%)<input
@@ -90,7 +91,7 @@
                 [(ngModel)]="threshold"
                 [disabled]="busy() || conflict()"
                 [attr.aria-invalid]="invalid() === 'threshold'"
-                aria-describedby="budget-error"
+                [attr.aria-describedby]="invalid() === 'threshold' ? 'budget-error' : null"
             /></label>
             <p role="alert" id="budget-error">{{ error() }}</p>
             <div class="actions">

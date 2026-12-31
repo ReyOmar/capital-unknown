@@ -75,7 +75,7 @@
     }
   </div>
 }
-<dialog #editor aria-labelledby="dialog-title" (cancel)="!busy()">
+<dialog #editor aria-labelledby="dialog-title" (cancel)="!busy()" (close)="clearIssue()">
   @if (!privacy()) {
     <form (ngSubmit)="save()" novalidate>
       <h2 id="dialog-title">{{ selected ? 'Revisar movimiento' : 'Crear recordatorio' }}</h2>
@@ -99,7 +99,11 @@
               maxlength="150"
               [(ngModel)]="description"
               [attr.aria-invalid]="invalid() === 'description'"
+              [attr.aria-describedby]="invalid() === 'description' ? 'description-error' : null"
           /></label>
+          @if (invalid() === 'description') {
+            <p id="description-error" role="alert">{{ error() }}</p>
+          }
           <label
             >Tipo<select
               name="kind"
@@ -118,7 +122,11 @@
               inputmode="decimal"
               [(ngModel)]="amount"
               [attr.aria-invalid]="invalid() === 'amount'"
+              [attr.aria-describedby]="invalid() === 'amount' ? 'amount-error' : null"
           /></label>
+          @if (invalid() === 'amount') {
+            <p id="amount-error" role="alert">{{ error() }}</p>
+          }
           <label
             >Cuenta<select
               required
@@ -126,6 +134,7 @@
               id="account"
               [(ngModel)]="accountId"
               [attr.aria-invalid]="invalid() === 'account'"
+              [attr.aria-describedby]="invalid() === 'account' ? 'account-error' : null"
             >
               <option value="">Elige una cuenta</option>
               @for (a of data()?.accounts; track a.id) {
@@ -135,6 +144,9 @@
               }
             </select></label
           >
+          @if (invalid() === 'account') {
+            <p id="account-error" role="alert">{{ error() }}</p>
+          }
           <label
             >Categoría<select
               required
@@ -142,6 +154,7 @@
               id="category"
               [(ngModel)]="categoryId"
               [attr.aria-invalid]="invalid() === 'category'"
+              [attr.aria-describedby]="invalid() === 'category' ? 'category-error' : null"
             >
               <option value="">Elige una categoría</option>
               @for (c of data()?.categories; track c.id) {
@@ -151,6 +164,9 @@
               }
             </select></label
           >
+          @if (invalid() === 'category') {
+            <p id="category-error" role="alert">{{ error() }}</p>
+          }
           <label
             >Frecuencia<select name="frequency" [(ngModel)]="frequency">
               @for (option of options; track option[0]) {
@@ -167,10 +183,14 @@
               max="9999-12-31"
               [(ngModel)]="firstDate"
               [attr.aria-invalid]="invalid() === 'first'"
+              [attr.aria-describedby]="invalid() === 'first' ? 'first-error' : null"
           /></label>
+          @if (invalid() === 'first') {
+            <p id="first-error" role="alert">{{ error() }}</p>
+          }
           <p>Si el día elegido no existe en un mes, usaremos el último día de ese mes.</p>
         }
-        @if (error()) {
+        @if (error() && !invalid()) {
           <p role="alert">{{ error() }}</p>
         }
         <div class="actions">

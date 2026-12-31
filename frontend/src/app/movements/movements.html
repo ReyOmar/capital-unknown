@@ -60,7 +60,7 @@
           name="from"
           [(ngModel)]="filters.from"
           [attr.aria-invalid]="filterIssue()?.[0] === 'from'"
-          aria-describedby="filter-error"
+          [attr.aria-describedby]="filterIssue()?.[0] === 'from' ? 'filter-error' : null"
       /></label>
       <label
         >Hasta<input
@@ -69,7 +69,7 @@
           name="to"
           [(ngModel)]="filters.to"
           [attr.aria-invalid]="filterIssue()?.[0] === 'to'"
-          aria-describedby="filter-error"
+          [attr.aria-describedby]="filterIssue()?.[0] === 'to' ? 'filter-error' : null"
       /></label>
       @if (!privacy()) {
         <label
@@ -80,7 +80,7 @@
             name="minAmount"
             [(ngModel)]="filters.minAmount"
             [attr.aria-invalid]="filterIssue()?.[0] === 'minAmount'"
-            aria-describedby="filter-error"
+            [attr.aria-describedby]="filterIssue()?.[0] === 'minAmount' ? 'filter-error' : null"
         /></label>
         <label
           >Máximo (COP)<input
@@ -90,7 +90,7 @@
             name="maxAmount"
             [(ngModel)]="filters.maxAmount"
             [attr.aria-invalid]="filterIssue()?.[0] === 'maxAmount'"
-            aria-describedby="filter-error"
+            [attr.aria-describedby]="filterIssue()?.[0] === 'maxAmount' ? 'filter-error' : null"
         /></label>
       }
       <label

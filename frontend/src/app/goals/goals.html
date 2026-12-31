@@ -112,7 +112,7 @@
               maxlength="100"
               required
               [attr.aria-invalid]="invalid() === 'goal-name'"
-              aria-describedby="goal-error"
+              [attr.aria-describedby]="invalid() === 'goal-name' ? 'goal-error' : null"
           /></label>
         }
         <label
@@ -125,7 +125,7 @@
             required
             placeholder="Ej. 100000,00"
             [attr.aria-invalid]="invalid() === 'goal-amount'"
-            aria-describedby="goal-error"
+            [attr.aria-describedby]="invalid() === 'goal-amount' ? 'goal-error' : null"
         /></label>
         @if (!selected) {
           <label

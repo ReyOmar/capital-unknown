@@ -1,4 +1,9 @@
-<a class="skip" href="#contenido">Saltar al contenido principal</a>
+<a
+  class="skip"
+  href="#contenido"
+  (click)="$event.preventDefault(); content.focus(); content.scrollIntoView()"
+  >Saltar al contenido principal</a
+>
 @if (session.profile()) {
   <aside><cu-navigation /></aside>
 }
@@ -63,5 +68,5 @@
       <p role="alert">{{ session.error() }}</p>
     }
   }
-  <main id="contenido" tabindex="-1"><router-outlet /></main>
+  <main #content id="contenido" tabindex="-1"><router-outlet /></main>
 </div>

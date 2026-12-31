@@ -89,6 +89,20 @@ describe('Application shell', () => {
     expect(el.querySelector(link.hash)?.tagName).toBe('MAIN');
   });
 
+  it('skips the navigation without leaving the current route or its query', async () => {
+    const { router, el } = await render('/informes?origen=perfil');
+    const main = el.querySelector('main')!;
+    main.scrollIntoView = vi.fn();
+    const link = el.querySelector<HTMLAnchorElement>('.skip')!;
+    link.focus();
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(main);
+    expect(main.scrollIntoView).toHaveBeenCalledOnce();
+    expect(router.url).toBe('/informes?origen=perfil');
+  });
+
   it('uses the profile instead of sharing the browser theme and applies accessibility settings', async () => {
     const appearance = TestBed.inject(Appearance);
     appearance.restore('owner', { ...appearance.settings(), theme: 'DARK' });

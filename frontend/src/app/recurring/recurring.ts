@@ -121,10 +121,13 @@ export class Recurring {
     this.frequency = 'MONTHLY';
     this.description = this.amount = this.accountId = this.categoryId = this.firstDate = '';
     this.message.set('');
-    this.error.set('');
-    this.invalid.set('');
+    this.clearIssue();
     this.view.detectChanges();
     this.dialog().nativeElement.showModal();
+  }
+  clearIssue() {
+    this.error.set('');
+    this.invalid.set('');
   }
   close() {
     if (!this.busy()) this.dialog().nativeElement.close();
@@ -183,8 +186,7 @@ export class Recurring {
     const key = this.intent.key;
     this.busy.set(true);
     this.message.set('');
-    this.error.set('');
-    this.invalid.set('');
+    this.clearIssue();
     this.http
       .get<{ token: string }>('/api/v1/auth/csrf')
       .pipe(
