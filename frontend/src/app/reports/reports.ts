@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Session } from '../session';
-import { cop } from '../accounts/account-api';
+import { Appearance } from '../theme';
 
 interface Totals {
   income: string;
@@ -57,7 +57,9 @@ export class Reports {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly invalid = signal('');
-  readonly cop = cop;
+  private readonly appearance = inject(Appearance);
+  readonly privacy = this.appearance.privacy;
+  readonly cop = this.appearance.money;
   readonly metrics = [
     { key: 'income', name: 'Ingresos' },
     { key: 'expenses', name: 'Gastos' },

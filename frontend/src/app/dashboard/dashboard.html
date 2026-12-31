@@ -38,14 +38,16 @@
           <dt>Tasa de ahorro</dt>
           <dd>
             {{
-              data.savingsRate === undefined
-                ? 'Sin ingresos'
-                : data.savingsRate.replace('.', ',') + ' %'
+              privacy()
+                ? 'Porcentaje oculto'
+                : data.savingsRate === undefined
+                  ? 'Sin ingresos'
+                  : data.savingsRate.replace('.', ',') + ' %'
             }}
           </dd>
         </div>
       </dl>
-      @if (data.income === '0.00' && data.expenses === '0.00') {
+      @if (!privacy() && data.income === '0.00' && data.expenses === '0.00') {
         <p class="hint">Este mes aún no hay ingresos ni gastos.</p>
       }
     </section>
@@ -60,7 +62,9 @@
             @for (m of data.recent; track m.id) {
               <li>
                 <div>
-                  <strong>{{ m.description }}</strong>
+                  @if (!privacy()) {
+                    <strong>{{ m.description }}</strong>
+                  }
                   <p>
                     {{ date(m.effectiveDate) }} · {{ m.source }}
                     @if (m.destination) {
@@ -70,7 +74,8 @@
                 </div>
                 <div class="amount">
                   <strong [class.gain]="m.kind === 'INCOME'"
-                    >{{ m.kind === 'EXPENSE' ? '−' : m.kind === 'INCOME' ? '+' : ''
+                    >{{
+                      privacy() ? '' : m.kind === 'EXPENSE' ? '−' : m.kind === 'INCOME' ? '+' : ''
                     }}{{ cop(m.amount) }}</strong
                   >
                   <p>{{ labels[m.kind] }}</p>
@@ -80,9 +85,11 @@
           </ul>
         } @else {
           <p class="hint">Aún no hay movimientos vigentes.</p>
-          <a class="primary" routerLink="/movimientos" [queryParams]="{ registro: 1 }"
-            >Registrar movimiento</a
-          >
+          @if (!privacy()) {
+            <a class="primary" routerLink="/movimientos" [queryParams]="{ registro: 1 }"
+              >Registrar movimiento</a
+            >
+          }
         }
       </section>
       <section aria-labelledby="positions">
@@ -104,7 +111,7 @@
               </div>
               <div class="amount">
                 <strong>{{ cop(a.balance) }}</strong>
-                @if (a.kind === 'CREDIT_CARD') {
+                @if (!privacy() && a.kind === 'CREDIT_CARD') {
                   <p>
                     {{
                       a.balance.startsWith('-')
@@ -114,7 +121,7 @@
                           : 'Saldo a favor'
                     }}
                   </p>
-                } @else if (a.balance.startsWith('-')) {
+                } @else if (!privacy() && a.balance.startsWith('-')) {
                   <p>Saldo negativo</p>
                 }
               </div>

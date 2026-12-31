@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Appearance } from '../theme';
 import { Reports, width } from './reports';
 
 const empty = { income: '0.00', expenses: '0.00', balance: '0.00' };
@@ -33,6 +34,17 @@ describe('Reports', () => {
     const request = http.expectOne((r) => r.url === '/api/v1/reports');
     return { f, vm: f.componentInstance, http, request, el: f.nativeElement as HTMLElement };
   }
+  it('omits bar widths, shares and table amounts when privacy is on', () => {
+    const { request, f, el } = render();
+    request.flush(response);
+    f.detectChanges();
+    const appearance = TestBed.inject(Appearance);
+    appearance.restore('a', { ...appearance.settings(), privacy: true });
+    f.detectChanges();
+    expect(el.querySelector('.track')).toBeNull();
+    expect(el.innerHTML).not.toMatch(/\$|100[.,]00|200[.,]00/);
+    expect(el.querySelector('table')?.textContent).toContain('Importe oculto');
+  });
   it('shows matching bars and table values with overlapping tags', () => {
     const { request, f, el } = render();
     request.flush(response);

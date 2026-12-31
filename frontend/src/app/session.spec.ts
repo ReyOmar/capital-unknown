@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { routes } from './app.routes';
+import { Appearance } from './theme';
 import { Session } from './session';
 import { vi } from 'vitest';
 
@@ -27,7 +28,7 @@ describe('Session', () => {
     await navigation;
     expect(router.url).toBe('/acceso');
   });
-  it('requests fresh CSRF tokens and clears the profile on logout', () => {
+  it('requests fresh CSRF tokens and clears the profile on logout', async () => {
     const session = TestBed.inject(Session);
     const http = TestBed.inject(HttpTestingController);
     vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -36,7 +37,12 @@ describe('Session', () => {
     const login = http.expectOne('/api/v1/auth/login');
     expect(login.request.headers.get('X-CSRF-TOKEN')).toBe('one');
     login.flush(null);
-    http.expectOne('/api/v1/users/me').flush({ name: 'Demo' });
+    http.expectOne('/api/v1/users/me').flush({
+      id: 'owner',
+      name: 'Demo',
+      preferences: { ...TestBed.inject(Appearance).settings(), privacy: true },
+    });
+    expect(TestBed.inject(Appearance).privacy()).toBe(true);
     expect(session.profile()?.name).toBe('Demo');
     session.logout();
     http.expectOne('/api/v1/auth/csrf').flush({ token: 'two' });
@@ -44,5 +50,8 @@ describe('Session', () => {
     expect(logout.request.headers.get('X-CSRF-TOKEN')).toBe('two');
     logout.flush(null);
     expect(session.profile()).toBeNull();
+    expect(TestBed.inject(Appearance).privacy()).toBe(true);
+    await Promise.resolve();
+    expect(TestBed.inject(Appearance).privacy()).toBe(false);
   });
 });

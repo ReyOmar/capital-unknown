@@ -1,0 +1,97 @@
+<div class="profile">
+  @if (session.profile(); as p) {
+    <div>
+      <h2>Mi perfil</h2>
+      <p>{{ p.name }} · {{ p.email }}</p>
+    </div>
+    <p>{{ p.currency }} · {{ p.timeZone }}</p>
+  }
+</div>
+<section class="card" aria-labelledby="preferences-heading">
+  <div class="intro">
+    <div>
+      <h2 id="preferences-heading">Accesibilidad y apariencia</h2>
+      <p>Los cambios se guardan automáticamente en tu perfil.</p>
+    </div>
+    <p role="status">
+      {{ appearance.saving() ? 'Guardando…' : appearance.saved() ? 'Preferencias guardadas' : '' }}
+    </p>
+  </div>
+  <fieldset [disabled]="appearance.conflict()">
+    <legend>Tema</legend>
+    <div class="options">
+      @for (option of themes; track option[0]) {
+        <label
+          ><input
+            type="radio"
+            name="theme"
+            [checked]="values().theme === option[0]"
+            (change)="appearance.update({ theme: option[0] })"
+          /><cu-icon [name]="option[2]" />{{ option[1] }}</label
+        >
+      }
+    </div>
+  </fieldset>
+  <fieldset [disabled]="appearance.conflict()">
+    <legend>Tamaño del texto</legend>
+    <div class="options">
+      @for (size of sizes; track size[0]) {
+        <label
+          ><input
+            type="radio"
+            name="size"
+            [checked]="values().textSize === size[0]"
+            (change)="appearance.update({ textSize: size[0] })"
+          />{{ size[1] }} <small>{{ size[2] }}</small></label
+        >
+      }
+    </div>
+  </fieldset>
+  <label class="setting">
+    <input
+      type="checkbox"
+      [disabled]="appearance.conflict()"
+      [checked]="values().contrast"
+      (change)="appearance.update({ contrast: !values().contrast })"
+      aria-label="Alto contraste"
+      aria-describedby="contrast-help"
+    />
+    <span
+      >Alto contraste<small id="contrast-help"
+        >Refuerza los bordes, el texto y el foco del teclado.</small
+      ></span
+    ></label
+  >
+  <label class="setting">
+    <input
+      type="checkbox"
+      [disabled]="appearance.conflict()"
+      [checked]="values().reducedMotion"
+      (change)="appearance.update({ reducedMotion: !values().reducedMotion })"
+      aria-label="Reducir movimiento"
+      aria-describedby="motion-help"
+    />
+    <span
+      >Reducir movimiento<small id="motion-help"
+        >Desactiva las animaciones y el desplazamiento suave. También se respeta el ajuste del
+        dispositivo.</small
+      ></span
+    ></label
+  >
+  <label class="setting">
+    <input
+      type="checkbox"
+      [disabled]="appearance.conflict()"
+      [checked]="values().privacy"
+      (change)="appearance.update({ privacy: !values().privacy })"
+      aria-label="Modo de privacidad"
+      aria-describedby="privacy-help"
+    />
+    <span
+      >Modo de privacidad<small id="privacy-help"
+        >Oculta importes, descripciones de movimientos y gráficos en pantalla y para lectores de
+        pantalla. Desactívalo para registrar importes o intercambiar archivos CSV.</small
+      ></span
+    ></label
+  >
+</section>

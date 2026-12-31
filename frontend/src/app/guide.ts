@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { DialogRef } from '@angular/cdk/dialog';
 import { Icon } from './icon';
+import { Appearance } from './theme';
 import { steps } from './sections';
 
 @Component({
@@ -15,7 +16,7 @@ import { steps } from './sections';
     <div aria-live="polite" aria-atomic="true">
       <p class="eyebrow">Paso {{ index() + 1 }} de {{ steps.length }}</p>
       <h3>{{ steps[index()].title }}</h3>
-      <p>{{ steps[index()].intro }} {{ steps[index()].example }}</p>
+      <p>{{ steps[index()].intro }} {{ privacy() ? '' : steps[index()].example }}</p>
     </div>
     <div class="flex flex-wrap justify-between gap-2 mt-6">
       <button class="secondary" [disabled]="index() === 0" (click)="index.set(index() - 1)">
@@ -32,6 +33,7 @@ import { steps } from './sections';
 })
 export class Guide {
   readonly ref = inject(DialogRef);
+  readonly privacy = inject(Appearance).privacy;
   readonly steps = steps;
   readonly index = signal(0);
 }

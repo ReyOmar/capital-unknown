@@ -3,17 +3,19 @@
     <h1>Metas</h1>
     <p>Reserva dinero para tus objetivos sin cambiar tu patrimonio.</p>
   </div>
-  <button
-    type="button"
-    class="primary"
-    (click)="open('CREATE')"
-    aria-haspopup="dialog"
-    [disabled]="loading() || failed()"
-  >
-    Crear meta
-  </button>
+  @if (!privacy()) {
+    <button
+      type="button"
+      class="primary"
+      (click)="open('CREATE')"
+      aria-haspopup="dialog"
+      [disabled]="loading() || failed()"
+    >
+      Crear meta
+    </button>
+  }
 </div>
-<p role="status">{{ message() }} {{ loading() ? 'Consultando metas…' : '' }}</p>
+<p role="status">{{ privacy() ? '' : message() }} {{ loading() ? 'Consultando metas…' : '' }}</p>
 @if (failed()) {
   <section class="card">
     <p role="alert">No pudimos actualizar las metas.</p>
@@ -41,109 +43,121 @@
   <div class="goals">
     @for (g of summary.items; track g.id) {
       <section class="card">
-        <p class="status">{{ states[g.status] }}</p>
+        @if (!privacy()) {
+          <p class="status">{{ states[g.status] }}</p>
+        }
         <h2>{{ g.name }}</h2>
-        @if (g.description) {
+        @if (!privacy() && g.description) {
           <p>{{ g.description }}</p>
         }
-        <p class="amount">{{ cop(g.reserved) }} de {{ cop(g.target) }}</p>
-        <div class="meter" aria-hidden="true">
-          <span [style.width.%]="g.status === 'REACHED' ? 100 : g.progress"></span>
-        </div>
-        <p>Progreso · {{ g.progress.replace('.', ',') }} %</p>
+        @if (!privacy()) {
+          <p class="amount">{{ cop(g.reserved) }} de {{ cop(g.target) }}</p>
+          <div class="meter" aria-hidden="true">
+            <span [style.width.%]="g.status === 'REACHED' ? 100 : g.progress"></span>
+          </div>
+          <p>Progreso · {{ g.progress.replace('.', ',') }} %</p>
+        } @else {
+          <p>Importes y progreso ocultos</p>
+        }
         @if (g.dueDate) {
           <p>Fecha objetivo · {{ date(g.dueDate) }}</p>
         }
-        @if (g.monthly) {
-          <p>Ahorro mensual estimado · {{ cop(g.monthly) }}</p>
+        @if (!privacy()) {
+          @if (g.monthly) {
+            <p>Ahorro mensual estimado · {{ cop(g.monthly) }}</p>
+          }
+          <div class="actions">
+            <button
+              class="primary"
+              aria-haspopup="dialog"
+              [disabled]="loading()"
+              (click)="open('CONTRIBUTE', g)"
+            >
+              Aportar<span class="sr-only"> a {{ g.name }}</span>
+            </button>
+            <button
+              class="secondary"
+              aria-haspopup="dialog"
+              [disabled]="loading() || g.reserved === '0.00'"
+              (click)="open('WITHDRAW', g)"
+            >
+              Retirar<span class="sr-only"> de {{ g.name }}</span>
+            </button>
+          </div>
         }
-        <div class="actions">
-          <button
-            class="primary"
-            aria-haspopup="dialog"
-            [disabled]="loading()"
-            (click)="open('CONTRIBUTE', g)"
-          >
-            Aportar<span class="sr-only"> a {{ g.name }}</span>
-          </button>
-          <button
-            class="secondary"
-            aria-haspopup="dialog"
-            [disabled]="loading() || g.reserved === '0.00'"
-            (click)="open('WITHDRAW', g)"
-          >
-            Retirar<span class="sr-only"> de {{ g.name }}</span>
-          </button>
-        </div>
       </section>
     }
   </div>
 }
-<dialog #editor aria-labelledby="goal-title" (cancel)="$event.preventDefault(); close()">
-  <h2 id="goal-title">{{ titles[mode] }}</h2>
-  <form novalidate (ngSubmit)="save()">
-    <fieldset [disabled]="busy()">
-      @if (selected) {
-        <p class="amount">{{ selected.name }}</p>
-        <p>
-          {{
-            mode === 'CONTRIBUTE'
-              ? 'Disponible · ' + cop(data()!.available)
-              : 'Reservado · ' + cop(selected.reserved)
-          }}
-        </p>
-      } @else {
+@if (!privacy()) {
+  <dialog #editor aria-labelledby="goal-title" (cancel)="$event.preventDefault(); close()">
+    <h2 id="goal-title">{{ titles[mode] }}</h2>
+    <form novalidate (ngSubmit)="save()">
+      <fieldset [disabled]="busy()">
+        @if (selected) {
+          <p class="amount">{{ selected.name }}</p>
+          <p>
+            {{
+              mode === 'CONTRIBUTE'
+                ? 'Disponible · ' + cop(data()!.available)
+                : 'Reservado · ' + cop(selected.reserved)
+            }}
+          </p>
+        } @else {
+          <label
+            >Nombre<input
+              name="name"
+              id="goal-name"
+              [(ngModel)]="name"
+              maxlength="100"
+              required
+              [attr.aria-invalid]="invalid() === 'goal-name'"
+              aria-describedby="goal-error"
+          /></label>
+        }
         <label
-          >Nombre<input
-            name="name"
-            id="goal-name"
-            [(ngModel)]="name"
-            maxlength="100"
+          >{{ selected ? 'Importe (COP)' : 'Objetivo (COP)'
+          }}<input
+            name="amount"
+            id="goal-amount"
+            inputmode="decimal"
+            [(ngModel)]="amount"
             required
-            [attr.aria-invalid]="invalid() === 'goal-name'"
+            placeholder="Ej. 100000,00"
+            [attr.aria-invalid]="invalid() === 'goal-amount'"
             aria-describedby="goal-error"
         /></label>
-      }
-      <label
-        >{{ selected ? 'Importe (COP)' : 'Objetivo (COP)'
-        }}<input
-          name="amount"
-          id="goal-amount"
-          inputmode="decimal"
-          [(ngModel)]="amount"
-          required
-          placeholder="Ej. 100000,00"
-          [attr.aria-invalid]="invalid() === 'goal-amount'"
-          aria-describedby="goal-error"
-      /></label>
-      @if (!selected) {
-        <label>Fecha objetivo opcional<input name="due" type="date" [(ngModel)]="dueDate" /></label>
-        <label
-          >Descripción opcional<textarea
-            rows="2"
-            name="description"
-            maxlength="500"
-            [(ngModel)]="description"
-          ></textarea>
-        </label>
-      }
-    </fieldset>
-    <p role="alert" id="goal-error">{{ error() }}</p>
-    <div class="actions">
-      <button type="button" class="secondary" (click)="close()" [disabled]="busy()">
-        Cancelar
-      </button>
-      <button class="primary" [disabled]="busy()">
-        {{
-          busy()
-            ? 'Guardando…'
-            : mode === 'CREATE'
-              ? 'Guardar meta'
-              : mode === 'CONTRIBUTE'
-                ? 'Confirmar aporte'
-                : 'Confirmar retiro'
-        }}
-      </button>
-    </div>
-  </form>
-</dialog>
+        @if (!selected) {
+          <label
+            >Fecha objetivo opcional<input name="due" type="date" [(ngModel)]="dueDate"
+          /></label>
+          <label
+            >Descripción opcional<textarea
+              rows="2"
+              name="description"
+              maxlength="500"
+              [(ngModel)]="description"
+            ></textarea>
+          </label>
+        }
+      </fieldset>
+      <p role="alert" id="goal-error">{{ error() }}</p>
+      <div class="actions">
+        <button type="button" class="secondary" (click)="close()" [disabled]="busy()">
+          Cancelar
+        </button>
+        <button class="primary" [disabled]="busy()">
+          {{
+            busy()
+              ? 'Guardando…'
+              : mode === 'CREATE'
+                ? 'Guardar meta'
+                : mode === 'CONTRIBUTE'
+                  ? 'Confirmar aporte'
+                  : 'Confirmar retiro'
+          }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+}

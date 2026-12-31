@@ -13,7 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Session } from '../session';
-import { cop, magnitude } from '../accounts/account-api';
+import { Appearance } from '../theme';
+import { magnitude } from '../accounts/account-api';
 import { BudgetApi, Budget, Change, Target } from './budget-api';
 
 @Component({
@@ -32,7 +33,9 @@ export class Budgets {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private opener?: HTMLElement;
   private intent?: { key: string; payload: string };
-  readonly cop = cop;
+  private readonly appearance = inject(Appearance);
+  readonly privacy = this.appearance.privacy;
+  readonly cop = this.appearance.money;
   readonly states = {
     BELOW: 'Dentro del presupuesto',
     WARNING: 'Alerta de consumo',
@@ -186,7 +189,10 @@ export class Budgets {
           this.busy.set(false);
           this.rows.set(rows);
           this.message.set(
-            'Límite guardado para ' + this.label(body.targetId)?.name + ' · ' + cop(body.limit),
+            'Límite guardado para ' +
+              this.label(body.targetId)?.name +
+              ' · ' +
+              this.cop(body.limit),
           );
           this.reset();
           this.opener = undefined;

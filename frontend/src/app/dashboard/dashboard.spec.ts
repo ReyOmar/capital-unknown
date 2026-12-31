@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Appearance } from '../theme';
 import { Dashboard } from './dashboard';
 
 const url = '/api/v1/dashboard';
@@ -48,6 +49,29 @@ describe('Dashboard', () => {
     expect(el.textContent).toContain('Archivada');
     expect(el.textContent).toContain('enero de 2026');
     expect(el.querySelector('a.primary')).toBeTruthy();
+  });
+  it('removes balances, recent amounts and rates from the rendered and accessible content', () => {
+    const appearance = TestBed.inject(Appearance);
+    appearance.restore('a', { ...appearance.settings(), privacy: true });
+    const { f, http, el } = render();
+    http.expectOne(url).flush({
+      ...data,
+      savingsRate: '73.39',
+      recent: [
+        {
+          id: 'r',
+          description: 'Pago de $12.345,67',
+          effectiveDate: '2026-01-03',
+          source: 'Caja',
+          amount: '12345.67',
+          kind: 'INCOME',
+        },
+      ],
+    });
+    f.detectChanges();
+    expect(el.textContent).toContain('Importe oculto');
+    expect(el.innerHTML).not.toMatch(/\$|73[.,]39|345[.,]67|40[.,]00|30[.,]00/);
+    expect(el.querySelector('a.primary')).toBeNull();
   });
   it('renders exact rates and transfer routes without an income sign', () => {
     const { f, http, el } = render();

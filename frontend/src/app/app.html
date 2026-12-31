@@ -20,20 +20,24 @@
       <div class="desktop flex items-center gap-2">
         <span class="indicator"></span>Espacio personal
       </div>
-      <a
-        id="quick-entry"
-        class="primary ml-auto"
-        routerLink="/movimientos"
-        [queryParams]="{ registro: 1 }"
-        aria-label="Registrar movimiento"
-        aria-haspopup="dialog"
-        ><span aria-hidden="true" class="text-xl">+</span
-        ><span class="desktop-label">Registrar</span></a
-      >
+      @if (!theme.privacy()) {
+        <a
+          id="quick-entry"
+          class="primary ml-auto"
+          routerLink="/movimientos"
+          [queryParams]="{ registro: 1 }"
+          aria-label="Registrar movimiento"
+          aria-haspopup="dialog"
+          ><span aria-hidden="true" class="text-xl">+</span
+          ><span class="desktop-label">Registrar</span></a
+        >
+      }
       <button
         class="square"
+        [class.ml-auto]="theme.privacy()"
         [attr.aria-label]="theme.dark() ? 'Activar tema claro' : 'Activar tema oscuro'"
-        (click)="theme.select(theme.dark() ? 'light' : 'dark')"
+        [disabled]="theme.conflict()"
+        (click)="theme.update({ theme: theme.dark() ? 'LIGHT' : 'DARK' })"
       >
         <cu-icon [name]="theme.dark() ? 'sun' : 'moon'" />
       </button>
@@ -41,6 +45,20 @@
         Salir
       </button>
     </header>
+    @if (theme.privacy()) {
+      <div class="privacy-banner" role="region" aria-label="Privacidad">
+        <span>Privacidad activa · Importes ocultos</span>
+        <a routerLink="/configuracion" class="underline">Configurar privacidad</a>
+      </div>
+    }
+    @if (theme.error()) {
+      <div class="privacy-banner" role="alert">
+        {{ theme.error() }}
+        @if (!theme.conflict()) {
+          <button class="secondary" (click)="theme.retry()">Reintentar</button>
+        }
+      </div>
+    }
     @if (session.error()) {
       <p role="alert">{{ session.error() }}</p>
     }

@@ -4,7 +4,9 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 22 · Intercambio CSV** — En Movimientos, elige **Importar o exportar CSV**. Descarga la plantilla, revisa los errores y posibles duplicados y confirma solo las filas elegidas. La exportación contiene importes y notas de tus movimientos vigentes. Consulta el [formato CSV](docs/api/README.md) y la [evaluación de v0.2.0](docs/development/daily/day-22.md).
+**Día 23 · Preferencias de accesibilidad** — En Configuración puedes elegir tema, tamaño del texto, alto contraste, movimiento reducido y privacidad. Espera el aviso de guardado para conservar los cambios en tu perfil. La privacidad sustituye los importes y oculta gráficos, edición de cantidades e intercambio CSV. Consulta el [recorrido de verificación](docs/development/daily/day-23.md).
+
+**Intercambio CSV** — En Movimientos, elige **Importar o exportar CSV**. Descarga la plantilla, revisa los errores y posibles duplicados y confirma solo las filas elegidas. La exportación contiene importes y notas de tus movimientos vigentes. Consulta el [formato CSV](docs/api/README.md) y la [evaluación de v0.2.0](docs/development/daily/day-22.md).
 
 **Movimientos recurrentes** — En Recurrentes puedes programar ingresos o gastos semanales, quincenales (cada 15 días), mensuales o anuales. Puedes pausar y reanudar los recordatorios. Elige Revisar y confirma la fecha solo cuando se haya realizado la operación. Consulta el [recorrido de prueba](docs/development/daily/day-21.md).
 

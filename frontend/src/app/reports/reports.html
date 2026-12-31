@@ -67,15 +67,17 @@
           <h3>{{ m.name }}</h3>
           <strong>{{ cop(r.current[m.key]) }}</strong>
           <p>Anterior · {{ cop(r.previous[m.key]) }}</p>
-          <p class="delta">
-            Cambio · {{ r.change[m.key].startsWith('-') || r.change[m.key] === '0.00' ? '' : '+'
-            }}{{ cop(r.change[m.key]) }}
-          </p>
+          @if (!privacy()) {
+            <p class="delta">
+              Cambio · {{ r.change[m.key].startsWith('-') || r.change[m.key] === '0.00' ? '' : '+'
+              }}{{ cop(r.change[m.key]) }}
+            </p>
+          }
         </div>
       }
     </div>
   </section>
-  @if (r.current.income === '0.00' && r.current.expenses === '0.00') {
+  @if (!privacy() && r.current.income === '0.00' && r.current.expenses === '0.00') {
     <div class="card mt-4">
       <h2>Sin ingresos ni gastos en este periodo</h2>
       <p>Elige otros meses o revisa tus movimientos. Las transferencias no afectan el balance.</p>
@@ -84,10 +86,12 @@
   }
   <section aria-labelledby="trend">
     <h2 id="trend">Evolución mensual</h2>
-    <p>
-      Las barras usan la misma escala para ingresos y gastos. El balance es la diferencia entre
-      ambos.
-    </p>
+    @if (!privacy()) {
+      <p>
+        Las barras usan la misma escala para ingresos y gastos. El balance es la diferencia entre
+        ambos.
+      </p>
+    }
     <div class="gridbox" tabindex="0" role="region" aria-label="Tabla de evolución mensual">
       <table>
         <caption class="sr-only">
@@ -106,16 +110,20 @@
             <tr>
               <th scope="row">{{ month(m.period) }}</th>
               <td>
-                {{ cop(m.totals.income)
-                }}<span aria-hidden="true" class="track"
-                  ><i [style.width]="width(m.totals.income, peak())"></i
-                ></span>
+                {{ cop(m.totals.income) }}
+                @if (!privacy()) {
+                  <span aria-hidden="true" class="track"
+                    ><i [style.width]="width(m.totals.income, peak())"></i
+                  ></span>
+                }
               </td>
               <td>
-                {{ cop(m.totals.expenses)
-                }}<span aria-hidden="true" class="track spend"
-                  ><i [style.width]="width(m.totals.expenses, peak())"></i
-                ></span>
+                {{ cop(m.totals.expenses) }}
+                @if (!privacy()) {
+                  <span aria-hidden="true" class="track spend"
+                    ><i [style.width]="width(m.totals.expenses, peak())"></i
+                  ></span>
+                }
               </td>
               <td>{{ cop(m.totals.balance) }}</td>
             </tr>
@@ -126,7 +134,9 @@
   </section>
   <section aria-labelledby="distribution">
     <h2 id="distribution">Distribución de gastos</h2>
-    @if (r.current.expenses === '0.00') {
+    @if (privacy()) {
+      <p>Importes, porcentajes y barras ocultos.</p>
+    } @else if (r.current.expenses === '0.00') {
       <p>Sin gastos para distribuir.</p>
     } @else {
       <p>Cada porcentaje indica la parte del gasto total de {{ cop(r.current.expenses) }}.</p>

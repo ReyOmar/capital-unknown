@@ -1,7 +1,18 @@
 aside {
   display: none;
 }
+.privacy-banner {
+  padding: 0.8rem 1.25rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  background: var(--wash);
+  font-weight: 600;
+}
 header {
+  flex-wrap: wrap;
   padding: 0 1rem;
   min-height: 4.5rem;
   border-bottom: 1px solid var(--line);
@@ -63,6 +74,14 @@ main:focus-visible {
   top: -20rem;
   background: var(--surface);
   padding: 1rem;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+@media (max-width: 24rem) {
+  main {
+    padding-inline: 0.7rem;
+  }
 }
 .skip:focus {
   top: 0.75rem;

@@ -13,7 +13,8 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { Session } from '../session';
-import { cop, magnitude } from '../accounts/account-api';
+import { Appearance } from '../theme';
+import { magnitude } from '../accounts/account-api';
 
 interface Goal {
   id: string;
@@ -50,7 +51,9 @@ export class Goals {
   readonly message = signal('');
   readonly error = signal('');
   readonly invalid = signal('');
-  readonly cop = cop;
+  private readonly appearance = inject(Appearance);
+  readonly privacy = this.appearance.privacy;
+  readonly cop = this.appearance.money;
   readonly titles = {
     CREATE: 'Crear meta',
     CONTRIBUTE: 'Registrar aporte',
@@ -163,7 +166,7 @@ export class Goals {
               ' · ' +
               (this.selected?.name ?? this.name) +
               ' · ' +
-              cop(amount),
+              this.cop(amount),
           );
           this.load();
         },

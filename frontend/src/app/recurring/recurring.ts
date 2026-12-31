@@ -12,9 +12,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, switchMap } from 'rxjs';
-import { Account, AccountApi, cop, magnitude } from '../accounts/account-api';
+import { Account, AccountApi, magnitude } from '../accounts/account-api';
 import { CatalogApi, Label } from '../catalog/catalog-api';
 import { Session } from '../session';
+import { Appearance } from '../theme';
 
 const frequencies = {
   WEEKLY: 'Semanal',
@@ -62,7 +63,9 @@ export class Recurring {
   readonly message = signal('');
   readonly error = signal('');
   readonly invalid = signal('');
-  readonly cop = cop;
+  private readonly appearance = inject(Appearance);
+  readonly privacy = this.appearance.privacy;
+  readonly cop = this.appearance.money;
   readonly frequencies = frequencies;
   readonly options = Object.entries(frequencies);
   selected?: Reminder;

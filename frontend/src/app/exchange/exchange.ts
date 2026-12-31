@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { Session } from '../session';
+import { Appearance } from '../theme';
 
 interface Line {
   row: number;
@@ -42,6 +43,7 @@ const errors: Record<string, string> = {
 
 @Component({ imports: [RouterLink], templateUrl: './exchange.html', styleUrl: './exchange.css' })
 export class Exchange {
+  readonly privacy = inject(Appearance).privacy;
   private readonly http = inject(HttpClient);
   private readonly session = inject(Session);
   private readonly router = inject(Router);

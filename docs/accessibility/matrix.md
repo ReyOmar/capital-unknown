@@ -59,3 +59,11 @@ En Chrome con Playwright se verificaron el foco en la descripción vacía, la se
 ## Día 22 · Intercambio CSV
 
 En Chrome con Playwright se descargó la plantilla y se cargó un archivo sintético mediante el control de archivo. Se comprobó con teclado la selección de una fila, la cancelación de la revisión, Escape en el diálogo de confirmación, la importación y la advertencia de privacidad antes de exportar. La fila inválida quedó deshabilitada. Axe no detectó infracciones en la vista inicial, ambos diálogos ni en la vista previa con errores y duplicados en temas claro y oscuro a 320 y 1280 px. Sin desbordamiento horizontal. Queda comprobar el selector nativo, el zoom y el lector de pantalla manualmente.
+
+## Día 23 · Preferencias y privacidad
+
+En Chrome con Playwright se cambiaron los ajustes mediante flechas, tabulador y espacio. Se recargó Configuración y se comprobó el texto al 150 %, los tres interruptores y el alto contraste en claro y oscuro a 320 y 1280 px. También se simuló el texto al 200 % en Configuración a 320 px. Se inspeccionaron las capturas y el foco y se verificó la reducción de movimiento por perfil y por preferencia del dispositivo.
+
+Con datos sintéticos se comprobaron Inicio, Cuentas, Movimientos con registro rápido, Presupuestos, Metas, Recurrentes, Informes y la ruta CSV en privacidad. No se detectaron los importes de prueba en el HTML ni en el árbol de accesibilidad de Chrome. Se comprobó la ausencia de barras y campos de importe. Al desactivar la privacidad reapareció el saldo esperado. Axe no detectó infracciones en los estados revisados. Sin desplazamiento horizontal de página. La tabla mensual de Informes conserva desplazamiento interno.
+
+Pendientes la revisión con lector de pantalla real y el zoom manual del navegador. La simulación de tamaño y el árbol accesible no acreditan por sí solos la conformidad WCAG.

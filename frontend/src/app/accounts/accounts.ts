@@ -12,7 +12,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Icon } from '../icon';
 import { Session } from '../session';
-import { AccountApi, Account, Change, cop, Kind, kinds, magnitude } from './account-api';
+import { Appearance } from '../theme';
+import { AccountApi, Account, Change, Kind, kinds, magnitude } from './account-api';
 
 type Mode = 'create' | 'edit' | 'archive';
 
@@ -38,7 +39,9 @@ export class Accounts {
   });
   readonly kinds = kinds;
   readonly choices = Object.keys(kinds) as Kind[];
-  readonly cop = cop;
+  private readonly appearance = inject(Appearance);
+  readonly privacy = this.appearance.privacy;
+  readonly cop = this.appearance.money;
   readonly accounts = signal<Account[]>([]);
   readonly loading = signal(false);
   readonly failed = signal(false);

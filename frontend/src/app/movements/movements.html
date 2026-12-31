@@ -3,19 +3,21 @@
     <h1 id="movement-title" tabindex="-1">Movimientos</h1>
     <p>Consulta ingresos, gastos y transferencias en COP.</p>
   </div>
-  <div class="flex flex-wrap gap-2">
-    <a class="secondary" routerLink="/movimientos/csv">Importar o exportar CSV</a>
-    <button
-      class="primary"
-      (click)="open('create')"
-      [disabled]="loading() || failed()"
-      aria-haspopup="dialog"
-    >
-      Nuevo movimiento
-    </button>
-  </div>
+  @if (!privacy()) {
+    <div class="flex flex-wrap gap-2">
+      <a class="secondary" routerLink="/movimientos/csv">Importar o exportar CSV</a>
+      <button
+        class="primary"
+        (click)="open('create')"
+        [disabled]="loading() || failed()"
+        aria-haspopup="dialog"
+      >
+        Nuevo movimiento
+      </button>
+    </div>
+  }
 </div>
-<p role="status" class="notice">{{ message() }}</p>
+<p role="status" class="notice">{{ privacy() ? '' : message() }}</p>
 <form class="card search" (ngSubmit)="apply()" novalidate>
   <div class="line">
     <label class="grow"
@@ -69,26 +71,28 @@
           [attr.aria-invalid]="filterIssue()?.[0] === 'to'"
           aria-describedby="filter-error"
       /></label>
-      <label
-        >Mínimo (COP)<input
-          type="text"
-          inputmode="decimal"
-          id="minAmount"
-          name="minAmount"
-          [(ngModel)]="filters.minAmount"
-          [attr.aria-invalid]="filterIssue()?.[0] === 'minAmount'"
-          aria-describedby="filter-error"
-      /></label>
-      <label
-        >Máximo (COP)<input
-          type="text"
-          inputmode="decimal"
-          id="maxAmount"
-          name="maxAmount"
-          [(ngModel)]="filters.maxAmount"
-          [attr.aria-invalid]="filterIssue()?.[0] === 'maxAmount'"
-          aria-describedby="filter-error"
-      /></label>
+      @if (!privacy()) {
+        <label
+          >Mínimo (COP)<input
+            type="text"
+            inputmode="decimal"
+            id="minAmount"
+            name="minAmount"
+            [(ngModel)]="filters.minAmount"
+            [attr.aria-invalid]="filterIssue()?.[0] === 'minAmount'"
+            aria-describedby="filter-error"
+        /></label>
+        <label
+          >Máximo (COP)<input
+            type="text"
+            inputmode="decimal"
+            id="maxAmount"
+            name="maxAmount"
+            [(ngModel)]="filters.maxAmount"
+            [attr.aria-invalid]="filterIssue()?.[0] === 'maxAmount'"
+            aria-describedby="filter-error"
+        /></label>
+      }
       <label
         >Estado<select name="status" [(ngModel)]="filters.status">
           <option value="">Todos</option>
@@ -156,7 +160,7 @@
       <li>
         <div class="grow">
           <p>{{ date(row.effectiveDate) }} · {{ routeLabel(row) }}</p>
-          <h2>{{ row.description }}</h2>
+          <h2>{{ privacy() ? kinds[row.kind] : row.description }}</h2>
           <p>
             @if (row.kind !== 'TRANSFER') {
               {{ category(row.categoryId) }}
@@ -177,21 +181,23 @@
             {{ row.status === 'VOIDED' ? 'Anulado' : row.version > 1 ? 'Corregido' : 'Vigente' }}
           </p>
         </div>
-        <div class="buttons">
-          <button class="plain" [disabled]="loading()" (click)="open('history', row)">
-            Detalle<span class="sr-only"> de {{ row.description }}</span>
-          </button>
-          @if (row.status === 'POSTED') {
-            @if (row.kind !== 'TRANSFER' && !account(row.accountId)?.archived) {
-              <button class="plain" [disabled]="loading()" (click)="open('edit', row)">
-                Editar<span class="sr-only"> {{ row.description }}</span>
+        @if (!privacy()) {
+          <div class="buttons">
+            <button class="plain" [disabled]="loading()" (click)="open('history', row)">
+              Detalle<span class="sr-only"> de {{ row.description }}</span>
+            </button>
+            @if (row.status === 'POSTED') {
+              @if (row.kind !== 'TRANSFER' && !account(row.accountId)?.archived) {
+                <button class="plain" [disabled]="loading()" (click)="open('edit', row)">
+                  Editar<span class="sr-only"> {{ row.description }}</span>
+                </button>
+              }
+              <button class="plain" [disabled]="loading()" (click)="open('void', row)">
+                Anular<span class="sr-only"> {{ row.description }}</span>
               </button>
             }
-            <button class="plain" [disabled]="loading()" (click)="open('void', row)">
-              Anular<span class="sr-only"> {{ row.description }}</span>
-            </button>
-          }
-        </div>
+          </div>
+        }
       </li>
     }
   </ul>
@@ -220,246 +226,252 @@
     </button>
   </div>
 }
-<dialog #editor aria-labelledby="entry-title" (cancel)="onCancel($event)">
-  <h2 id="entry-title">{{ titles[mode()] }}</h2>
-  @if (mode() === 'history') {
-    @if (historyLoading()) {
-      <p role="status">Cargando historial…</p>
-    }
-    @for (rev of revisions(); track rev.version) {
-      <section class="revision">
-        <h3>
-          Versión {{ rev.version }} ·
-          {{ rev.status === 'VOIDED' ? 'Anulado' : rev.version === 1 ? 'Registro' : 'Corrección' }}
-        </h3>
-        <p>{{ date(rev.effectiveDate) }} · {{ routeLabel(rev) }}</p>
-        <strong>{{ rev.description }} · {{ signed(rev) }}</strong>
-        @if (rev.kind !== 'TRANSFER') {
-          <p>{{ category(rev.categoryId) }}</p>
-        } @else {
-          <p>Referencia {{ rev.id }}</p>
-        }
-        @for (tagId of rev.tagIds; track tagId) {
-          <span class="tag">{{ tag(tagId) }}</span>
-        }
-        @if (rev.notes) {
-          <p class="notes">{{ rev.notes }}</p>
-        }
-        <p>Registro de versión · {{ timestamp(rev.updatedAt) }}</p>
-      </section>
-    }
-    <p class="issue" role="alert">{{ error() }}</p>
-    <button class="secondary mt-4" (click)="close()">Cerrar</button>
-  } @else if (mode() === 'create' && !choices().accounts.some(active)) {
-    <p class="my-4">Necesitas una cuenta activa para registrar movimientos.</p>
-    <div class="buttons">
-      <button class="plain" (click)="close()">Cancelar</button
-      ><a class="primary" routerLink="/cuentas" (click)="close()">Ir a cuentas</a>
-    </div>
-  } @else {
-    <form novalidate (ngSubmit)="submit()">
-      @if (mode() === 'void' && selected) {
-        <p class="my-4">
-          ¿Anular <strong>{{ selected.description }}</strong> por {{ cop(selected.amount) }} en
-          {{ routeLabel(selected) }}?
-          @if (selected.kind === 'TRANSFER') {
-            Se revertirán ambos saldos.
+@if (!privacy()) {
+  <dialog #editor aria-labelledby="entry-title" (cancel)="onCancel($event)">
+    <h2 id="entry-title">{{ titles[mode()] }}</h2>
+    @if (mode() === 'history') {
+      @if (historyLoading()) {
+        <p role="status">Cargando historial…</p>
+      }
+      @for (rev of revisions(); track rev.version) {
+        <section class="revision">
+          <h3>
+            Versión {{ rev.version }} ·
+            {{
+              rev.status === 'VOIDED' ? 'Anulado' : rev.version === 1 ? 'Registro' : 'Corrección'
+            }}
+          </h3>
+          <p>{{ date(rev.effectiveDate) }} · {{ routeLabel(rev) }}</p>
+          <strong>{{ rev.description }} · {{ signed(rev) }}</strong>
+          @if (rev.kind !== 'TRANSFER') {
+            <p>{{ category(rev.categoryId) }}</p>
           } @else {
-            Se retirará su efecto del saldo.
+            <p>Referencia {{ rev.id }}</p>
           }
-          Se conservará el historial.
-        </p>
-      } @else if (reviewing()) {
-        <section class="my-4" id="review" tabindex="-1" aria-label="Revisar transferencia">
-          <h3>Revisar transferencia</h3>
-          <p>Origen · {{ account(draft.accountId)?.name }}</p>
-          <p>
-            Destino · {{ account(draft.destinationId!)?.name
-            }}{{ destinationBalance(draft.destinationId) }}
-          </p>
-          <p>
-            Importe · <strong>{{ reviewAmount() }}</strong>
-          </p>
-          <p>{{ date(draft.effectiveDate) }} · {{ draft.description }}</p>
-          <p>Se descontará del origen y se sumará al destino. El patrimonio se mantiene.</p>
+          @for (tagId of rev.tagIds; track tagId) {
+            <span class="tag">{{ tag(tagId) }}</span>
+          }
+          @if (rev.notes) {
+            <p class="notes">{{ rev.notes }}</p>
+          }
+          <p>Registro de versión · {{ timestamp(rev.updatedAt) }}</p>
         </section>
-      } @else {
-        <fieldset [disabled]="busy() || conflict()">
-          <div class="fields">
-            <label
-              >Tipo<select
-                name="kind"
-                [(ngModel)]="draft.kind"
-                [disabled]="!!selected"
-                (ngModelChange)="changeKind()"
-              >
-                <option value="EXPENSE">Gasto</option>
-                <option value="INCOME">Ingreso</option>
-                <option value="TRANSFER">Transferencia o pago de tarjeta</option>
-              </select></label
-            >
-            <label
-              >Importe (COP)<input
-                id="amount"
-                name="amount"
-                [(ngModel)]="draft.amount"
-                required
-                inputmode="decimal"
-                placeholder="0,00"
-                [attr.aria-invalid]="invalid() === 'amount'"
-                [attr.aria-describedby]="invalid() === 'amount' ? 'entry-error' : null"
-            /></label>
-            <label
-              >{{ draft.kind === 'TRANSFER' ? 'Origen' : 'Cuenta'
-              }}<select
-                (ngModelChange)="draft.destinationId = ''"
-                id="account"
-                name="account"
-                [(ngModel)]="draft.accountId"
-                required
-                [disabled]="!!selected"
-                [attr.aria-invalid]="invalid() === 'account'"
-                [attr.aria-describedby]="invalid() === 'account' ? 'entry-error' : null"
-              >
-                <option value="">Elige una cuenta</option>
-                @for (a of availableAccounts(); track a.id) {
-                  <option [value]="a.id">{{ a.name }}</option>
-                }
-              </select></label
-            >
-            @if (draft.kind === 'TRANSFER') {
+      }
+      <p class="issue" role="alert">{{ error() }}</p>
+      <button class="secondary mt-4" (click)="close()">Cerrar</button>
+    } @else if (mode() === 'create' && !choices().accounts.some(active)) {
+      <p class="my-4">Necesitas una cuenta activa para registrar movimientos.</p>
+      <div class="buttons">
+        <button class="plain" (click)="close()">Cancelar</button
+        ><a class="primary" routerLink="/cuentas" (click)="close()">Ir a cuentas</a>
+      </div>
+    } @else {
+      <form novalidate (ngSubmit)="submit()">
+        @if (mode() === 'void' && selected) {
+          <p class="my-4">
+            ¿Anular <strong>{{ selected.description }}</strong> por {{ cop(selected.amount) }} en
+            {{ routeLabel(selected) }}?
+            @if (selected.kind === 'TRANSFER') {
+              Se revertirán ambos saldos.
+            } @else {
+              Se retirará su efecto del saldo.
+            }
+            Se conservará el historial.
+          </p>
+        } @else if (reviewing()) {
+          <section class="my-4" id="review" tabindex="-1" aria-label="Revisar transferencia">
+            <h3>Revisar transferencia</h3>
+            <p>Origen · {{ account(draft.accountId)?.name }}</p>
+            <p>
+              Destino · {{ account(draft.destinationId!)?.name
+              }}{{ destinationBalance(draft.destinationId) }}
+            </p>
+            <p>
+              Importe · <strong>{{ reviewAmount() }}</strong>
+            </p>
+            <p>{{ date(draft.effectiveDate) }} · {{ draft.description }}</p>
+            <p>Se descontará del origen y se sumará al destino. El patrimonio se mantiene.</p>
+          </section>
+        } @else {
+          <fieldset [disabled]="busy() || conflict()">
+            <div class="fields">
               <label
-                >Destino<select
-                  name="destination"
-                  id="destination"
-                  [(ngModel)]="draft.destinationId"
-                  required
-                  [attr.aria-invalid]="invalid() === 'destination'"
-                  [attr.aria-describedby]="invalid() === 'destination' ? 'entry-error' : null"
+                >Tipo<select
+                  name="kind"
+                  [(ngModel)]="draft.kind"
+                  [disabled]="!!selected"
+                  (ngModelChange)="changeKind()"
                 >
-                  <option value="">Elige otra cuenta</option>
-                  @for (a of destinations(); track a.id) {
+                  <option value="EXPENSE">Gasto</option>
+                  <option value="INCOME">Ingreso</option>
+                  <option value="TRANSFER">Transferencia o pago de tarjeta</option>
+                </select></label
+              >
+              <label
+                >Importe (COP)<input
+                  id="amount"
+                  name="amount"
+                  [(ngModel)]="draft.amount"
+                  required
+                  inputmode="decimal"
+                  placeholder="0,00"
+                  [attr.aria-invalid]="invalid() === 'amount'"
+                  [attr.aria-describedby]="invalid() === 'amount' ? 'entry-error' : null"
+              /></label>
+              <label
+                >{{ draft.kind === 'TRANSFER' ? 'Origen' : 'Cuenta'
+                }}<select
+                  (ngModelChange)="draft.destinationId = ''"
+                  id="account"
+                  name="account"
+                  [(ngModel)]="draft.accountId"
+                  required
+                  [disabled]="!!selected"
+                  [attr.aria-invalid]="invalid() === 'account'"
+                  [attr.aria-describedby]="invalid() === 'account' ? 'entry-error' : null"
+                >
+                  <option value="">Elige una cuenta</option>
+                  @for (a of availableAccounts(); track a.id) {
                     <option [value]="a.id">{{ a.name }}</option>
                   }
                 </select></label
               >
-            } @else {
-              <label
-                >Categoría<select
-                  id="category"
-                  name="category"
-                  [(ngModel)]="draft.categoryId"
+              @if (draft.kind === 'TRANSFER') {
+                <label
+                  >Destino<select
+                    name="destination"
+                    id="destination"
+                    [(ngModel)]="draft.destinationId"
+                    required
+                    [attr.aria-invalid]="invalid() === 'destination'"
+                    [attr.aria-describedby]="invalid() === 'destination' ? 'entry-error' : null"
+                  >
+                    <option value="">Elige otra cuenta</option>
+                    @for (a of destinations(); track a.id) {
+                      <option [value]="a.id">{{ a.name }}</option>
+                    }
+                  </select></label
+                >
+              } @else {
+                <label
+                  >Categoría<select
+                    id="category"
+                    name="category"
+                    [(ngModel)]="draft.categoryId"
+                    required
+                    [attr.aria-invalid]="invalid() === 'category'"
+                    [attr.aria-describedby]="invalid() === 'category' ? 'entry-error' : null"
+                  >
+                    <option value="">Elige una categoría</option>
+                    @for (c of categories(); track c.id) {
+                      <option [value]="c.id">
+                        {{ c.name }}{{ c.archived ? ' (archivada)' : '' }}
+                      </option>
+                    }
+                  </select></label
+                >
+              }
+              <label class="wide"
+                >Descripción<input
+                  id="description"
+                  name="description"
+                  [(ngModel)]="draft.description"
                   required
-                  [attr.aria-invalid]="invalid() === 'category'"
-                  [attr.aria-describedby]="invalid() === 'category' ? 'entry-error' : null"
-                >
-                  <option value="">Elige una categoría</option>
-                  @for (c of categories(); track c.id) {
-                    <option [value]="c.id">
-                      {{ c.name }}{{ c.archived ? ' (archivada)' : '' }}
-                    </option>
-                  }
-                </select></label
-              >
+                  maxlength="150"
+                  autocomplete="off"
+                  [attr.aria-invalid]="invalid() === 'description'"
+                  [attr.aria-describedby]="invalid() === 'description' ? 'entry-error' : null"
+              /></label>
+              <label
+                >Fecha efectiva<input
+                  id="effective"
+                  name="effective"
+                  [(ngModel)]="draft.effectiveDate"
+                  required
+                  type="date"
+                  [max]="today"
+                  [attr.aria-invalid]="invalid() === 'effective'"
+                  [attr.aria-describedby]="invalid() === 'effective' ? 'entry-error' : null"
+              /></label>
+            </div>
+            @if (!availableAccounts().length) {
+              <p>Necesitas una cuenta activa de origen distinta de una tarjeta de crédito.</p>
             }
-            <label class="wide"
-              >Descripción<input
-                id="description"
-                name="description"
-                [(ngModel)]="draft.description"
-                required
-                maxlength="150"
-                autocomplete="off"
-                [attr.aria-invalid]="invalid() === 'description'"
-                [attr.aria-describedby]="invalid() === 'description' ? 'entry-error' : null"
-            /></label>
-            <label
-              >Fecha efectiva<input
-                id="effective"
-                name="effective"
-                [(ngModel)]="draft.effectiveDate"
-                required
-                type="date"
-                [max]="today"
-                [attr.aria-invalid]="invalid() === 'effective'"
-                [attr.aria-describedby]="invalid() === 'effective' ? 'entry-error' : null"
-            /></label>
-          </div>
-          @if (!availableAccounts().length) {
-            <p>Necesitas una cuenta activa de origen distinta de una tarjeta de crédito.</p>
-          }
-          @if (draft.kind === 'TRANSFER') {
-            @if (!destinations().length) {
-              <p>
-                Necesitas otra cuenta activa como destino.
-                <a routerLink="/cuentas" (click)="close()">Ir a cuentas</a>
-              </p>
+            @if (draft.kind === 'TRANSFER') {
+              @if (!destinations().length) {
+                <p>
+                  Necesitas otra cuenta activa como destino.
+                  <a routerLink="/cuentas" (click)="close()">Ir a cuentas</a>
+                </p>
+              }
+            } @else {
+              @if (!categories().length) {
+                <p>
+                  Necesitas una categoría activa.
+                  <a class="underline" routerLink="/clasificaciones" (click)="close()"
+                    >Ir al catálogo</a
+                  >
+                </p>
+              }
+              @if (tags().length) {
+                <fieldset>
+                  <legend>Etiquetas opcionales</legend>
+                  <div class="chips">
+                    @for (t of tags(); track t.id) {
+                      <label
+                        ><input
+                          type="checkbox"
+                          [checked]="draft.tagIds.includes(t.id)"
+                          (change)="toggle(draft.tagIds, t.id)"
+                        />{{ t.name }}{{ t.archived ? ' (archivada)' : '' }}</label
+                      >
+                    }
+                  </div>
+                </fieldset>
+              }
             }
-          } @else {
-            @if (!categories().length) {
-              <p>
-                Necesitas una categoría activa.
-                <a class="underline" routerLink="/clasificaciones" (click)="close()"
-                  >Ir al catálogo</a
-                >
-              </p>
-            }
-            @if (tags().length) {
-              <fieldset>
-                <legend>Etiquetas opcionales</legend>
-                <div class="chips">
-                  @for (t of tags(); track t.id) {
-                    <label
-                      ><input
-                        type="checkbox"
-                        [checked]="draft.tagIds.includes(t.id)"
-                        (change)="toggle(draft.tagIds, t.id)"
-                      />{{ t.name }}{{ t.archived ? ' (archivada)' : '' }}</label
-                    >
-                  }
-                </div>
-              </fieldset>
-            }
-          }
-          <label class="block mt-4"
-            >Notas opcionales<textarea
-              id="notes"
-              name="notes"
-              [(ngModel)]="draft.notes"
-              rows="2"
-              maxlength="1000"
-              [attr.aria-invalid]="invalid() === 'notes'"
-              [attr.aria-describedby]="invalid() === 'notes' ? 'entry-error' : null"
-            ></textarea>
-          </label>
-        </fieldset>
-      }
-      <p id="entry-error" role="alert" class="issue">{{ error() }}</p>
-      <div class="buttons mt-5 justify-end">
-        <button type="button" class="plain" [disabled]="busy()" (click)="close()">Cancelar</button>
-        @if (reviewing() && !conflict()) {
-          <button type="button" class="plain" [disabled]="busy()" (click)="back()">Volver</button>
+            <label class="block mt-4"
+              >Notas opcionales<textarea
+                id="notes"
+                name="notes"
+                [(ngModel)]="draft.notes"
+                rows="2"
+                maxlength="1000"
+                [attr.aria-invalid]="invalid() === 'notes'"
+                [attr.aria-describedby]="invalid() === 'notes' ? 'entry-error' : null"
+              ></textarea>
+            </label>
+          </fieldset>
         }
-        @if (conflict()) {
-          <button type="button" class="primary" (click)="reload()">Recargar listado</button>
-        } @else {
-          <button type="submit" class="primary" [disabled]="busy()">
-            {{
-              busy()
-                ? 'Guardando…'
-                : mode() === 'void'
-                  ? 'Confirmar anulación'
-                  : mode() === 'edit'
-                    ? 'Guardar cambios'
-                    : draft.kind === 'TRANSFER'
-                      ? reviewing()
-                        ? 'Confirmar transferencia'
-                        : 'Revisar transferencia'
-                      : 'Guardar movimiento'
-            }}
+        <p id="entry-error" role="alert" class="issue">{{ error() }}</p>
+        <div class="buttons mt-5 justify-end">
+          <button type="button" class="plain" [disabled]="busy()" (click)="close()">
+            Cancelar
           </button>
-        }
-      </div>
-    </form>
-  }
-</dialog>
+          @if (reviewing() && !conflict()) {
+            <button type="button" class="plain" [disabled]="busy()" (click)="back()">Volver</button>
+          }
+          @if (conflict()) {
+            <button type="button" class="primary" (click)="reload()">Recargar listado</button>
+          } @else {
+            <button type="submit" class="primary" [disabled]="busy()">
+              {{
+                busy()
+                  ? 'Guardando…'
+                  : mode() === 'void'
+                    ? 'Confirmar anulación'
+                    : mode() === 'edit'
+                      ? 'Guardar cambios'
+                      : draft.kind === 'TRANSFER'
+                        ? reviewing()
+                          ? 'Confirmar transferencia'
+                          : 'Revisar transferencia'
+                        : 'Guardar movimiento'
+              }}
+            </button>
+          }
+        </div>
+      </form>
+    }
+  </dialog>
+}

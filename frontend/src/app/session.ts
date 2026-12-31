@@ -1,3 +1,4 @@
+import { Appearance, Preferences } from './theme';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
@@ -9,10 +10,12 @@ interface Profile {
   email: string;
   currency: string;
   timeZone: string;
+  preferences: Preferences;
 }
 
 @Injectable({ providedIn: 'root' })
 export class Session {
+  private readonly appearance = inject(Appearance);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   readonly profile = signal<Profile | null>(null);
@@ -20,7 +23,12 @@ export class Session {
   readonly busy = signal(false);
 
   load() {
-    return this.http.get<Profile>('/api/v1/users/me').pipe(tap((p) => this.profile.set(p)));
+    return this.http.get<Profile>('/api/v1/users/me').pipe(
+      tap((p) => {
+        this.appearance.restore(p.id, p.preferences);
+        this.profile.set(p);
+      }),
+    );
   }
 
   private send(action: string, body: unknown) {
@@ -58,7 +66,10 @@ export class Session {
     const clear = () => {
       this.busy.set(false);
       this.profile.set(null);
-      void this.router.navigateByUrl('/acceso', { replaceUrl: true });
+      // Keep amounts masked until the outgoing view has actually been destroyed.
+      void this.router.navigateByUrl('/acceso', { replaceUrl: true }).then((left) => {
+        if (left && !this.profile()) this.appearance.reset();
+      });
     };
     this.send('logout', null).subscribe({
       next: clear,

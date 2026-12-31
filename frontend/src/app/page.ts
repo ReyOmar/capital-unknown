@@ -1,5 +1,4 @@
 import { Dashboard } from './dashboard/dashboard';
-import { Session } from './session';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -7,11 +6,11 @@ import { map } from 'rxjs';
 import { Dialog } from '@angular/cdk/dialog';
 import { Icon } from './icon';
 import { Guide } from './guide';
-import { Appearance } from './theme';
+import { Settings } from './settings';
 import { Section, steps } from './sections';
 
 @Component({
-  imports: [Icon, RouterLink, Dashboard],
+  imports: [Icon, RouterLink, Dashboard, Settings],
   templateUrl: './page.html',
 })
 export class Page {
@@ -20,13 +19,6 @@ export class Page {
     { requireSync: true },
   );
   readonly steps = steps;
-  readonly session = inject(Session);
-  readonly theme = inject(Appearance);
-  readonly modes = [
-    ['system', 'Usar tema del sistema'],
-    ['light', 'Claro'],
-    ['dark', 'Oscuro'],
-  ] as const;
   private readonly dialog = inject(Dialog);
   readonly date = new Intl.DateTimeFormat('es-CO', {
     dateStyle: 'full',

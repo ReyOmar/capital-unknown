@@ -2,9 +2,10 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { cop, kinds, Kind } from '../accounts/account-api';
+import { kinds, Kind } from '../accounts/account-api';
 import { Icon } from '../icon';
 import { Session } from '../session';
+import { Appearance } from '../theme';
 
 interface Summary {
   month: string;
@@ -41,7 +42,9 @@ export class Dashboard {
   private readonly destroy = inject(DestroyRef);
   readonly summary = signal<Summary | null>(null);
   readonly failed = signal(false);
-  readonly cop = cop;
+  private readonly appearance = inject(Appearance);
+  readonly privacy = this.appearance.privacy;
+  readonly cop = this.appearance.money;
   readonly kinds = kinds;
   readonly labels = { INCOME: 'Ingreso', EXPENSE: 'Gasto', TRANSFER: 'Transferencia' };
   readonly month = new Intl.DateTimeFormat('es-CO', {

@@ -13,7 +13,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, of } from 'rxjs';
 import { Session } from '../session';
-import { Account, cop, magnitude } from '../accounts/account-api';
+import { Appearance } from '../theme';
+import { Account, magnitude } from '../accounts/account-api';
 import {
   blankFilters,
   Choices,
@@ -44,7 +45,9 @@ export class Movements {
   private intent?: { payload: string; key: string };
   private quick = false;
   private opener?: HTMLElement;
-  readonly cop = cop;
+  private readonly appearance = inject(Appearance);
+  readonly privacy = this.appearance.privacy;
+  readonly cop = this.appearance.money;
   readonly loading = signal(false);
   readonly failed = signal(false);
   readonly busy = signal(false);
@@ -114,6 +117,7 @@ export class Movements {
   }
   private openQuick() {
     this.quick = false;
+    if (this.privacy()) return;
     this.open('create', undefined, document.getElementById('quick-entry') ?? undefined);
   }
   account(id: string) {
@@ -141,12 +145,12 @@ export class Movements {
     const a = id && this.account(id);
     if (!a) return '';
     if (a.kind === 'CREDIT_CARD' && (a.balance.startsWith('-') || a.balance === '0.00')) {
-      return '. Deuda de ' + a.name + ': ' + cop(a.balance.replace('-', ''));
+      return '. Deuda de ' + a.name + ': ' + this.cop(a.balance.replace('-', ''));
     }
-    return '. Saldo de ' + a.name + ': ' + cop(a.balance) + this.warning(a);
+    return '. Saldo de ' + a.name + ': ' + this.cop(a.balance) + this.warning(a);
   }
   reviewAmount() {
-    return cop(magnitude(this.draft.amount) ?? '0.00');
+    return this.cop(magnitude(this.draft.amount) ?? '0.00');
   }
   back() {
     this.reviewing.set(false);
@@ -175,8 +179,9 @@ export class Movements {
     return value.split('-').reverse().join('/');
   }
   signed(row: Movement) {
-    if (row.kind === 'TRANSFER') return cop(row.amount);
-    return (row.kind === 'EXPENSE' ? '−' : '+') + cop(row.amount);
+    if (this.privacy()) return 'Importe oculto';
+    if (row.kind === 'TRANSFER') return this.cop(row.amount);
+    return (row.kind === 'EXPENSE' ? '−' : '+') + this.cop(row.amount);
   }
   hasFilters() {
     return Object.entries(this.applied).some(([key, value]) => key !== 'sort' && value.length > 0);
@@ -238,8 +243,8 @@ export class Movements {
                 ' · ' +
                 saved.description +
                 ' · ' +
-                cop(saved.amount) +
-                (a ? '. Saldo de ' + a.name + ': ' + cop(a.balance) + this.warning(a) : '') +
+                this.cop(saved.amount) +
+                (a ? '. Saldo de ' + a.name + ': ' + this.cop(a.balance) + this.warning(a) : '') +
                 this.destinationBalance(saved.destinationId),
             );
           }

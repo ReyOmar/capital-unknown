@@ -4,6 +4,7 @@
 
 ### Añadido
 
+- Centro de accesibilidad con tema del sistema, claro u oscuro, tres tamaños de texto, alto contraste, movimiento reducido y privacidad de importes. La migración V12 guarda las preferencias por perfil y admite reintentos.
 - Intercambio CSV con plantilla, validaciones por fila, detección de coincidencias, confirmación de la selección y exportación protegida frente a fórmulas. V11 permite reintentar un lote sin duplicarlo.
 - Recordatorios de ingresos y gastos con cuatro frecuencias, pausa y confirmación manual. V10 vincula cada fecha a un único movimiento y conserva el comprobante incluso tras una anulación.
 - Seguimiento de presupuestos con alertas configurables, consumo, restante y comparación con el mes anterior. V8 conserva los límites existentes con umbral inicial del 80 %.

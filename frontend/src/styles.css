@@ -29,6 +29,82 @@
   --wash: #123f39;
   --focus: #96fbe2;
 }
+:root[data-size='LARGE'] {
+  font-size: 125%;
+}
+:root[data-size='EXTRA_LARGE'] {
+  font-size: 150%;
+}
+:root[data-contrast] {
+  --paper: #fff;
+  --surface: #fff;
+  --ink: #000;
+  --muted: #151515;
+  --primary: #003f31;
+  --line: #212121;
+  --wash: #dafff2;
+  --focus: #0023a8;
+}
+:root[data-theme='dark'][data-contrast] {
+  --paper: #000;
+  --surface: #000;
+  --ink: #fff;
+  --muted: #fff;
+  --primary: #80ffcf;
+  --line: #fff;
+  --wash: #003328;
+  --focus: #ffea56;
+}
+:root[data-contrast] .hero,
+:root[data-contrast] .hero > div,
+:root[data-contrast] .hero p,
+:root[data-contrast] .wealth,
+:root[data-contrast] .wealth p {
+  background: var(--wash);
+  color: var(--ink);
+}
+:root[data-contrast] .primary {
+  background: var(--ink);
+  color: var(--surface);
+  border: 2px solid var(--ink);
+}
+:root[data-contrast] :focus-visible {
+  outline: 4px solid var(--focus);
+}
+:root[data-contrast] .primary:hover {
+  text-decoration: underline;
+}
+:root[data-contrast] nav a.active {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+:root[data-contrast] button:disabled {
+  opacity: 1;
+  border-style: dashed;
+}
+:root[data-contrast] .track,
+:root[data-contrast] .meter {
+  background: var(--wash);
+  outline: 1px solid var(--line);
+}
+:root[data-reduce-motion],
+:root[data-reduce-motion] *,
+:root[data-reduce-motion] *::before,
+:root[data-reduce-motion] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 body {
   background: var(--paper);
   color: var(--ink);

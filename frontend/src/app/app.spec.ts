@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { Appearance, Preferences } from './theme';
 import { App } from './app';
 import { routes } from './app.routes';
 import { sections } from './sections';
@@ -22,6 +23,7 @@ describe('Application shell', () => {
         {
           provide: HttpClient,
           useValue: {
+            put: (_url: string, p: Preferences) => of({ ...p, version: p.version + 1 }),
             get: (url: string) =>
               of(
                 url === '/api/v1/reports' || url === '/api/v1/goals'
@@ -51,6 +53,9 @@ describe('Application shell', () => {
   afterEach(() => {
     localStorage.removeItem('cu-theme');
     vi.restoreAllMocks();
+    document.documentElement.removeAttribute('data-size');
+    document.documentElement.removeAttribute('data-contrast');
+    document.documentElement.removeAttribute('data-reduce-motion');
     delete document.documentElement.dataset['theme'];
   });
 
@@ -84,14 +89,24 @@ describe('Application shell', () => {
     expect(el.querySelector(link.hash)?.tagName).toBe('MAIN');
   });
 
-  it('loads and changes the browser appearance preference', async () => {
-    localStorage.setItem('cu-theme', 'dark');
+  it('uses the profile instead of sharing the browser theme and applies accessibility settings', async () => {
+    const appearance = TestBed.inject(Appearance);
+    appearance.restore('owner', { ...appearance.settings(), theme: 'DARK' });
     const { fixture, el } = await render('/configuracion');
     expect(document.documentElement.dataset['theme']).toBe('dark');
     el.querySelectorAll('input')[1].click();
     await fixture.whenStable();
     expect(document.documentElement.dataset['theme']).toBe('light');
-    expect(localStorage.getItem('cu-theme')).toBe('light');
+    expect(localStorage.getItem('cu-theme')).toBeNull();
+    el.querySelectorAll<HTMLInputElement>('input[name=size]')[2].click();
+    for (const toggle of el.querySelectorAll<HTMLInputElement>('input[type=checkbox]'))
+      toggle.click();
+    await fixture.whenStable();
+    expect(document.documentElement.dataset['size']).toBe('EXTRA_LARGE');
+    expect(document.documentElement.hasAttribute('data-contrast')).toBe(true);
+    expect(document.documentElement.hasAttribute('data-reduce-motion')).toBe(true);
+    expect(el.textContent).toContain('Privacidad activa');
+    expect(el.querySelector('#quick-entry')).toBeNull();
   });
 
   it('navigates all guide steps and dismisses the dialog', async () => {
