@@ -2,6 +2,23 @@
 
 [OpenAPI 3.1](openapi.yaml) define el contrato candidato para /api/v1. Se implementaron las rutas de sesión, perfil, cuentas, categorías, etiquetas, ingresos, gastos y transferencias. Los ejemplos sintéticos de petición, respuesta y error están en los esquemas NewTransaction, Transfer, Movement y Problem. Ver también la [especificación de referencia](https://spec.openapis.org/oas/v3.1.0.html).
 
+## Preferencias de accesibilidad
+
+GET /users/me devuelve preferences junto al perfil propio. Al inicio se usa el tema del sistema, texto normal y versión 1. Los tres interruptores están apagados. PUT /users/me/preferences exige la sesión, X-CSRF-TOKEN e Idempotency-Key. Enviar todos los campos con la versión leída del perfil. Ejemplo sintético de una primera actualización.
+
+```json
+{
+  "theme": "SYSTEM",
+  "textSize": "LARGE",
+  "contrast": true,
+  "reducedMotion": true,
+  "privacy": true,
+  "version": 1
+}
+```
+
+El resultado incluye la versión 2. Repetir la misma intención recupera esa respuesta. Una versión obsoleta o reutilizar la clave con otros valores devuelve 409. El servidor determina el titular. La privacidad controla la presentación en Angular y conserva los importes en las respuestas financieras autorizadas.
+
 ## Intercambio CSV
 
 Desde Movimientos, elegir Importar o exportar CSV. GET /exchange/template entrega la cabecera. Conservar su orden y usar UTF-8, punto y coma, fechas ISO y magnitudes positivas en COP sin miles. Las comillas dobles encierran campos con separadores o saltos de línea. Para incluir una comilla, duplicarla. Ejemplo con datos ficticios para una cuenta llamada Caja.

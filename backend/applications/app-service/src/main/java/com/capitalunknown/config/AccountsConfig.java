@@ -1,6 +1,8 @@
 package com.capitalunknown.config;
 
 import com.capitalunknown.api.AccountController;
+import com.capitalunknown.api.PreferencesController;
+import com.capitalunknown.usecase.owner.PreferenceService;
 import com.capitalunknown.api.CsvController;
 import com.capitalunknown.model.movement.gateways.ExchangeGateway;
 import com.capitalunknown.usecase.movement.ExchangeService;
@@ -41,6 +43,7 @@ public class AccountsConfig {
     SmartInitializingSingleton prepareRequestReaders(JsonMapper mapper) {
         return () -> {
             mapper.readerFor(SessionController.Login.class);
+            mapper.readerFor(PreferencesController.Input.class);
             mapper.readerFor(CsvController.FileInput.class);
             mapper.readerFor(CsvController.Confirmation.class);
             mapper.readerFor(RecurringController.Input.class);
@@ -59,6 +62,11 @@ public class AccountsConfig {
             mapper.readerFor(AccountController.NewAccount.class);
             mapper.readerFor(AccountController.EditAccount.class);
         };
+    }
+
+    @Bean
+    PreferenceService preferenceService(OwnerDirectory owners, CatalogGateway catalog) {
+        return new PreferenceService(owners, catalog);
     }
 
     @Bean

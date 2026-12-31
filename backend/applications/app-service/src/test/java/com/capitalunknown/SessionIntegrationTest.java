@@ -6,6 +6,7 @@ import com.capitalunknown.model.catalog.Item;
 import com.capitalunknown.usecase.catalog.CatalogUseCases;
 
 import com.capitalunknown.model.account.Account;
+import com.capitalunknown.model.owner.Preferences;
 import com.capitalunknown.model.account.gateways.AccountGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -211,7 +212,40 @@ class SessionIntegrationTest {
         add(a, "/tags", UUID.randomUUID(), Map.of("ownerId", owner.toString())).expectStatus().isBadRequest();
     }
 
-    record Profile(UUID id, String name, String email, String currency, String timeZone) {}
+    record Profile(UUID id, String name, String email, String currency, String timeZone, Preferences preferences) {}
+
+    private WebTestClient.ResponseSpec preferences(Session user, UUID key, Object body) {
+        return http.put().uri(API + "/users/me/preferences").cookie(COOKIE, user.cookie())
+                .header(CSRF, user.token()).header(KEY, key.toString()).bodyValue(body).exchange();
+    }
+
+    @Test
+    void preferencesPersistOnlyForTheAuthenticatedProfileAndRejectStaleChanges() throws Exception {
+        var first = login();
+        var second = login();
+        var key = UUID.randomUUID();
+        var settings = Map.of("theme", "DARK", "textSize", "LARGE", "contrast", true,
+                "reducedMotion", true, "privacy", true, "version", 1);
+        var path = API + "/users/me/preferences";
+        http.put().uri(path).cookie(COOKIE, first.cookie()).header(KEY, key.toString())
+                .bodyValue(settings).exchange().expectStatus().isForbidden();
+        preferences(first, key, settings).expectStatus().isOk().expectBody().jsonPath("$.version").isEqualTo(2);
+        preferences(first, key, settings).expectStatus().isOk().expectBody().jsonPath("$.version").isEqualTo(2);
+        var saved = getProfile(first).preferences();
+        assertEquals(new Preferences(Preferences.Theme.DARK, Preferences.Size.LARGE, true, true, true, 2), saved);
+        assertEquals(Preferences.defaults(), getProfile(second).preferences());
+        var changed = new java.util.HashMap<String, Object>(settings);
+        changed.put("privacy", false);
+        preferences(first, key, changed).expectStatus().isEqualTo(409);
+        preferences(first, UUID.randomUUID(), changed).expectStatus().isEqualTo(409);
+        changed.put("version", 2);
+        changed.put("privacy", "false");
+        preferences(first, UUID.randomUUID(), changed).expectStatus().isBadRequest();
+        changed.put("privacy", false);
+        changed.put("textSize", "HUGE");
+        preferences(first, UUID.randomUUID(), changed).expectStatus().isBadRequest();
+        assertEquals(saved, getProfile(first).preferences());
+    }
 
     private Profile getProfile(Session user) {
         return http.get().uri(API + "/users/me").cookie(COOKIE, user.cookie()).exchange().expectStatus().isOk()

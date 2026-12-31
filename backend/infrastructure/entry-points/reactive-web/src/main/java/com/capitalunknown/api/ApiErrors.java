@@ -1,6 +1,7 @@
 package com.capitalunknown.api;
 
 import com.capitalunknown.model.account.AccountFailure;
+import com.capitalunknown.model.owner.Preferences;
 import com.capitalunknown.model.budget.Budget;
 import com.capitalunknown.model.goal.Goal;
 import com.capitalunknown.model.catalog.CatalogFailure;
@@ -22,6 +23,11 @@ public class ApiErrors {
     ResponseEntity<Map<String, Object>> http(ResponseStatusException exception) {
         var status = HttpStatus.valueOf(exception.getStatusCode().value());
         return problem(status, status.name());
+    }
+
+    @ExceptionHandler(Preferences.Conflict.class)
+    ResponseEntity<Map<String, Object>> preferenceConflict(Preferences.Conflict conflict) {
+        return problem(HttpStatus.CONFLICT, conflict.getMessage());
     }
 
     @ExceptionHandler(Goal.Failure.class)

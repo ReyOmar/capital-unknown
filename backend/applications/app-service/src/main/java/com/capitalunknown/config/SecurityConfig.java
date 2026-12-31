@@ -54,7 +54,7 @@ public class SecurityConfig {
                 .authorizeExchange(a -> a
                         .pathMatchers(HttpMethod.GET, "/actuator/health/**", "/api/v1/auth/csrf").permitAll()
                         .pathMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
-                        .pathMatchers("/api/v1/users/me", "/api/v1/auth/logout", "/api/v1/accounts/**",
+                        .pathMatchers("/api/v1/users/me", "/api/v1/users/me/preferences", "/api/v1/auth/logout", "/api/v1/accounts/**",
                                 "/api/v1/categories/**", "/api/v1/tags/**", "/api/v1/transactions/**",
                                 "/api/v1/transfers", "/api/v1/dashboard", "/api/v1/reports",
                                 "/api/v1/budgets", "/api/v1/goals/**", "/api/v1/recurring/**",
