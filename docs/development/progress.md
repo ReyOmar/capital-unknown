@@ -1,6 +1,6 @@
 # Progreso
 
-**Día actual y último completado** — 23. **Próximo pendiente** — 24, únicamente por solicitud expresa.
+**Día actual y último completado** — 24. **Próximo pendiente** — 25, únicamente por solicitud expresa.
 
 | Sesión | Estado | Evidencia |
 | --- | --- | --- |
@@ -27,7 +27,8 @@
 | 21 | Completada localmente | [Registro técnico](daily/day-21.md) |
 | 22 | Completada localmente | [Registro técnico](daily/day-22.md) |
 | 23 | Completada localmente | [Registro técnico](daily/day-23.md) |
-| 24–30 | Todas pendientes | [Plan por día](roadmap.md) |
+| 24 | Completada localmente | [Auditoría y pruebas](daily/day-24.md) |
+| 25–30 | Todas pendientes | [Plan por día](roadmap.md) |
 
 ## Resultado acumulado
 
@@ -47,12 +48,13 @@
 - Día 21 — Programación de ingresos y gastos, pausa y confirmación única por fecha.
 - Día 22 — Intercambio CSV con revisión y confirmación de filas, exportación protegida y evaluación de v0.2.0.
 - Día 23 — Preferencias de accesibilidad por perfil y privacidad de importes en las vistas financieras.
+- Día 24 — [Auditoría de accesibilidad](daily/day-24.md) con correcciones de salto, foco, formularios y contraste. Quedan verificaciones manuales en la matriz.
 - Implementado — [interfaz Angular](../../frontend/README.md) con navegación y temas, [backend reactivo](../../backend/README.md) con filtros HTTP, [PostgreSQL y migraciones](../../infrastructure/README.md). Se han definido [requisitos](../requirements/functional.md), [arquitectura](../architecture/overview.md) y [contratos](../api/README.md).
 - Decisiones — MVP manual en COP hasta transferencias, instrucciones persistentes y planificación local. Ver [alcance](../product/scope.md).
-- Validaciones — [CI y controles de calidad](../testing/quality.md) verificados localmente. Se comprobó persistencia tras recrear el contenedor, readiness R2DBC, permisos y migraciones V1 a V12. También compilación Angular, 45 pruebas de interfaz y [matriz de accesibilidad](../accessibility/matrix.md). También compilación del Wrapper, arquitectura, 78 pruebas de Java, PIT y arranque del JAR desde copia limpia. OpenAPI, ejemplos JSON, sintaxis Mermaid, correspondencia de 20 historias con requisitos y 40 escenarios previstos, recálculo de seis estados financieros, enlaces relativos, estructura de las 30 sesiones, exclusiones de Git y revisión del diff.
+- Validaciones — [CI y controles de calidad](../testing/quality.md) verificados localmente. Se comprobó persistencia tras recrear el contenedor, readiness R2DBC, permisos y migraciones V1 a V12. También compilación Angular, 50 pruebas de interfaz y [matriz de accesibilidad](../accessibility/matrix.md). También compilación del Wrapper, arquitectura, 78 pruebas de Java, PIT y arranque del JAR desde copia limpia. OpenAPI, ejemplos JSON, sintaxis Mermaid, correspondencia de 20 historias con requisitos y 40 escenarios previstos, recálculo de seis estados financieros, enlaces relativos, estructura de las 30 sesiones, exclusiones de Git y revisión del diff.
 - Bloqueos y deuda técnica — sin bloqueos abiertos. Reforzar pruebas de mutación del adaptador PostgreSQL. Revisar avisos de Gradle, agentes Java y exportación de informes antes de actualizar herramientas.
 - Historial — base `b42d83f`, convenciones `e3d3b18`. Planificación en `1cdf691` y requisitos en `9a279a7`. Diseño en `1dbde6c` y backend en `4c54643`. Interfaz en `c3df014` e infraestructura en `8c3a30e`. Consultar los diarios para ubicar los cierres.
 
 ## Siguiente paso
 
-Día 24 pendiente de solicitud. El objetivo será la auditoría de accesibilidad.
+Día 25 pendiente de solicitud. El objetivo será automatizar recorridos críticos con Playwright y axe en CI.

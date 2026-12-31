@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+### Corregido
+
+- El enlace de salto conserva la ruta y lleva el foco al contenido. Los formularios asocian los errores con el campo correspondiente y Recurrentes descarta los avisos al cerrar. Se reforzó el contraste de los ejemplos de entrada. La [auditoría del Día 24](docs/development/daily/day-24.md) recoge las comprobaciones y los pendientes.
+
 ### Añadido
 
 - Centro de accesibilidad con tema del sistema, claro u oscuro, tres tamaños de texto, alto contraste, movimiento reducido y privacidad de importes. La migración V12 guarda las preferencias por perfil y admite reintentos.
