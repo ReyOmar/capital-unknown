@@ -8,6 +8,8 @@
 
 ### Añadido
 
+- Trabajo de Playwright y axe en GitHub Actions para comprobar operaciones financieras y errores en escritorio y móvil emulado. Usa PostgreSQL desechable y conserva el informe de navegador durante siete días. Ver el [Día 25](docs/development/daily/day-25.md).
+
 - Centro de accesibilidad con tema del sistema, claro u oscuro, tres tamaños de texto, alto contraste, movimiento reducido y privacidad de importes. La migración V12 guarda las preferencias por perfil y admite reintentos.
 - Intercambio CSV con plantilla, validaciones por fila, detección de coincidencias, confirmación de la selección y exportación protegida frente a fórmulas. V11 permite reintentar un lote sin duplicarlo.
 - Recordatorios de ingresos y gastos con cuatro frecuencias, pausa y confirmación manual. V10 vincula cada fecha a un único movimiento y conserva el comprobante incluso tras una anulación.

@@ -1,6 +1,6 @@
 # Integración continua
 
-El [flujo CI](../../.github/workflows/ci.yml) define dos trabajos independientes en Ubuntu 24.04 para cambios en main, pull requests dirigidos a main y ejecuciones manuales. Permisos de lectura del contenido, acciones fijadas por SHA, cancelación de ejecuciones reemplazadas en la misma referencia y sin credenciales de despliegue. Un fallo detiene el trabajo correspondiente. Exigir estos resultados para integrar una rama requiere una regla adicional en GitHub que no se ha configurado.
+El [flujo CI](../../.github/workflows/ci.yml) define tres trabajos independientes en Ubuntu 24.04 para cambios en main, pull requests dirigidos a main y ejecuciones manuales. Permisos de lectura del contenido, acciones fijadas por SHA, cancelación de ejecuciones reemplazadas en la misma referencia y sin credenciales de despliegue. Un fallo detiene el trabajo correspondiente. Exigir estos resultados para integrar una rama requiere una regla adicional en GitHub que no se ha configurado.
 
 ## Backend
 
@@ -33,10 +33,31 @@ npm run build
 npm run test:ci
 ```
 
-Se utiliza el lockfile, sin regenerarlo. ESLint valida TypeScript y las plantillas Angular, incluidas las embebidas. Las advertencias hacen fallar el comando. Prettier comprueba src sin modificarlo. Vitest se ejecuta sin modo de vigilancia. Las reglas de plantillas complementan la [matriz de accesibilidad](../accessibility/matrix.md). La suite E2E en CI queda para el Día 25.
+Se utiliza el lockfile, sin regenerarlo. ESLint valida TypeScript y las plantillas Angular, incluidas las embebidas. Las advertencias hacen fallar el comando. Prettier comprueba src, e2e y la configuración de Playwright sin modificarlos. Vitest se ejecuta sin modo de vigilancia. Las reglas de plantillas complementan la [matriz de accesibilidad](../accessibility/matrix.md).
+
+## Pruebas de extremo a extremo
+
+El trabajo `e2e` usa el mismo JAR, migraciones y configuración de proxy que el desarrollo local, con destinos temporales. Necesitas JDK 21, Docker con Compose, Node 24.24.0 y PowerShell 7.2 o posterior disponible como `pwsh`. Deja libre el puerto 4200. Con las indicaciones de Java para Linux de esta página, ejecuta desde la raíz en PowerShell.
+
+```powershell
+if ($IsWindows) { ./backend/gradlew.bat -p backend :app-service:bootJar }
+else { ./backend/gradlew -p backend :app-service:bootJar }
+if ($LASTEXITCODE) { throw 'Falló la compilación del servicio' }
+Set-Location frontend
+npm ci
+npx playwright install --only-shell chromium
+npm run test:e2e
+```
+
+En el agente Ubuntu se añade `--with-deps` al instalar Chromium. Para consultar un resultado local desde frontend, ejecutar `npx playwright show-report playwright-report`. En GitHub Actions, abrir **CI**, descargar **e2e-accessibility**, extraer el archivo y abrir el informe con `npx playwright show-report <directorio>`. Se conserva siete días. Si la infraestructura falla antes de iniciar Playwright, revisar el primer paso fallido.
+
+- El [arranque](../../scripts/e2e.ps1) prepara un contenedor PostgreSQL desechable con las funciones de acceso del proyecto, elige puertos efímeros de bucle local para la base y el servicio, y espera la disponibilidad de la API. El [proxy de pruebas](../../frontend/e2e/proxy.cjs) conserva el origen HTTPS. Playwright rechaza un servidor de interfaz existente. El cierre detiene los recursos propios incluso si fallan las aserciones.
+- Cada caso parte de una identidad sintética nueva. Los datos financieros se crean desde el navegador. Un solo proceso de pruebas ejecuta cada recorrido en dos configuraciones de Chromium, sin reintentos automáticos. El entorno móvil emula una pantalla táctil de 360 × 780 y el escritorio usa 1280 × 800.
+- Cada adjunto `axe-*.json` contiene versión, recuento de reglas superadas, infracciones, comprobaciones incompletas, selectores y anchos. Una infracción o un desbordamiento de página hace fallar el caso. Los resultados incompletos requieren inspección manual en la [matriz](../accessibility/matrix.md). La suite no acredita conformidad WCAG.
+- Se publican los informes HTML de pruebas con sus adjuntos. Los registros del servicio, secretos de conexión, sesiones y trazas quedan fuera del artefacto. Consultar el [registro del Día 25](../development/daily/day-25.md) para los escenarios y límites.
 
 ## Mantenimiento
 
 [Dependabot](../../.github/dependabot.yml) propone revisiones semanales de GitHub Actions, Gradle, npm, Compose y el Dockerfile. Hay un máximo de tres solicitudes abiertas por configuración de actualizaciones de versión. No existe fusión automática. Comprobar compatibilidad del scaffold, Node y PostgreSQL antes de integrar cambios. Una actualización mayor de PostgreSQL requiere planificar la migración del volumen.
 
-Tras publicar, revisar la ejecución de ambos trabajos, descarga de informes y estado de Dependabot en GitHub. Nunca subir .env, logs completos del servicio ni datos reales. Referencias de [GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) y [ecosistemas de Dependabot](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories).
+Tras publicar, revisar la ejecución de los tres trabajos, descarga de informes y estado de Dependabot en GitHub. Nunca subir .env, logs completos del servicio ni datos reales. Referencias de [GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) y [ecosistemas de Dependabot](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories).

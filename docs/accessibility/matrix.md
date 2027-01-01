@@ -62,6 +62,15 @@
 | 4.1.2 Nombre, función y valor | A | Corregido | Chrome expone Descripción, función de cuadro de texto y «Escribe una descripción.» como descripción accesible. | Verificar nombres y estados con lector real. |
 | 4.1.3 Mensajes de estado | AA | Muestra | Alertas de validación y estado de guardado en Configuración. El árbol de Chrome omite los importes sintéticos en privacidad. | Escuchar anuncios, evitar repeticiones y comprobar privacidad al navegar. |
 
+## Día 25 — Seguimiento automático
+
+La [suite de navegador](../development/daily/day-25.md) registró 18 resultados de axe en dos tamaños. En la ejecución local hubo cero infracciones detectadas y cuatro estados con comprobaciones incompletas, todos a 360 px. En cada adjunto se incluyen los selectores de los elementos para revisar.
+
+| Criterio | Adjunto y estado | Revisión manual pendiente |
+| --- | --- | --- |
+| 1.4.3 | `axe-expense-error.json`, regla `color-contrast` | Provocar el error de gasto cero. Inspeccionar el título del diálogo y la etiqueta Tipo al desplazarlo. El estilo usa texto y fondo del tema. Comprobar el contraste efectivo en ambos temas. |
+| 2.5.3 | `axe-ledger.json`, `axe-dashboard.json` y `axe-reversal.json`, regla `label-content-name-mismatch` | Revisar el enlace `#quick-entry`. En móvil se muestra el signo + y el nombre accesible es «Registrar movimiento». Verificar la activación por voz y el anuncio con lector. |
+
 ## Recorrido pendiente con lector de pantalla
 
 En Windows, usar NVDA o Narrador con una ventana interactiva de Chrome y un perfil sintético. Registrar las versiones, ruta, foco, anuncio esperado, anuncio recibido y resultado en cada paso. Repetir en otro motor. Evitar registrar información financiera personal.

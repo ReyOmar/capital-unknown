@@ -4,7 +4,9 @@
 
 Proyecto personal de gestión financiera para entender cómo cambia el saldo de cada cuenta, en qué se gasta el dinero y cuánto queda disponible. La primera versión se enfocará en operaciones manuales en pesos colombianos.
 
-**Día 24 · Auditoría de accesibilidad** — Usa Tab y Enter para saltar al contenido de la pantalla actual. Se corrigieron el foco de formularios, los mensajes de error y el contraste de los ejemplos de entrada. Consulta la [matriz por criterio](docs/accessibility/matrix.md) y las [pruebas con zoom y teclado](docs/development/daily/day-24.md).
+**Día 25 · Pruebas de extremo a extremo** — El [flujo de integración continua](.github/workflows/ci.yml) comprueba acceso, privacidad, saldos, corrección, pago de tarjeta y anulación en Chromium para escritorio y móvil emulado. Consulta los [escenarios](docs/development/daily/day-25.md) y la [guía de ejecución](docs/testing/quality.md).
+
+**Auditoría de accesibilidad** — Usa Tab y Enter para saltar al contenido de la pantalla actual. Se corrigieron el foco de formularios, los mensajes de error y el contraste de los ejemplos de entrada. Consulta la [matriz por criterio](docs/accessibility/matrix.md) y las [pruebas con zoom y teclado](docs/development/daily/day-24.md).
 
 **Preferencias de accesibilidad** — En Configuración puedes elegir tema, tamaño del texto, alto contraste, movimiento reducido y privacidad. Espera el aviso de guardado para conservar los cambios en tu perfil. La privacidad sustituye los importes y oculta gráficos, edición de cantidades e intercambio CSV. Consulta el [recorrido de verificación](docs/development/daily/day-23.md).
 
