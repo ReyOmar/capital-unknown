@@ -75,3 +75,45 @@ jobs:
       - run: npm run format:check
       - run: npm run build
       - run: npm run test:ci
+
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      JAVA_TOOL_OPTIONS: "-Djava.security.egd=file:/dev/./urandom"
+      NG_CLI_ANALYTICS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Compilar el servicio para las pruebas de navegador
+        working-directory: backend
+        run: ./gradlew :app-service:bootJar --console=plain
+      - name: Instalar dependencias y Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+      - name: Probar operaciones y accesibilidad en móvil y escritorio
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Conservar el informe de Playwright con resultados de axe
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-accessibility
+          path: frontend/playwright-report/
+          retention-days: 7
+          if-no-files-found: error

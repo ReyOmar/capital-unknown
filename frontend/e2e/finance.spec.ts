@@ -1,0 +1,127 @@
+import { test, expect, type Page } from '@playwright/test';
+import { audit, createAccount, navigate, signIn } from './support';
+
+test('rechaza el acceso incorrecto, guarda la privacidad y cierra la sesión', async ({ page }) => {
+  await signIn(page, true);
+  await navigate(page, 'Cuentas');
+  await page.getByRole('link', { name: 'Saltar al contenido principal' }).press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(page).toHaveURL(/\/cuentas$/);
+  await page.getByRole('button', { name: 'Nueva cuenta' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(dialog.getByLabel('Nombre de la cuenta')).toBeFocused();
+  await expect(dialog.getByLabel('Nombre de la cuenta')).toHaveAccessibleDescription(
+    'Escribe un nombre.',
+  );
+  await audit(page, 'account-error');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Nueva cuenta' })).toBeFocused();
+  await createAccount(page, 'Caja', '8765432,19');
+  await expect(page.getByRole('main')).toContainText('$8.765.432,19 COP');
+  await navigate(page, 'Configuración');
+  await page.getByRole('checkbox', { name: 'Modo de privacidad' }).check();
+  await expect(page.getByRole('status')).toContainText('Preferencias guardadas');
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Modo de privacidad' })).toBeChecked();
+  await navigate(page, 'Inicio');
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Importe oculto');
+  expect(await main.innerHTML()).not.toMatch(/8\.?765\.?432/);
+  expect(await main.ariaSnapshot()).not.toMatch(/8\.?765\.?432/);
+  await expect(page.getByRole('link', { name: 'Registrar movimiento' })).toHaveCount(0);
+  await audit(page, 'private-dashboard');
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await expect(page).toHaveURL(/\/acceso$/);
+  await page.goto('/cuentas');
+  await expect(page).toHaveURL(/\/acceso$/);
+});
+
+async function quickEntry(page: Page) {
+  await page.getByRole('link', { name: 'Registrar movimiento' }).press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Importe (COP)')).toBeFocused();
+  return dialog;
+}
+
+test('registra un ingreso, corrige un gasto y recupera el saldo al anular', async ({ page }) => {
+  await signIn(page);
+  await navigate(page, 'Cuentas');
+  await createAccount(page, 'Caja', '100');
+  const dialog = await quickEntry(page);
+  const amount = dialog.getByLabel('Importe (COP)');
+  const save = dialog.getByRole('button', { name: 'Guardar movimiento' });
+  const status = page.getByRole('status').filter({ hasText: 'Saldo de Caja:' });
+  await dialog.getByLabel('Tipo').selectOption('INCOME');
+  await amount.fill('25,10');
+  await dialog.getByLabel('Categoría').selectOption({ index: 1 });
+  await dialog.getByLabel('Descripción').fill('Bono');
+  await save.click();
+  await expect(status).toContainText('Saldo de Caja: $125,10 COP');
+  await quickEntry(page);
+  await amount.fill('0');
+  await save.click();
+  await expect(amount).toBeFocused();
+  await expect(amount).toHaveAccessibleDescription(/importe mayor que cero/);
+  await audit(page, 'expense-error');
+  await amount.fill('20,05');
+  await dialog.getByLabel('Categoría').selectOption({ index: 1 });
+  await dialog.getByLabel('Descripción').fill('Almuerzo');
+  await save.click();
+  await expect(status).toContainText('Saldo de Caja: $105,05 COP');
+  await page.getByRole('button', { name: 'Editar Almuerzo' }).click();
+  await amount.fill('15,05');
+  await dialog.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(status).toContainText('Saldo de Caja: $110,05 COP');
+  await audit(page, 'ledger');
+  await page.getByRole('button', { name: 'Anular Almuerzo' }).click();
+  await dialog.getByRole('button', { name: 'Confirmar anulación' }).click();
+  await expect(status).toContainText('Saldo de Caja: $125,10 COP');
+  await navigate(page, 'Inicio');
+  await expect(page.getByRole('region', { name: 'Saldos actuales' })).toContainText('$125,10 COP');
+  await audit(page, 'dashboard');
+});
+
+test('rechaza un sobrepago y revierte ambos saldos sin alterar el patrimonio', async ({ page }) => {
+  await signIn(page);
+  await navigate(page, 'Cuentas');
+  await createAccount(page, 'Caja', '100');
+  await createAccount(page, 'Tarjeta', '40', true);
+  const dialog = await quickEntry(page);
+  const amount = dialog.getByLabel('Importe (COP)');
+  await dialog.getByLabel('Tipo').selectOption('TRANSFER');
+  await amount.fill('40,01');
+  await dialog.getByLabel('Origen').selectOption({ label: 'Caja' });
+  await dialog.getByLabel('Destino').selectOption({ label: 'Tarjeta' });
+  await dialog.getByLabel('Descripción').fill('Pago');
+  const review = dialog.getByRole('button', { name: 'Revisar transferencia' });
+  const confirm = dialog.getByRole('button', { name: 'Confirmar transferencia' });
+  await review.click();
+  await confirm.click();
+  await expect(amount).toBeFocused();
+  await expect(amount).toHaveAccessibleDescription(/supera la deuda/);
+  await audit(page, 'overpayment');
+  await amount.fill('30');
+  await review.click();
+  const summary = dialog.getByRole('region', { name: 'Revisar transferencia' });
+  await expect(summary).toBeFocused();
+  await expect(summary).toContainText('Deuda de Tarjeta: $40,00 COP');
+  await expect(summary).toContainText('$30,00 COP');
+  await audit(page, 'review');
+  await confirm.click();
+  const status = page.getByRole('status').filter({ hasText: 'Saldo de Caja:' });
+  await expect(status).toContainText('Saldo de Caja: $70,00 COP');
+  await expect(status).toContainText('Deuda de Tarjeta: $10,00 COP');
+  await navigate(page, 'Inicio');
+  const balances = page.getByRole('region', { name: 'Saldos actuales' });
+  await expect(balances).toContainText('$60,00 COP');
+  await navigate(page, 'Movimientos');
+  await page.getByRole('button', { name: 'Anular Pago' }).click();
+  await expect(dialog).toContainText('Se revertirán ambos saldos');
+  await dialog.getByRole('button', { name: 'Confirmar anulación' }).click();
+  await expect(status).toContainText('Saldo de Caja: $100,00 COP');
+  await expect(status).toContainText('Deuda de Tarjeta: $40,00 COP');
+  await audit(page, 'reversal');
+  await navigate(page, 'Inicio');
+  await expect(balances).toContainText('$60,00 COP');
+});
