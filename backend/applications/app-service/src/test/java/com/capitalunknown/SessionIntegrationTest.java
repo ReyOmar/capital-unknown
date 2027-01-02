@@ -10,6 +10,9 @@ import com.capitalunknown.model.owner.Preferences;
 import com.capitalunknown.model.account.gateways.AccountGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
@@ -30,6 +33,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -99,6 +103,105 @@ class SessionIntegrationTest {
                 .expectBody(Token.class).returnResult();
         var renewed = fresh.getResponseCookies().getFirst(COOKIE);
         return new Session(renewed == null ? id : renewed.getValue(), fresh.getResponseBody().token(), email);
+    }
+
+    private void expectHidden(WebTestClient.ResponseSpec response) {
+        response.expectStatus().isNotFound()
+                .expectHeader().contentTypeCompatibleWith("application/problem+json")
+                .expectHeader().valueEquals("Cache-Control", "no-store")
+                .expectBody(Map.class).isEqualTo(Map.of("type", "about:blank", "status", 404,
+                        "title", "Not Found", "code", "RESOURCE_NOT_FOUND"));
+    }
+
+    @Test
+    void foreignResourcesMatchMissingOnesAndLeaveBothLedgersIntact() throws Exception {
+        var first = login();
+        var second = login();
+        var cash = account(first, "CASH", "100");
+        var savings = account(second, "SAVINGS", "80");
+        var key = UUID.randomUUID();
+        var transaction = post(first, key, entry(cash, "EXPENSE", category(first, "EXPENSE"), "12.34"))
+                .expectStatus().isCreated().expectBody(Posting.class).returnResult().getResponseBody();
+        var correction = Map.<String, Object>of("version", 1, "amount", "1", "currency", "COP",
+                "categoryId", category(second, "EXPENSE"), "description", "Test", "effectiveDate", "2025-01-12");
+
+        for (var id : List.of(cash, UUID.randomUUID())) {
+            expectHidden(get(second, "/" + id));
+            expectHidden(patch(second, id, UUID.randomUUID(), "Change", true, 1));
+            expectHidden(transfer(second, UUID.randomUUID(), savings, id, "5"));
+            expectHidden(transfer(second, UUID.randomUUID(), id, savings, "5"));
+        }
+        for (var id : List.of(transaction.id(), UUID.randomUUID())) {
+            expectHidden(query(second, "/" + id));
+            expectHidden(query(second, "/" + id + "/history"));
+            expectHidden(correct(second, id, UUID.randomUUID(), correction));
+            expectHidden(cancel(second, id, UUID.randomUUID(), 1));
+        }
+        balance(first, cash, "87.66");
+        balance(second, savings, "80.00");
+        query(first, "/" + transaction.id()).expectStatus().isOk().expectBody(Posting.class).isEqualTo(transaction);
+        query(second, "").expectStatus().isOk().expectBody().jsonPath("$.total").isEqualTo(0);
+        assertEquals(download(second, "/template"), download(second, "/export"));
+        post(second, key, entry(savings, "INCOME", category(second, "INCOME"), "5"))
+                .expectStatus().isCreated();
+        balance(second, savings, "85.00");
+        balance(first, cash, "87.66");
+    }
+
+    @Test
+    void rejectsForeignOriginBeforeMutationEvenWithValidSessionAndCsrf() throws Exception {
+        var user = login();
+        var request = Map.of("name", "Test", "kind", "CASH", "opening", "8", "currency", "COP");
+        var key = UUID.randomUUID().toString();
+        http.post().uri(ACCOUNTS).cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header("Origin", "https://other.example").header(KEY, key).bodyValue(request)
+                .exchange().expectStatus().isForbidden()
+                .expectHeader().doesNotExist("Access-Control-Allow-Origin")
+                .expectHeader().valueEquals("Cache-Control", "no-store");
+        get(user, "").expectStatus().isOk().expectBodyList(View.class).hasSize(0);
+        http.post().uri(ACCOUNTS).cookie(COOKIE, user.cookie()).header(CSRF, user.token())
+                .header("Origin", "https://localhost").header(KEY, key).bodyValue(request)
+                .exchange().expectStatus().isCreated();
+        get(user, "").expectStatus().isOk().expectBodyList(View.class).hasSize(1);
+    }
+
+    @Test
+    void appliesPrivacyHeadersToSecurityRejectionsAndTokenResponses() {
+        http.get().uri(API + "/auth/csrf").exchange().expectStatus().isOk()
+                .expectHeader().valueEquals("Cache-Control", "no-store");
+        http.get().uri(CSV + "/export").exchange().expectStatus().isUnauthorized()
+                .expectHeader().valueEquals("Cache-Control", "no-store")
+                .expectHeader().valueEquals("Referrer-Policy", "no-referrer")
+                .expectBody().jsonPath("$.code").isEqualTo("UNAUTHORIZED");
+        http.post().uri(ACCOUNTS).exchange().expectStatus().isForbidden()
+                .expectHeader().valueEquals("Cache-Control", "no-store")
+                .expectHeader().valueEquals("Referrer-Policy", "no-referrer")
+                .expectBody().jsonPath("$.code").isEqualTo("FORBIDDEN");
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void rejectsInvalidFinancialDataWithoutEchoingIt(CapturedOutput logs) throws Exception {
+        var user = login();
+        var marker = "private-" + UUID.randomUUID();
+        var key = UUID.randomUUID();
+        var amount = "8491023.456";
+        var id = account(user, "CASH", "70");
+        var body = entry(id, "EXPENSE", category(user, "EXPENSE"), "0");
+        body.put("description", marker);
+        body.put("notes", marker);
+        post(user, key, body).expectStatus().isEqualTo(422)
+                .expectBody(Map.class).isEqualTo(Map.of("type", "about:blank", "status", 422,
+                        "title", "Unprocessable Content", "code", "INVALID_AMOUNT"));
+        body.put("amount", amount);
+        body.put("ownerId", marker);
+        post(user, UUID.randomUUID(), body).expectStatus().isBadRequest()
+                .expectBody(Map.class).isEqualTo(Map.of("type", "about:blank", "status", 400,
+                        "title", "Bad Request", "code", "BAD_REQUEST"));
+        balance(user, id, "70.00");
+        for (String value : List.of(marker, amount, user.email(), user.cookie(), user.token(), key.toString(), APP, SECRET)) {
+            assertFalse(logs.getAll().contains(value), "Sensitive test data appeared in application output");
+        }
     }
 
     @Test

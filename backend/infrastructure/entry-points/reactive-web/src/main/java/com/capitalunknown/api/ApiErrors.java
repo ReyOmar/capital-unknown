@@ -6,6 +6,8 @@ import com.capitalunknown.model.budget.Budget;
 import com.capitalunknown.model.goal.Goal;
 import com.capitalunknown.model.catalog.CatalogFailure;
 import com.capitalunknown.model.movement.MovementFailure;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,6 +21,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class ApiErrors {
+    private static final Logger LOG = LoggerFactory.getLogger(ApiErrors.class);
+
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<Map<String, Object>> http(ResponseStatusException exception) {
         var status = HttpStatus.valueOf(exception.getStatusCode().value());
@@ -27,7 +31,7 @@ public class ApiErrors {
 
     @ExceptionHandler(Preferences.Conflict.class)
     ResponseEntity<Map<String, Object>> preferenceConflict(Preferences.Conflict conflict) {
-        return problem(HttpStatus.CONFLICT, conflict.getMessage());
+        return problem(HttpStatus.CONFLICT, conflict.reason().name());
     }
 
     @ExceptionHandler(Goal.Failure.class)
@@ -91,7 +95,16 @@ public class ApiErrors {
         return problem(HttpStatus.SERVICE_UNAVAILABLE, "UNAVAILABLE");
     }
 
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<Map<String, Object>> unexpected() {
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR");
+    }
+
     private ResponseEntity<Map<String, Object>> problem(HttpStatus status, String code) {
+        if (status.is5xxServerError()) {
+            // Only server-defined fields. Exception messages may include SQL, input or identifiers.
+            LOG.error("API failure status={} code={}", status.value(), code);
+        }
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(Map.of("status", status.value(), "type", "about:blank",
                         "title", status.getReasonPhrase(), "code", code));

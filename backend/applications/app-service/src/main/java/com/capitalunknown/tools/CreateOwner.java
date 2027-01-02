@@ -39,6 +39,8 @@ public final class CreateOwner {
                 insert.setString(4, hash);
                 console.printf(insert.executeUpdate() == 1 ? "Perfil creado.%n" : "El perfil ya existe.%n");
             }
+        } catch (java.sql.SQLException unavailable) {
+            throw new IllegalStateException("No se pudo guardar el perfil. Revisa la conexión y los permisos.");
         } finally {
             Arrays.fill(secret, ' ');
         }

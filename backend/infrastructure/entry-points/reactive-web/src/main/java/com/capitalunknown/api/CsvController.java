@@ -26,10 +26,33 @@ import static com.capitalunknown.api.RequestFields.uuid;
 @RestController
 @RequestMapping("/api/v1/exchange")
 public class CsvController {
-    public record FileInput(JsonNode csv) {}
-    public record Confirmation(JsonNode csv, JsonNode fingerprint, JsonNode selected) {}
-    public record Line(int row, List<String> fields, String error, boolean duplicate) {}
-    public record Preview(String fingerprint, List<Line> rows) {}
+    public record FileInput(JsonNode csv) {
+        @Override
+        public String toString() {
+            return "FileInput[redacted]";
+        }
+    }
+
+    public record Confirmation(JsonNode csv, JsonNode fingerprint, JsonNode selected) {
+        @Override
+        public String toString() {
+            return "Confirmation[redacted]";
+        }
+    }
+
+    public record Line(int row, List<String> fields, String error, boolean duplicate) {
+        @Override
+        public String toString() {
+            return "Line[redacted]";
+        }
+    }
+
+    public record Preview(String fingerprint, List<Line> rows) {
+        @Override
+        public String toString() {
+            return "Preview[redacted]";
+        }
+    }
 
     private final ExchangeService service;
 

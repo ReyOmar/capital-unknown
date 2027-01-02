@@ -1,4 +1,10 @@
 server:
+  error:
+    include-exception: false
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-path: never
   forward-headers-strategy: framework
   reactive:
     session:
@@ -12,6 +18,9 @@ server:
   address: "${SERVER_ADDRESS:127.0.0.1}"
   port: "${SERVER_PORT:8080}"
 spring:
+  http:
+    codecs:
+      log-request-details: false
   jackson:
     deserialization:
       fail-on-unknown-properties: true
@@ -34,6 +43,12 @@ spring:
     create-schemas: false
     clean-disabled: true
     validate-on-migrate: true
+logging:
+  level:
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.springframework.r2dbc: INFO
+    io.r2dbc.postgresql: INFO
 management:
   endpoints:
     web:

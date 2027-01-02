@@ -26,6 +26,13 @@ subprojects {
 }
 
 subprojects {
+    // JUnit XML is uploaded by CI. Keep test results without copying process output.
+    tasks.withType(Test).configureEach {
+        reports.junitXml {
+            includeSystemOutLog = false
+            includeSystemErrLog = false
+        }
+    }
     apply plugin: 'checkstyle'
     checkstyle {
         toolVersion = '14.5.0'

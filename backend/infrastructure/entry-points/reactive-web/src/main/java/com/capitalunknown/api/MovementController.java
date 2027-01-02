@@ -44,14 +44,31 @@ public class MovementController {
     }
 
     public record Entry(JsonNode accountId, JsonNode kind, JsonNode amount, JsonNode currency, JsonNode effectiveDate,
-                        JsonNode description, JsonNode categoryId, JsonNode tagIds, JsonNode notes) {}
+                        JsonNode description, JsonNode categoryId, JsonNode tagIds, JsonNode notes) {
+        @Override
+        public String toString() {
+            return "Entry[redacted]";
+        }
+    }
+
     public record Correction(JsonNode version, JsonNode amount, JsonNode currency, JsonNode effectiveDate,
-                             JsonNode description, JsonNode categoryId, JsonNode tagIds, JsonNode notes) {}
+                             JsonNode description, JsonNode categoryId, JsonNode tagIds, JsonNode notes) {
+        @Override
+        public String toString() {
+            return "Correction[redacted]";
+        }
+    }
+
     public record Cancellation(JsonNode version) {}
     public record Page(List<Map<String, Object>> items, int page, int size, long total) {}
 
     public record Transfer(JsonNode accountId, JsonNode destinationId, JsonNode amount, JsonNode currency,
-                           JsonNode effectiveDate, JsonNode description, JsonNode notes) {}
+                           JsonNode effectiveDate, JsonNode description, JsonNode notes) {
+        @Override
+        public String toString() {
+            return "Transfer[redacted]";
+        }
+    }
 
     @PostMapping("/transfers")
     @ResponseStatus(HttpStatus.CREATED)

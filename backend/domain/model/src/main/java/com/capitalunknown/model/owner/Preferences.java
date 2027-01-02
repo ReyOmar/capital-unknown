@@ -14,8 +14,16 @@ public record Preferences(Theme theme, Size textSize, boolean contrast, boolean 
     }
 
     public static class Conflict extends RuntimeException {
+        public enum Reason { STALE_VERSION, IDEMPOTENCY_CONFLICT }
+
+        private final Reason reason;
+
         public Conflict(boolean stale) {
-            super(stale ? "STALE_VERSION" : "IDEMPOTENCY_CONFLICT");
+            this.reason = stale ? Reason.STALE_VERSION : Reason.IDEMPOTENCY_CONFLICT;
+        }
+
+        public Reason reason() {
+            return reason;
         }
     }
 }

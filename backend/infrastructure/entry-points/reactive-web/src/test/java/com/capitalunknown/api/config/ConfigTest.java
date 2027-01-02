@@ -30,7 +30,7 @@ class ConfigTest {
                 .expectHeader().doesNotExist("Server")
                 .expectHeader().valueEquals("Cache-Control", "no-store")
                 .expectHeader().valueEquals("Pragma", "no-cache")
-                .expectHeader().valueEquals("Referrer-Policy", "strict-origin-when-cross-origin");
+                .expectHeader().valueEquals("Referrer-Policy", "no-referrer");
     }
 
     @Test
@@ -40,6 +40,7 @@ class ConfigTest {
                 .header("Origin", "https://other.example")
                 .exchange()
                 .expectStatus().isForbidden()
+                .expectHeader().valueEquals("Cache-Control", "no-store")
                 .expectHeader().doesNotExist("Access-Control-Allow-Origin");
     }
 
