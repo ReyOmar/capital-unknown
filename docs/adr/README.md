@@ -12,5 +12,6 @@ El [progreso](../development/progress.md) recoge la implementación y verificaci
 | [006](006-csv.md) | Revalidación y confirmación de CSV por lote | Crezca el límite de importación o cambien las columnas |
 | [007](007-accessibility.md) | Preferencias por perfil y ocultación de importes en la interfaz | Se requiera filtrar las respuestas financieras o sincronizar pestañas en tiempo real |
 | [008](008-browser-tests.md) | Pruebas de navegador sobre una base desechable | Aumente el tiempo de CI o cambien los navegadores objetivo |
+| [009](009-private-errors.md) | Limitar los campos de errores y registros | Se requiera correlación de eventos o cambie el destino de los registros |
 
 Para registrar otra decisión usar la [plantilla](template.md), conservar el identificador y enlazar al reemplazo si se sustituye.

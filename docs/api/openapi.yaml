@@ -20,6 +20,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Token'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /auth/login:
@@ -43,6 +45,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '403':
           $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /auth/logout:
@@ -61,6 +65,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '403':
           $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /users/me:
@@ -78,6 +84,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /users/me/preferences:
@@ -110,6 +118,8 @@ paths:
           $ref: '#/components/responses/Error403'
         '409':
           $ref: '#/components/responses/Error409'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /accounts:
@@ -137,6 +147,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     post:
@@ -173,6 +185,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /accounts/{id}:
@@ -216,6 +230,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     get:
@@ -242,6 +258,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /categories:
@@ -270,6 +288,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     post:
@@ -305,6 +325,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /categories/{id}:
@@ -347,6 +369,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /tags:
@@ -374,6 +398,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     post:
@@ -409,6 +435,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /tags/{id}:
@@ -452,6 +480,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /transactions:
@@ -541,6 +571,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     post:
@@ -577,6 +609,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /transactions/{id}:
@@ -601,6 +635,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     patch:
@@ -642,6 +678,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /transactions/{id}/history:
@@ -668,6 +706,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '404':
           $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /transactions/{id}/void:
@@ -711,6 +751,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /transfers:
@@ -747,6 +789,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /dashboard:
@@ -764,6 +808,8 @@ paths:
                 $ref: '#/components/schemas/Dashboard'
         '401':
           $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /reports:
@@ -794,6 +840,8 @@ paths:
           $ref: '#/components/responses/Error400'
         '401':
           $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /budgets:
@@ -821,6 +869,8 @@ paths:
           $ref: '#/components/responses/Error400'
         '401':
           $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     put:
@@ -856,6 +906,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /goals:
@@ -884,6 +936,8 @@ paths:
                       $ref: '#/components/schemas/Goal'
         '401':
           $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     post:
@@ -920,6 +974,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /goals/{id}/entries:
@@ -957,6 +1013,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /recurring:
@@ -974,6 +1032,8 @@ paths:
                   $ref: '#/components/schemas/Reminder'
         '401':
           $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
     post:
@@ -1012,6 +1072,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /recurring/{id}/status:
@@ -1047,6 +1109,8 @@ paths:
           $ref: '#/components/responses/Error404'
         '409':
           $ref: '#/components/responses/Error409'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /recurring/{id}/occurrences:
@@ -1091,6 +1155,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /exchange/template:
@@ -1105,6 +1171,8 @@ paths:
               schema: {type: string}
         '401':
           $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /exchange/export:
@@ -1119,6 +1187,8 @@ paths:
               schema: {type: string}
         '401':
           $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /exchange/preview:
@@ -1147,6 +1217,8 @@ paths:
           $ref: '#/components/responses/Error401'
         '403':
           $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
   /exchange/import:
@@ -1181,6 +1253,8 @@ paths:
           $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
 components:
@@ -2163,7 +2237,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Error404:
-      description: Recurso no encontrado
+      description: Recurso inexistente o ajeno al titular de la sesión
       content:
         application/problem+json:
           schema:
@@ -2176,6 +2250,12 @@ components:
             $ref: '#/components/schemas/Problem'
     Error422:
       description: Incumplimiento de una regla de negocio
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Error500:
+      description: Fallo inesperado de la operación sin detalles internos
       content:
         application/problem+json:
           schema:

@@ -17,7 +17,7 @@ try { ./scripts/database.ps1 Verify } finally { ./scripts/database.ps1 Down }
 Verify reinicia el PostgreSQL del proyecto. Down conserva los datos locales. En CI el runner es efímero y genera claves propias. Ver [guía de infraestructura](../../infrastructure/README.md).
 
 - El scaffold valida las dependencias entre capas. Checkstyle revisa fuentes y pruebas de Java. Dos archivos inyectados por el generador se excluyen solo del análisis de estilo. Las pruebas de arquitectura se ejecutan.
-- El build incluye JUnit y las tareas de mutación del scaffold. Se comprueba que los XML JaCoCo de app-service y reactive-web existan y tengan contenido. Los informes JUnit, Checkstyle y JaCoCo se solicitan como artefactos por siete días, incluso cuando falla una tarea previa.
+- El build incluye JUnit y las tareas de mutación del scaffold. Se comprueba que los XML JaCoCo de app-service y reactive-web existan y tengan contenido. Los informes JUnit, Checkstyle y JaCoCo se solicitan como artefactos por siete días, incluso cuando falla una tarea previa. Los XML de JUnit excluyen los flujos de consola. Las aserciones fallidas pueden incluir valores de prueba. Usar solo datos sintéticos según la [guía de privacidad](../security/privacy.md).
 - Consultar build/reports/jacoco.xml dentro de cada módulo. En el corte local del Día 07, app-service tenía una línea cubierta de cuatro y reactive-web catorce de catorce. Es una medición de las pruebas instrumentadas por Gradle. El arranque del JAR con PostgreSQL se ejecuta por separado.
 - Model y usecase carecen de clases de negocio. Revisar la meta orientativa del 80 % cuando tengan código y dar prioridad a las reglas financieras críticas. No hay un umbral global de cobertura ni un análisis remoto de SonarQube.
 

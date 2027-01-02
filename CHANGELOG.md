@@ -4,6 +4,8 @@
 
 ### Corregido
 
+- La API limita los detalles de los errores y aplica las cabeceras de privacidad antes de las comprobaciones de acceso. Los XML de JUnit omiten la salida de consola. Se amplió la verificación del aislamiento entre titulares. Ver el [Día 26](docs/development/daily/day-26.md).
+
 - El enlace de salto conserva la ruta y lleva el foco al contenido. Los formularios asocian los errores con el campo correspondiente y Recurrentes descarta los avisos al cerrar. Se reforzó el contraste de los ejemplos de entrada. La [auditoría del Día 24](docs/development/daily/day-24.md) recoge las comprobaciones y los pendientes.
 
 ### Añadido

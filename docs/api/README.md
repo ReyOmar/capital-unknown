@@ -96,6 +96,9 @@ Usar application/problem+json según [RFC 9457](https://www.rfc-editor.org/rfc/r
 | 404 | RESOURCE_NOT_FOUND para recurso ajeno o ausente. |
 | 409 | STALE_VERSION exige recargar. IDEMPOTENCY_CONFLICT impide cambiar datos bajo la misma clave. |
 | 422 | Regla de negocio incumplida. En cuentas se devuelve un código como INVALID_OPENING. El arreglo errors es opcional. |
+| 500 | INTERNAL_SERVER_ERROR. Comprobar el resultado antes de reintentar con la misma clave. |
 | 503 | Indisponibilidad temporal. Conservar la clave para el reintento. |
+
+La API evita almacenar respuestas en caché incluso cuando Spring Security rechaza una petición. El filtro de origen puede devolver 403 sin cuerpo antes de entrar al controlador. La aplicación debe interpretar el estado aunque no reciba JSON. Consultar [protección de datos y límites](../security/privacy.md).
 
 El esquema valida la forma. Propiedad, fecha local, igualdad de cuentas, tipo de categoría y sobrepago requieren las [reglas transaccionales](../architecture/consistency.md).
